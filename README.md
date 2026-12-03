@@ -16,7 +16,7 @@
 <!-- DYNAMIC TYPING TAGLINE -->
 
 <a href="https://iambhavishs.vercel.app/">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=00E5A8&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=8B949E&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
 </a>
 
 <!-- QUICK-ACTION PILLS -->
@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=00E5A8&labelColor=07131B&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=059669&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
+  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=30363D&labelColor=0D1117&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=424A53&labelColor=F6F8FA&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
 </p>
 
 </div>

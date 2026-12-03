@@ -24,17 +24,17 @@ WIDTH = 900
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif"
 
-# Obsidian-Emerald palette shared with the editorial section banners.
+# Minimal monochrome palette shared with the editorial section banners.
 THEMES = {
     'dark': dict(
-        bg='#05090E', bg2='#0A141C', panel='#0B1720', line='#173040', grid='#11283A',
-        ink='#F1F5F9', muted='#8EA3B5', dim='#5B7083', accent='#00E5A8', cyan='#38BDF8', gold='#F59E0B', violet='#A78BFA', glow=.20,
-        levels=['#173240', '#0B4F3C', '#08805A', '#00B886', '#00E5A8'],
+        bg='#0D1117', bg2='#11161D', panel='#161B22', line='#30363D', grid='#161B22',
+        ink='#F0F6FC', muted='#8B949E', dim='#6E7681', accent='#E6EDF3', cyan='#D0D7DE', gold='#E6EDF3', violet='#C9D1D9', glow=0,
+        levels=['#161B22', '#30363D', '#6E7681', '#8B949E', '#E6EDF3'],
     ),
     'light': dict(
-        bg='#FFFFFF', bg2='#F5F8FB', panel='#FFFFFF', line='#E2E8F0', grid='#EEF2F6',
-        ink='#0F172A', muted='#64748B', dim='#94A3B8', accent='#059669', cyan='#0284C7', gold='#D97706', violet='#7C3AED', glow=.10,
-        levels=['#E8EEF3', '#A7F3D0', '#4ADE9B', '#10B981', '#047857'],
+        bg='#FFFFFF', bg2='#F6F8FA', panel='#FFFFFF', line='#D0D7DE', grid='#F0F2F5',
+        ink='#1F2328', muted='#656D76', dim='#8C959F', accent='#1F2328', cyan='#424A53', gold='#1F2328', violet='#424A53', glow=0,
+        levels=['#EBEDF0', '#D0D7DE', '#8C959F', '#57606A', '#1F2328'],
     ),
 }
 ICONS = {
@@ -197,28 +197,16 @@ def frame(c, height, label, meta, body, title, desc):
         '</style>'
     )
     defs = (
-        f'<defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">'
-        f'<path d="M24 0H0V24" fill="none" stroke="{c["grid"]}" stroke-opacity=".55"/></pattern>'
-        f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["bg2"]}"/>'
+        f'<defs>'
+        f'<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["panel"]}"/>'
         f'<stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
         f'<linearGradient id="acc" x1="0" x2="1"><stop offset="0" stop-color="{c["accent"]}"/>'
-        f'<stop offset=".55" stop-color="{c["cyan"]}"/><stop offset="1" stop-color="{c["violet"]}"/></linearGradient>'
-        f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["accent"]}" stop-opacity=".55"/>'
-        f'<stop offset=".35" stop-color="{c["line"]}"/><stop offset=".7" stop-color="{c["line"]}"/><stop offset="1" stop-color="{c["cyan"]}" stop-opacity=".45"/></linearGradient>'
-        f'<linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="#fff" stop-opacity="{.05 if c["bg"] == "#05090E" else .5}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="ge"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="gc"><stop offset="0" stop-color="{c["cyan"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["cyan"]}" stop-opacity="0"/></radialGradient>'
+        f'<stop offset="1" stop-color="{c["muted"]}"/></linearGradient>'
         f'<clipPath id="cl"><rect width="{WIDTH}" height="{height}" rx="18"/></clipPath></defs>'
     )
     chrome = (
-        f'<g clip-path="url(#cl)"><rect width="{WIDTH}" height="{height}" fill="url(#bg)"/>'
-        f'<rect width="{WIDTH}" height="{height}" fill="url(#g)"/>'
-        f'<circle cx="80" cy="0" r="300" fill="url(#ge)"/><circle cx="{WIDTH - 60}" cy="{height}" r="300" fill="url(#gc)"/>'
-        f'<rect class="sweep" width="300" height="{height}" fill="url(#shine)" transform="skewX(-18)"/></g>'
-        f'<rect x=".75" y=".75" width="{WIDTH - 1.5}" height="{height - 1.5}" rx="18" fill="none" stroke="url(#edge)" stroke-width="1.5"/>'
-        f'<rect class="comet" x=".75" y=".75" width="{WIDTH - 1.5}" height="{height - 1.5}" rx="18" fill="none" stroke="url(#acc)" '
-        f'stroke-width="2" stroke-linecap="round" stroke-dasharray="160 {2 * (WIDTH + height)}"/>'
+        f'<g clip-path="url(#cl)"><rect width="{WIDTH}" height="{height}" fill="url(#bg)"/></g>'
+        f'<rect x=".5" y=".5" width="{WIDTH - 1}" height="{height - 1}" rx="18" fill="none" stroke="{c["line"]}" stroke-width="1"/>'
         f'<circle class="pulse" cx="33" cy="33" r="4" fill="{c["accent"]}"/>'
         + t(46, 37.5, label, 11.5, c['accent'], 700, MONO, extra='letter-spacing="3"')
         + t(WIDTH - 28, 37.5, meta, 10.5, c['muted'], 600, MONO, 'end', 'letter-spacing="1.6"')
@@ -449,7 +437,14 @@ def languages_card(data, c):
     visible = ordered[:8]
     if len(ordered) > 8:
         visible.append(('Other', sum(n for _, n in ordered[8:])))
-        colors['Other'] = c['dim']
+    # Single-color monochrome tonal scale for minimal aesthetic consistency.
+    mono_scale = (
+        ['#F0F6FC', '#D0D7DE', '#B1BAC4', '#8B949E', '#6E7681', '#565E68', '#484F58', '#3B424A', '#30363D']
+        if c['bg'] == '#0D1117' else
+        ['#1F2328', '#32383F', '#424A53', '#57606A', '#6E7781', '#8C959F', '#AFB8C1', '#D0D7DE', '#E5E7EB']
+    )
+    for i, (name, _) in enumerate(visible):
+        colors[name] = mono_scale[min(i, len(mono_scale) - 1)]
     height = 340
     body = ''
 

@@ -26,16 +26,16 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 
 T = {
     'dark': dict(
-        bg0='#05090E', bg1='#0A141C', panel='#0B1720', panel2='#0F1F2A', line='#173040', line2='#24485C',
-        ink='#F1F5F9', sub='#CBD5E1', muted='#8EA3B5', dim='#5B7083',
-        em='#00E5A8', cy='#38BDF8', vi='#A78BFA', am='#F59E0B', ro='#FB7185',
-        glow=.20, grid='#11283A', chip='#0D2230', name0='#FFFFFF', name1='#B8FFE9', shade='#05090E',
+        bg0='#0D1117', bg1='#11161D', panel='#161B22', panel2='#1C2128', line='#21262D', line2='#30363D',
+        ink='#F0F6FC', sub='#C9D1D9', muted='#8B949E', dim='#6E7681',
+        em='#E6EDF3', cy='#D0D7DE', vi='#C9D1D9', am='#E6EDF3', ro='#D0D7DE',
+        glow=0, grid='#161B22', chip='#21262D', name0='#FFFFFF', name1='#C9D1D9', shade='#0D1117',
     ),
     'light': dict(
-        bg0='#FFFFFF', bg1='#F5F8FB', panel='#FFFFFF', panel2='#F8FAFC', line='#E2E8F0', line2='#CBD5E1',
-        ink='#0F172A', sub='#334155', muted='#64748B', dim='#94A3B8',
-        em='#059669', cy='#0284C7', vi='#7C3AED', am='#D97706', ro='#E11D48',
-        glow=.10, grid='#EEF2F6', chip='#F1F5F9', name0='#0F172A', name1='#065F46', shade='#FFFFFF',
+        bg0='#FFFFFF', bg1='#F6F8FA', panel='#FFFFFF', panel2='#F6F8FA', line='#D0D7DE', line2='#AFB8C1',
+        ink='#1F2328', sub='#424A53', muted='#656D76', dim='#8C959F',
+        em='#1F2328', cy='#424A53', vi='#424A53', am='#1F2328', ro='#424A53',
+        glow=0, grid='#F0F2F5', chip='#F6F8FA', name0='#1F2328', name1='#424A53', shade='#FFFFFF',
     ),
 }
 
@@ -127,15 +127,14 @@ def chip(x, y, label, color, c, h=22, size=10, pad=10, fill=None):
 def defs(c, uid=''):
     return (
         f'<defs>'
-        f'<linearGradient id="bg{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["bg1"]}"/><stop offset="1" stop-color="{c["bg0"]}"/></linearGradient>'
-        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset=".55" stop-color="{c["cy"]}"/><stop offset="1" stop-color="{c["vi"]}"/></linearGradient>'
-        f'<linearGradient id="edge{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["em"]}" stop-opacity=".55"/>'
-        f'<stop offset=".35" stop-color="{c["line"]}"/><stop offset=".7" stop-color="{c["line"]}"/><stop offset="1" stop-color="{c["cy"]}" stop-opacity=".45"/></linearGradient>'
-        f'<linearGradient id="shine{uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="{.06 if c is T["dark"] else .5}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="ge{uid}"><stop offset="0" stop-color="{c["em"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["em"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="gc{uid}"><stop offset="0" stop-color="{c["cy"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["cy"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="gv{uid}"><stop offset="0" stop-color="{c["vi"]}" stop-opacity="{c["glow"] * .8}"/><stop offset="1" stop-color="{c["vi"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="ga{uid}"><stop offset="0" stop-color="{c["am"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["am"]}" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="bg{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["panel"]}"/><stop offset="1" stop-color="{c["bg0"]}"/></linearGradient>'
+        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset="1" stop-color="{c["muted"]}"/></linearGradient>'
+        f'<linearGradient id="edge{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["line2"]}"/><stop offset="1" stop-color="{c["line"]}"/></linearGradient>'
+        f'<linearGradient id="shine{uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        f'<radialGradient id="ge{uid}"><stop offset="0" stop-color="{c["em"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["em"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="gc{uid}"><stop offset="0" stop-color="{c["cy"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["cy"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="gv{uid}"><stop offset="0" stop-color="{c["vi"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["vi"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="ga{uid}"><stop offset="0" stop-color="{c["am"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["am"]}" stop-opacity="0"/></radialGradient>'
         f'<pattern id="grid{uid}" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="{c["grid"]}" stroke-width="1"/></pattern>'
         f'<pattern id="dots{uid}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="{c["grid"]}"/></pattern>'
         f'</defs>'
@@ -146,18 +145,8 @@ def shell(c, w, h, r=18, grid='grid', glows=(), sweep=True, comet=False, uid='')
     out = defs(c, uid)
     out += f'<clipPath id="clip{uid}"><rect width="{w}" height="{h}" rx="{r}"/></clipPath><g clip-path="url(#clip{uid})">'
     out += f'<rect width="{w}" height="{h}" fill="url(#bg{uid})"/>'
-    if grid:
-        out += f'<rect width="{w}" height="{h}" fill="url(#{grid}{uid})" opacity=".9"/>'
-    for gid, cx, cy, rr in glows:
-        out += f'<circle cx="{cx}" cy="{cy}" r="{rr}" fill="url(#{gid}{uid})"/>'
-    if sweep:
-        out += f'<rect class="sweep" x="0" y="0" width="300" height="{h}" fill="url(#shine{uid})" transform="skewX(-18)"/>'
     out += '</g>'
-    out += f'<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="{r}" fill="none" stroke="url(#edge{uid})" stroke-width="1.5"/>'
-    if comet:
-        per = 2 * (w + h)
-        out += (f'<rect class="comet" x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="{r}" fill="none" stroke="url(#acc{uid})" '
-                f'stroke-width="2" stroke-linecap="round" stroke-dasharray="160 {per}" />')
+    out += f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{r}" fill="none" stroke="{c["line2"]}" stroke-width="1"/>'
     return out
 
 
@@ -297,36 +286,36 @@ def about(c, theme):
 
     # terminal
     x0 = 500
-    b += f'<g>{defs(c, "b")}<rect x="{x0 + .75}" y=".75" width="{W - x0 - 1.5}" height="{H - 1.5}" rx="18" fill="{"#060B10" if theme == "dark" else "#0B1220"}" stroke="url(#edgeb)" stroke-width="1.5"/></g>'
-    b += f'<path d="M{x0 + 18} 44H{W - 18}" stroke="#1E2A36"/>'
-    for i, col in enumerate(('#FF5F57', '#FEBC2E', '#28C840')):
-        b += f'<circle cx="{x0 + 26 + i * 18}" cy="23" r="5.5" fill="{col}"/>'
-    b += t((x0 + W) / 2 + 20, 27, 'bhavish@mitm-node:~$ whoami --verbose', 11, '#8EA3B5', 600, MONO, 'middle')
+    b += f'<g>{defs(c, "b")}<rect x="{x0 + .5}" y=".5" width="{W - x0 - 1}" height="{H - 1}" rx="18" fill="{c["panel"]}" stroke="{c["line2"]}" stroke-width="1"/></g>'
+    b += f'<path d="M{x0 + 18} 44H{W - 18}" stroke="{c["line"]}"/>'
+    for i, col in enumerate((c['dim'], c['muted'], c['sub'])):
+        b += f'<circle cx="{x0 + 26 + i * 18}" cy="23" r="5" fill="{col}" fill-opacity=".6"/>'
+    b += t((x0 + W) / 2 + 20, 27, 'bhavish@mitm-node:~$ whoami --verbose', 11, c['muted'], 600, MONO, 'middle')
     lines = [('$ ', 'cat dossier.json', None),
-             ('identity', 'Bhavish S', '#F1F5F9'),
-             ('education', 'B.E. CSE @ MIT Mysore (VTU)', '#F1F5F9'),
-             ('studio', 'CFO, CRO & Security Lead @ Vovalyx', '#FBBF24'),
-             ('', '(vovalyx.in)', '#FBBF24'),
-             ('focus', 'SIEM, Pentest, SOC, Zero-Trust RBAC', '#38BDF8'),
-             ('portfolio', 'iambhavishs.vercel.app', '#A78BFA'),
-             ('status', 'Active // Building enterprise security', '#00E5A8')]
+             ('identity', 'Bhavish S', c['ink']),
+             ('education', 'B.E. CSE @ MIT Mysore (VTU)', c['ink']),
+             ('studio', 'CFO, CRO & Security Lead @ Vovalyx', c['ink']),
+             ('', '(vovalyx.in)', c['muted']),
+             ('focus', 'SIEM, Pentest, SOC, Zero-Trust RBAC', c['sub']),
+             ('portfolio', 'iambhavishs.vercel.app', c['sub']),
+             ('status', 'Active // Building enterprise security', c['ink'])]
     y = 76
     for i, (k, v, col) in enumerate(lines):
         g = f'<g class="fo" style="animation-delay:{.3 + i * .22:.2f}s">'
         if k == '$ ':
-            g += t(x0 + 24, y, 'bhavish@mitm-node', 12.5, '#00E5A8', 700, MONO) + t(x0 + 24 + 17 * 7.6, y, ':~$', 12.5, '#38BDF8', 700, MONO)
-            g += t(x0 + 24 + 21 * 7.6, y, v, 12.5, '#F1F5F9', 600, MONO)
+            g += t(x0 + 24, y, 'bhavish@mitm-node', 12.5, c['ink'], 700, MONO) + t(x0 + 24 + 17 * 7.6, y, ':~$', 12.5, c['muted'], 700, MONO)
+            g += t(x0 + 24 + 21 * 7.6, y, v, 12.5, c['sub'], 600, MONO)
         else:
             if k:
-                g += t(x0 + 24, y, '"' + k + '"', 12.5, '#7DD3FC', 600, MONO) + t(x0 + 140, y, ':', 12.5, '#5B7083', 600, MONO)
+                g += t(x0 + 24, y, '"' + k + '"', 12.5, c['muted'], 600, MONO) + t(x0 + 140, y, ':', 12.5, c['dim'], 600, MONO)
             g += t(x0 + 156, y, v, 12.5, col, 600, MONO)
         b += g + '</g>'
         y += 26 if i == 0 else 23
-    b += (f'<g class="fo" style="animation-delay:2.2s"><rect class="blink" x="{x0 + 156 + 38 * 7.55}" y="{y - 39}" width="8" height="15" fill="#00E5A8"/></g>')
-    b += (f'<g class="fo" style="animation-delay:2.4s"><rect x="{x0 + 22}" y="{H - 66}" width="{W - x0 - 44}" height="44" rx="10" fill="#00E5A8" fill-opacity=".06" stroke="#00E5A8" stroke-opacity=".35" stroke-dasharray="4 4"/>'
-          + icon('lock', x0 + 36, H - 56, 22, '#00E5A8', 2)
-          + t(x0 + 68, H - 46, 'HARDENED NODE // VTU & VOVALYX', 11, '#00E5A8', 800, MONO, extra='letter-spacing="1.4"')
-          + t(x0 + 68, H - 30, 'Verified Certificate: Coursera I4I0BFTGQ6G2', 10.5, '#8EA3B5', 600, MONO) + '</g>')
+    b += (f'<g class="fo" style="animation-delay:2.2s"><rect class="blink" x="{x0 + 156 + 38 * 7.55}" y="{y - 39}" width="8" height="15" fill="{c["ink"]}"/></g>')
+    b += (f'<g class="fo" style="animation-delay:2.4s"><rect x="{x0 + 22}" y="{H - 66}" width="{W - x0 - 44}" height="44" rx="10" fill="{c["panel2"]}" stroke="{c["line2"]}" stroke-dasharray="4 4"/>'
+          + icon('lock', x0 + 36, H - 56, 22, c['ink'], 2)
+          + t(x0 + 68, H - 46, 'HARDENED NODE // VTU & VOVALYX', 11, c['ink'], 800, MONO, extra='letter-spacing="1.4"')
+          + t(x0 + 68, H - 30, 'Verified Certificate: Coursera I4I0BFTGQ6G2', 10.5, c['muted'], 600, MONO) + '</g>')
     return svg(W, H, 'Biography and terminal dossier for Bhavish S', b)
 
 
@@ -384,9 +373,8 @@ def studio(c, theme):
         x = 760 + i * 106
         b += (f'<g class="fi" style="animation-delay:{.3 + i * .1:.2f}s"><rect x="{x}" y="26" width="96" height="62" rx="12" fill="{c["panel"]}" stroke="{col}" stroke-opacity=".45"/>'
               + t(x + 48, 60, v, 22, col, 900, anchor='middle') + mono(x + 48, 77, k, 8.5, c['muted'], 800, 'middle', 1.4) + '</g>')
-    b += (f'<defs><linearGradient id="cta" x1="0" x2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#FBBF24"/></linearGradient></defs>'
-          f'<g class="fi" style="animation-delay:.5s"><rect x="760" y="104" width="202" height="44" rx="12" fill="url(#cta)"/>'
-          + mono(861, 131, 'VISIT VOVALYX.IN ↗', 12, '#1C1203', 900, 'middle', 1.8) + '</g>')
+    b += (f'<g class="fi" style="animation-delay:.5s"><rect x="760" y="104" width="202" height="44" rx="12" fill="{c["ink"]}"/>'
+          + mono(861, 131, 'VISIT VOVALYX.IN ↗', 12, c['bg0'], 900, 'middle', 1.8) + '</g>')
     b += mono(32, 178, 'WEB APPS  ·  ERP SYSTEMS  ·  MOBILE APPS  ·  AUTOMATION', 9.5, c['dim'], 700, ls=2.2)
     return svg(W, H, 'Vovalyx — Engineer Your Vision. Custom software development studio.', b)
 
@@ -478,10 +466,10 @@ def project_card(c, theme, p, shot):
     b += (f'<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".68" stop-color="{c["shade"]}" stop-opacity="0"/>'
           f'<stop offset="1" stop-color="{c["shade"]}" stop-opacity=".85"/></linearGradient></defs>'
           f'<rect x="{fx}" y="{fy + 30}" width="{fw}" height="{fh - 30}" fill="url(#fade)"/>')
-    bar = '#0E1822' if theme == 'dark' else '#EEF2F6'
+    bar = c['panel2']
     b += f'<rect x="{fx}" y="{fy}" width="{fw}" height="30" fill="{bar}"/><line x1="{fx}" y1="{fy + 30}" x2="{fx + fw}" y2="{fy + 30}" stroke="{c["line"]}"/>'
-    for i, dc in enumerate(('#FF5F57', '#FEBC2E', '#28C840')):
-        b += f'<circle cx="{fx + 16 + i * 14}" cy="{fy + 15}" r="4.5" fill="{dc}"/>'
+    for i, dc in enumerate((c['dim'], c['muted'], c['sub'])):
+        b += f'<circle cx="{fx + 16 + i * 14}" cy="{fy + 15}" r="4.2" fill="{dc}" fill-opacity=".6"/>'
     b += (f'<rect x="{fx + 70}" y="{fy + 6}" width="{fw - 140}" height="18" rx="9" fill="{c["bg0"]}" stroke="{c["line"]}"/>'
           + icon('lock', fx + 80, fy + 9.5, 11, c['em'], 2.2) + t(fx + 96, fy + 19, url, 10.5, c['muted'], 600, MONO))
     b += '</g>'
@@ -595,7 +583,8 @@ def arsenal(c, theme):
         b += mono(66, 33, title, 10.5, c['ink'], 800, ls=1.6)
         b += mono(66, 48, f'{len(items):02d} TOOLS // PRODUCTION-GRADE', 8.5, col, 800, ls=1.4)
         for i, slug_ in enumerate(items):
-            label, paths, icol = badge_icon(slug_, theme)
+            label, paths, _ = badge_icon(slug_, theme)
+            icol = c['ink']
             cx, cy = 18 + (i % 3) * 153, 70 + (i // 3) * 56
             b += (f'<g class="fi" style="animation-delay:{.1 + k * .1 + i * .05:.2f}s"><rect x="{cx}" y="{cy}" width="145" height="46" rx="11" '
                   f'fill="{c["panel2"]}" stroke="{c["line"]}"/>'
