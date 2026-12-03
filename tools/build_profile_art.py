@@ -26,16 +26,16 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 
 T = {
     'dark': dict(
-        bg0='#0D1117', bg1='#11161D', panel='#161B22', panel2='#1C2128', line='#21262D', line2='#30363D',
-        ink='#F0F6FC', sub='#C9D1D9', muted='#8B949E', dim='#6E7681',
-        em='#E6EDF3', cy='#D0D7DE', vi='#C9D1D9', am='#E6EDF3', ro='#D0D7DE',
-        glow=0, grid='#161B22', chip='#21262D', name0='#FFFFFF', name1='#C9D1D9', shade='#0D1117',
+        bg0='#09090B', bg1='#111113', panel='#111113', panel2='#18181B', line='#27272A', line2='#3F3F46',
+        ink='#FAFAFA', sub='#D4D4D8', muted='#A1A1AA', dim='#71717A',
+        em='#FAFAFA', cy='#E4E4E7', vi='#D4D4D8', am='#FAFAFA', ro='#E4E4E7',
+        glow=0, grid='#18181B', chip='#18181B', name0='#FFFFFF', name1='#D4D4D8', shade='#09090B',
     ),
     'light': dict(
-        bg0='#FFFFFF', bg1='#F6F8FA', panel='#FFFFFF', panel2='#F6F8FA', line='#D0D7DE', line2='#AFB8C1',
-        ink='#1F2328', sub='#424A53', muted='#656D76', dim='#8C959F',
-        em='#1F2328', cy='#424A53', vi='#424A53', am='#1F2328', ro='#424A53',
-        glow=0, grid='#F0F2F5', chip='#F6F8FA', name0='#1F2328', name1='#424A53', shade='#FFFFFF',
+        bg0='#FFFFFF', bg1='#FAFAFA', panel='#FFFFFF', panel2='#F4F4F5', line='#E4E4E7', line2='#D4D4D8',
+        ink='#09090B', sub='#3F3F46', muted='#52525B', dim='#71717A',
+        em='#09090B', cy='#27272A', vi='#3F3F46', am='#09090B', ro='#27272A',
+        glow=0, grid='#F4F4F5', chip='#F4F4F5', name0='#09090B', name1='#3F3F46', shade='#FFFFFF',
     ),
 }
 
@@ -73,22 +73,19 @@ ICON = {
 
 CSS = (
     '<style>'
-    '.fi{opacity:0;animation:fi .8s cubic-bezier(.2,.7,.2,1) forwards}'
-    '@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
-    '.fo{opacity:0;animation:fo .7s ease forwards}@keyframes fo{to{opacity:1}}'
-    '.pulse{animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}'
-    '.ring{transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}'
-    '@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}'
-    '.spin{transform-box:view-box;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}'
-    '.spinr{transform-box:view-box;animation:spin 22s linear infinite reverse}'
-    '.flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}'
-    '.comet{animation:comet 7s linear infinite}@keyframes comet{to{stroke-dashoffset:-3200}}'
-    '.sweep{animation:sweep 5.5s ease-in-out infinite}@keyframes sweep{0%{transform:translateX(-420px)}60%,100%{transform:translateX(1400px)}}'
-    '.blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}'
-    '.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2s cubic-bezier(.6,0,.2,1) .3s forwards}'
-    '@keyframes draw{to{stroke-dashoffset:0}}'
-    '@media (prefers-reduced-motion:reduce){.fi,.fo,.draw{animation:none;opacity:1;stroke-dashoffset:0}'
-    '.pulse,.ring,.spin,.spinr,.flow,.comet,.sweep,.blink{animation:none}.ring{opacity:0}}'
+    '.fi{opacity:1}'
+    '.fo{opacity:1}'
+    '.pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}'
+    '.ring{transform-box:fill-box;transform-origin:center;animation:ring 2.6s ease-out infinite}'
+    '@keyframes ring{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.2);opacity:0}}'
+    '.spin{transform-box:view-box;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}'
+    '.spinr{transform-box:view-box;animation:spin 24s linear infinite reverse}'
+    '.flow{animation:flow 2s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}'
+    '.comet{opacity:0}'
+    '.sweep{opacity:0}'
+    '.blink{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}'
+    '.draw{stroke-dasharray:1400;stroke-dashoffset:0}'
+    '@media (prefers-reduced-motion:reduce){.pulse,.ring,.spin,.spinr,.flow,.blink{animation:none}.ring{opacity:0}}'
     '</style>'
 )
 

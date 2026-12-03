@@ -24,17 +24,17 @@ WIDTH = 900
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif"
 
-# Minimal monochrome palette shared with the editorial section banners.
+# Minimal Zinc monochrome palette shared with the editorial section banners.
 THEMES = {
     'dark': dict(
-        bg='#0D1117', bg2='#11161D', panel='#161B22', line='#30363D', grid='#161B22',
-        ink='#F0F6FC', muted='#8B949E', dim='#6E7681', accent='#E6EDF3', cyan='#D0D7DE', gold='#E6EDF3', violet='#C9D1D9', glow=0,
-        levels=['#161B22', '#30363D', '#6E7681', '#8B949E', '#E6EDF3'],
+        bg='#09090B', bg2='#111113', panel='#111113', line='#27272A', grid='#18181B',
+        ink='#FAFAFA', muted='#A1A1AA', dim='#71717A', accent='#FAFAFA', cyan='#E4E4E7', gold='#FAFAFA', violet='#D4D4D8', glow=0,
+        levels=['#18181B', '#27272A', '#52525B', '#A1A1AA', '#FAFAFA'],
     ),
     'light': dict(
-        bg='#FFFFFF', bg2='#F6F8FA', panel='#FFFFFF', line='#D0D7DE', grid='#F0F2F5',
-        ink='#1F2328', muted='#656D76', dim='#8C959F', accent='#1F2328', cyan='#424A53', gold='#1F2328', violet='#424A53', glow=0,
-        levels=['#EBEDF0', '#D0D7DE', '#8C959F', '#57606A', '#1F2328'],
+        bg='#FFFFFF', bg2='#FAFAFA', panel='#FFFFFF', line='#E4E4E7', grid='#F4F4F5',
+        ink='#09090B', muted='#52525B', dim='#71717A', accent='#09090B', cyan='#27272A', gold='#09090B', violet='#3F3F46', glow=0,
+        levels=['#F4F4F5', '#E4E4E7', '#A1A1AA', '#52525B', '#09090B'],
     ),
 }
 ICONS = {
@@ -437,11 +437,11 @@ def languages_card(data, c):
     visible = ordered[:8]
     if len(ordered) > 8:
         visible.append(('Other', sum(n for _, n in ordered[8:])))
-    # Single-color monochrome tonal scale for minimal aesthetic consistency.
+    # Single-color Zinc monochrome tonal scale for minimal aesthetic consistency.
     mono_scale = (
-        ['#F0F6FC', '#D0D7DE', '#B1BAC4', '#8B949E', '#6E7681', '#565E68', '#484F58', '#3B424A', '#30363D']
-        if c['bg'] == '#0D1117' else
-        ['#1F2328', '#32383F', '#424A53', '#57606A', '#6E7781', '#8C959F', '#AFB8C1', '#D0D7DE', '#E5E7EB']
+        ['#FAFAFA', '#E4E4E7', '#D4D4D8', '#A1A1AA', '#71717A', '#52525B', '#3F3F46', '#27272A', '#18181B']
+        if c['bg'] == '#09090B' else
+        ['#09090B', '#18181B', '#27272A', '#3F3F46', '#52525B', '#71717A', '#A1A1AA', '#D4D4D8', '#E4E4E7']
     )
     for i, (name, _) in enumerate(visible):
         colors[name] = mono_scale[min(i, len(mono_scale) - 1)]
