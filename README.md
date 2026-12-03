@@ -16,7 +16,10 @@
 <!-- DYNAMIC TYPING TAGLINE -->
 
 <a href="https://iambhavishs.vercel.app/">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=8B949E&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=E6EDF3&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=1F2328&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
+  </picture>
 </a>
 
 <!-- QUICK-ACTION PILLS -->

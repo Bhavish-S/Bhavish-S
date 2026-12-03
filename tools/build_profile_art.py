@@ -627,7 +627,7 @@ def credentials(c, theme):
         col = c[ck]
         x = 26 + i * (w + 14)
         b += f'<g class="fi" style="animation-delay:{.15 + i * .12:.2f}s">'
-        b += f'<rect x="{x:.1f}" y="54" width="{w:.1f}" height="136" rx="14" fill="{c["panel"]}" stroke="{col}" stroke-opacity=".5"/>'
+        b += f'<rect x="{x:.1f}" y="54" width="{w:.1f}" height="136" rx="14" fill="{c["panel"]}" stroke="{c["line2"]}"/>'
         b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="3" rx="1.5" fill="{col}"/>'
         # seal
         sx, sy = x + 46, 104
@@ -658,7 +658,7 @@ def connect_button(c, theme, item):
     col = c[ck]
     W, H = 236, 68
     b = shell(c, W, H, 16, grid=None, glows=(('g' + ('e' if ck == 'em' else 'c'), 0, 34, 120),), sweep=True, uid='c')
-    b += f'<rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="16" fill="none" stroke="{col}" stroke-opacity=".55"/>'
+    b += f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{c["line2"]}"/>'
     b += icon_tile(ic, 14, 14, 40, col, c, 12)
     b += t(66, 32, label, 15, c['ink'], 800)
     b += t(66, 50, handle, 11.5 if len(handle) < 20 else 10.5, c['muted'], 600, MONO)
@@ -674,7 +674,7 @@ def pill(c, theme, item):
     key, ic, label, ck = item
     col = c[ck]
     W, H = int(len(label) * 7.4 + 58), 34
-    b = (f'<rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="17" fill="{c["panel"]}" stroke="{col}" stroke-opacity=".55"/>'
+    b = (f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="17" fill="{c["panel"]}" stroke="{c["line2"]}"/>'
          f'<circle cx="18" cy="17" r="11" fill="{col}" fill-opacity=".14"/>' + icon(ic, 11, 10, 14, col, 2)
          + mono(36, 21.5, label, 11, c['ink'], 800, ls=1.4))
     return svg(W, H, label, b)
