@@ -183,17 +183,14 @@ def fmt_bytes(n):
 def frame(c, height, label, meta, body, title, desc):
     style = (
         '<style>'
-        '.in{opacity:0;animation:in .7s cubic-bezier(.2,.7,.2,1) forwards}'
-        '@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'
-        '.pop{opacity:0;animation:pop .5s ease-out forwards}'
-        '@keyframes pop{to{opacity:1}}'
-        '.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s cubic-bezier(.6,0,.2,1) .4s forwards}'
-        '@keyframes draw{to{stroke-dashoffset:0}}'
+        '.in{opacity:1}'
+        '.pop{opacity:1}'
+        '.draw{stroke-dasharray:1200;stroke-dashoffset:0}'
         '.pulse{animation:pulse 2.4s ease-in-out infinite}'
         '@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}'
-        '.comet{animation:comet 8s linear infinite}@keyframes comet{to{stroke-dashoffset:-3600}}'
-        '.sweep{animation:sweep 6s ease-in-out infinite}@keyframes sweep{0%{transform:translateX(-420px)}60%,100%{transform:translateX(1400px)}}'
-        '@media (prefers-reduced-motion:reduce){.in,.pop,.draw{animation:none;opacity:1;stroke-dashoffset:0}.pulse,.comet,.sweep{animation:none}}'
+        '.comet{opacity:0}'
+        '.sweep{opacity:0}'
+        '@media (prefers-reduced-motion:reduce){.pulse{animation:none}}'
         '</style>'
     )
     defs = (

@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=30363D&labelColor=0D1117&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat-square&color=424A53&labelColor=F6F8FA&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
+  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=18181B&labelColor=09090B&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=52525B&labelColor=F4F4F5&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
 </p>
 
 </div>

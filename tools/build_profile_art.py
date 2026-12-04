@@ -238,7 +238,7 @@ SECTIONS = [
 def banner(c, theme, num, head, tail, node, ic):
     W, H = 1000, 92
     b = shell(c, W, H, 16, grid='dots', glows=(('ge', 60, 46, 160),), comet=False)
-    b += f'<rect x="0" y="18" width="4" height="56" rx="2" fill="url(#acc)"/>'
+    b += f'<rect x="0" y="18" width="3" height="56" rx="1.5" fill="{c["line2"]}"/>'
     b += (f'<text x="30" y="62" font-family="{SANS}" font-size="44" font-weight="900" fill="none" stroke="url(#acc)" '
           f'stroke-width="1.4" letter-spacing="-1">{num}</text>')
     b += f'<line x1="104" y1="24" x2="104" y2="68" stroke="{c["line2"]}"/>'
@@ -358,7 +358,7 @@ def timeline(c, theme):
 def studio(c, theme):
     W, H = 1000, 200
     b = shell(c, W, H, 18, glows=(('ga', 120, 40, 300), ('gc', 900, 200, 240)), comet=True)
-    b += f'<rect x="0" y="26" width="4" height="148" rx="2" fill="{c["am"]}"/>'
+    b += f'<rect x="0" y="26" width="3" height="148" rx="1.5" fill="{c["line2"]}"/>'
     b += icon_tile('building', 30, 30, 46, c['am'], c)
     b += mono(92, 48, 'VENTURE // CUSTOM SOFTWARE DEVELOPMENT', 10.5, c['am'], 800, ls=2.4)
     b += (f'<g class="fi"><text x="92" y="82" font-family="{SANS}" font-size="30" font-weight="900" letter-spacing="-.5" fill="{c["ink"]}">'
@@ -526,7 +526,7 @@ def repo_card(c, theme, r):
     col = c[ck]
     W, H = 480, 174
     b = shell(c, W, H, 16, grid='dots', glows=((('ge' if ck == 'em' else 'gc'), W, 0, 200),), sweep=False, uid='r')
-    b += f'<rect x="0" y="22" width="3" height="40" rx="1.5" fill="{col}"/>'
+    b += f'<rect x="0" y="22" width="3" height="40" rx="1.5" fill="{c["line2"]}"/>'
     b += icon_tile(ic, 20, 20, 42, col, c)
     b += t(76, 40, name, 18, c['ink'], 800)
     b += mono(77, 58, domain.upper(), 9, col, 800, ls=1.4)
@@ -625,7 +625,7 @@ def credentials(c, theme):
         x = 26 + i * (w + 14)
         b += f'<g class="fi" style="animation-delay:{.15 + i * .12:.2f}s">'
         b += f'<rect x="{x:.1f}" y="54" width="{w:.1f}" height="136" rx="14" fill="{c["panel"]}" stroke="{c["line2"]}"/>'
-        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="3" rx="1.5" fill="{col}"/>'
+        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="2" rx="1" fill="{c["line2"]}"/>'
         # seal
         sx, sy = x + 46, 104
         b += (f'<circle cx="{sx}" cy="{sy}" r="27" fill="{col}" fill-opacity=".1"/>'
