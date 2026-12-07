@@ -11,11 +11,16 @@ Run:  python tools/build_profile_art.py
 import base64
 import io
 import re
+import subprocess
+import tempfile
 import textwrap
 from html import escape
 from pathlib import Path
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'v2'
@@ -26,16 +31,16 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 
 T = {
     'dark': dict(
-        bg0='#09090B', bg1='#111113', panel='#111113', panel2='#18181B', line='#27272A', line2='#3F3F46',
-        ink='#FAFAFA', sub='#D4D4D8', muted='#A1A1AA', dim='#71717A',
-        em='#FAFAFA', cy='#E4E4E7', vi='#D4D4D8', am='#FAFAFA', ro='#E4E4E7',
-        glow=0, grid='#18181B', chip='#18181B', name0='#FFFFFF', name1='#D4D4D8', shade='#09090B',
+        bg0='#0D1117', bg1='#161B22', panel='#161B22', panel2='#21262D', line='#21262D', line2='#30363D',
+        ink='#F0F6FC', sub='#C9D1D9', muted='#8B949E', dim='#6E7681',
+        em='#3FB950', cy='#58A6FF', vi='#A371F7', am='#D29922', ro='#F78166',
+        glow=0, grid='#21262D', chip='#21262D', name0='#F0F6FC', name1='#58A6FF', shade='#0D1117',
     ),
     'light': dict(
-        bg0='#FFFFFF', bg1='#FAFAFA', panel='#FFFFFF', panel2='#F4F4F5', line='#E4E4E7', line2='#D4D4D8',
-        ink='#09090B', sub='#3F3F46', muted='#52525B', dim='#71717A',
-        em='#09090B', cy='#27272A', vi='#3F3F46', am='#09090B', ro='#27272A',
-        glow=0, grid='#F4F4F5', chip='#F4F4F5', name0='#09090B', name1='#3F3F46', shade='#FFFFFF',
+        bg0='#F8FAFC', bg1='#F1F5F9', panel='#FFFFFF', panel2='#F1F5F9', line='#E2E8F0', line2='#CBD5E1',
+        ink='#0F172A', sub='#334155', muted='#475569', dim='#64748B',
+        em='#1A7F37', cy='#0969DA', vi='#8250DF', am='#9A6700', ro='#CF222E',
+        glow=0, grid='#E2E8F0', chip='#F1F5F9', name0='#0F172A', name1='#0969DA', shade='#FFFFFF',
     ),
 }
 
@@ -125,7 +130,7 @@ def defs(c, uid=''):
     return (
         f'<defs>'
         f'<linearGradient id="bg{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["panel"]}"/><stop offset="1" stop-color="{c["bg0"]}"/></linearGradient>'
-        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset="1" stop-color="{c["muted"]}"/></linearGradient>'
+        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset="1" stop-color="{c["cy"]}"/></linearGradient>'
         f'<linearGradient id="edge{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["line2"]}"/><stop offset="1" stop-color="{c["line"]}"/></linearGradient>'
         f'<linearGradient id="shine{uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
         f'<radialGradient id="ge{uid}"><stop offset="0" stop-color="{c["em"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["em"]}" stop-opacity="0"/></radialGradient>'
@@ -153,14 +158,32 @@ def svg(w, h, label, body):
 
 
 def jpeg_data(path, size, crop_top=None, quality=78, circle=False):
-    im = Image.open(path).convert('RGB')
-    if crop_top:
-        w, h = im.size
-        im = im.crop((0, 0, w, int(w * crop_top)))
-    im = im.resize(size, Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, 'JPEG', quality=quality, optimize=True, progressive=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    if Image is not None:
+        im = Image.open(path).convert('RGB')
+        if crop_top:
+            w, h = im.size
+            im = im.crop((0, 0, w, int(w * crop_top)))
+        im = im.resize(size, Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, 'JPEG', quality=quality, optimize=True, progressive=True)
+        return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_jpg = Path(tmp) / 'out.jpg'
+        if crop_top:
+            info = subprocess.check_output(['sips', '-g', 'pixelWidth', str(path)], text=True)
+            m = re.search(r'pixelWidth:\s*(\d+)', info)
+            w = int(m.group(1)) if m else size[0]
+            ch = int(w * crop_top)
+            cropped = Path(tmp) / 'crop.png'
+            subprocess.run(['sips', '-c', str(ch), str(w), '--cropOffset', '0', '0', str(path), '--out', str(cropped)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            src = cropped
+        else:
+            src = path
+        subprocess.run(['sips', '-z', str(size[1]), str(size[0]), '-s', 'format', 'jpeg',
+                        '-s', 'formatOptions', str(quality), str(src), '--out', str(tmp_jpg)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 'data:image/jpeg;base64,' + base64.b64encode(tmp_jpg.read_bytes()).decode()
 
 
 def write(name, theme, content):
@@ -173,7 +196,7 @@ def write(name, theme, content):
 def hero(c, theme):
     W, H = 1000, 440
     b = shell(c, W, H, 22, glows=(('ge', 170, 190, 260), ('gc', 860, 140, 260), ('gv', 640, 440, 240)), comet=True)
-    b += f'<g class="fo">' + mono(48, 46, 'BHAVISH S // CYBERSECURITY & AUTOMATION ARCHITECT', 10.5, c['muted'], 700, ls=2.6) + '</g>'
+    b += f'<g class="fo">' + mono(48, 46, 'BHAVISH S // CYBERSECURITY & AUTOMATION ARCHITECT', 11, c['muted'], 700, ls=2.4) + '</g>'
     # status pill
     b += (f'<g class="fo"><rect x="724" y="28" width="230" height="26" rx="13" fill="{c["em"]}" fill-opacity=".1" stroke="{c["em"]}" stroke-opacity=".45"/>'
           f'<circle class="ring" cx="742" cy="41" r="4" fill="{c["em"]}"/><circle cx="742" cy="41" r="4" fill="{c["em"]}"/>'
@@ -185,8 +208,8 @@ def hero(c, theme):
     # name + roles
     b += (f'<g class="fi" style="animation-delay:.15s"><text x="46" y="160" font-family="{SANS}" font-size="80" font-weight="800" '
           f'letter-spacing="-2.5" fill="url(#nm)">Bhavish S<tspan fill="{c["em"]}">.</tspan></text></g>')
-    b += f'<g class="fi" style="animation-delay:.3s">' + t(48, 198, 'Cybersecurity Specialist · Full-Stack Systems Architect', 15.5, c['cy'], 700, MONO) + '</g>'
-    b += (f'<g class="fi" style="animation-delay:.45s">' + f'<text x="48" y="226" font-family="{MONO}" font-size="15.5" font-weight="800" fill="{c["ink"]}">CFO, CRO &amp; Security Lead <tspan fill="{c["em"]}">@ Vovalyx</tspan></text></g>')
+    b += f'<g class="fi" style="animation-delay:.3s">' + t(48, 198, 'Cybersecurity Specialist · Full-Stack Systems Architect', 16.5, c['cy'], 700, MONO) + '</g>'
+    b += (f'<g class="fi" style="animation-delay:.45s">' + f'<text x="48" y="226" font-family="{MONO}" font-size="16.5" font-weight="800" fill="{c["ink"]}">CFO, CRO &amp; Security Lead <tspan fill="{c["em"]}">@ Vovalyx</tspan></text></g>')
     x = 48
     for i, (label, col) in enumerate((('ETHICAL HACKING & SIEM', c['em']), ('ZERO-TRUST SAAS & RBAC', c['cy']),
                                       ('VOVALYX SOFTWARE STUDIO', c['am']))):
@@ -212,13 +235,15 @@ def hero(c, theme):
     rows = (('IDENTITY', 'Google-Certified Cybersecurity Student @ MIT Mysore (B.E. CSE) · SIEM & Threat Defense', c['ink']),
             ('IMPACT', "Built Campus-Adopted ERPs (Principal's Letter of Appreciation) · ISRO BAH 2026 Finalist", c['em']),
             ('VENTURE', 'Executive Leadership @ Vovalyx (vovalyx.in) · Universal File Converter (UniConv SaaS) · Zero-Trust RBAC', c['ink']))
-    for i, (k, v, col) in enumerate(rows):
+    b += (f'<g class="fi" style="animation-delay:.9s">' + mono(48, 330, 'IDENTITY', 11, c['dim'], 800, ls=2)
+          + t(134, 330, '▸', 12, c['em'], 700, MONO) + t(154, 330, rows[0][1], 13.5, rows[0][2], 600, MONO) + '</g>')
+    for i, (k, v, col) in enumerate(rows[1:], 1):
         y = 330 + i * 27
-        b += (f'<g class="fi" style="animation-delay:{.9 + i * .12:.2f}s">' + mono(48, y, k, 10, c['dim'], 800, ls=2)
-              + t(130, y, '▸', 11, c['em'], 700, MONO) + t(150, y, v, 12.5, col, 600, MONO) + '</g>')
+        b += (f'<g class="fi" style="animation-delay:{.9 + i * .12:.2f}s">' + mono(48, y, k, 11, c['dim'], 800, ls=2)
+              + t(134, y, '▸', 12, c['em'], 700, MONO) + t(154, y, v, 13.5, col, 600, MONO) + '</g>')
     b += f'<line x1="48" y1="402" x2="952" y2="402" stroke="{c["line"]}"/>'
-    b += (f'<g class="fo" style="animation-delay:1.3s">' + mono(48, 424, 'SECURITY MINDED. BUILDER BY DESIGN.', 10, c['muted'], 700, ls=2.2)
-          + mono(952, 424, 'IAMBHAVISHS.VERCEL.APP ↗', 10.5, c['em'], 800, 'end', 1.6) + '</g>')
+    b += (f'<g class="fo" style="animation-delay:1.3s">' + mono(48, 424, 'SECURITY MINDED. BUILDER BY DESIGN.', 10.5, c['muted'], 700, ls=2.2)
+          + mono(952, 424, 'IAMBHAVISHS.VERCEL.APP ↗', 11, c['em'], 800, 'end', 1.6) + '</g>')
     return svg(W, H, 'Bhavish S — Cybersecurity Specialist, Full-Stack Systems Architect, CFO, CRO & Security Lead @ Vovalyx', b)
 
 
@@ -238,15 +263,15 @@ SECTIONS = [
 def banner(c, theme, num, head, tail, node, ic):
     W, H = 1000, 92
     b = shell(c, W, H, 16, grid='dots', glows=(('ge', 60, 46, 160),), comet=False)
-    b += f'<rect x="0" y="18" width="3" height="56" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="18" width="3.5" height="56" rx="1.75" fill="url(#acc)"/>'
     b += (f'<text x="30" y="62" font-family="{SANS}" font-size="44" font-weight="900" fill="none" stroke="url(#acc)" '
           f'stroke-width="1.4" letter-spacing="-1">{num}</text>')
     b += f'<line x1="104" y1="24" x2="104" y2="68" stroke="{c["line2"]}"/>'
     b += icon_tile(ic, 122, 26, 40, c['em'], c)
     sep = ' // ' if not tail.startswith('&') else ' '
-    b += (f'<g class="fi"><text x="180" y="51" font-family="{SANS}" font-size="20" font-weight="800" letter-spacing="2.4" fill="{c["ink"]}">'
+    b += (f'<g class="fi"><text x="180" y="51" font-family="{SANS}" font-size="21" font-weight="800" letter-spacing="2.2" fill="{c["ink"]}">'
           f'{escape(head)}<tspan fill="{c["em"]}">{escape(sep + tail)}</tspan></text></g>')
-    b += mono(181, 70, f'NODE: {node}', 9.5, c['muted'], 700, ls=1.4)
+    b += mono(181, 71, f'NODE: {node}', 10.5, c['muted'], 700, ls=1.4)
     # signal meter + index
     for i in range(7):
         on = i < int(num)
@@ -262,49 +287,51 @@ def about(c, theme):
     W, H = 1000, 360
     b = ''
     # left card
-    b += f'<g>{defs(c, "a")}<rect x=".75" y=".75" width="478" height="{H - 1.5}" rx="18" fill="url(#bga)" stroke="url(#edgea)" stroke-width="1.5"/>'
-    b += f'<circle cx="60" cy="40" r="140" fill="url(#gea)"/></g>'
+    b += f'<g>{defs(c, "a")}<clipPath id="clipa"><rect width="479" height="{H}" rx="18"/></clipPath>'
+    b += f'<g clip-path="url(#clipa)"><rect width="479" height="{H}" fill="url(#bga)"/>'
+    b += f'<circle cx="60" cy="40" r="160" fill="url(#gea)"/></g>'
+    b += f'<rect x=".75" y=".75" width="477.5" height="{H - 1.5}" rx="18" fill="none" stroke="url(#edgea)" stroke-width="1.2"/></g>'
     b += icon_tile('user', 26, 24, 34, c['em'], c) + mono(72, 46, 'BIOGRAPHY & PROVEN IMPACT', 11, c['em'], 800, ls=2.2)
     bio = ['Google-certified cybersecurity engineer & CS student at',
            'Maharaja Institute of Technology, Mysore. Specializing in',
            'SIEM log correlation, penetration testing, and enterprise SaaS.',
            'Serving as CFO, CRO & Security Lead at Vovalyx (vovalyx.in).']
     for i, line in enumerate(bio):
-        b += f'<g class="fi" style="animation-delay:{.1 + i * .06:.2f}s">' + t(28, 86 + i * 19, line, 13, c['sub'], 500) + '</g>'
+        b += f'<g class="fi" style="animation-delay:{.1 + i * .06:.2f}s">' + t(28, 86 + i * 20, line, 14, c['sub'], 500) + '</g>'
     items = [('Google Cybersecurity Pro', 'Verified Feb 2026', c['em']),
              ('MIT Mysore Appreciation Letter', 'Ref: MITM/2026/128', c['cy']),
              ('ISRO BAH 2026', 'Satellite Road Resilience Platform', c['am']),
              ('CFO, CRO & Security Lead @ Vovalyx', 'Custom Software Studio & Enterprise ERPs', c['vi']),
              ('UniConv & NOC Portal', 'Digitizing Real Institutional Workflows', c['ro'])]
     for i, (head, sub, col) in enumerate(items):
-        y = 182 + i * 34
+        y = 184 + i * 34
         b += (f'<g class="fi" style="animation-delay:{.4 + i * .1:.2f}s"><circle cx="38" cy="{y}" r="10" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-opacity=".5"/>'
-              + icon('check', 32, y - 6, 12, col, 2.4) + t(58, y + 1, head, 13, c['ink'], 700) + t(58, y + 16, sub, 11, c['muted'], 500) + '</g>')
+              + icon('check', 32, y - 6, 12, col, 2.4) + t(58, y + 1, head, 14, c['ink'], 700) + t(58, y + 16, sub, 11.5, c['muted'], 500) + '</g>')
 
     # terminal
     x0 = 500
     b += f'<g>{defs(c, "b")}<rect x="{x0 + .5}" y=".5" width="{W - x0 - 1}" height="{H - 1}" rx="18" fill="{c["panel"]}" stroke="{c["line2"]}" stroke-width="1"/></g>'
     b += f'<path d="M{x0 + 18} 44H{W - 18}" stroke="{c["line"]}"/>'
     for i, col in enumerate((c['dim'], c['muted'], c['sub'])):
-        b += f'<circle cx="{x0 + 26 + i * 18}" cy="23" r="5" fill="{col}" fill-opacity=".6"/>'
+        b += f'<circle cx="{x0 + 26 + i * 18}" cy="23" r="5" fill="{col}" fill-opacity=".45"/>'
     b += t((x0 + W) / 2 + 20, 27, 'bhavish@mitm-node:~$ whoami --verbose', 11, c['muted'], 600, MONO, 'middle')
     lines = [('$ ', 'cat dossier.json', None),
              ('identity', 'Bhavish S', c['ink']),
              ('education', 'B.E. CSE @ MIT Mysore (VTU)', c['ink']),
-             ('studio', 'CFO, CRO & Security Lead @ Vovalyx', c['ink']),
+             ('studio', 'CFO, CRO & Security Lead @ Vovalyx', c['am']),
              ('', '(vovalyx.in)', c['muted']),
-             ('focus', 'SIEM, Pentest, SOC, Zero-Trust RBAC', c['sub']),
-             ('portfolio', 'iambhavishs.vercel.app', c['sub']),
-             ('status', 'Active // Building enterprise security', c['ink'])]
+             ('focus', 'SIEM, Pentest, SOC, Zero-Trust RBAC', c['cy']),
+             ('portfolio', 'iambhavishs.vercel.app', c['cy']),
+             ('status', 'Active // Building enterprise security', c['em'])]
     y = 76
     for i, (k, v, col) in enumerate(lines):
         g = f'<g class="fo" style="animation-delay:{.3 + i * .22:.2f}s">'
         if k == '$ ':
-            g += t(x0 + 24, y, 'bhavish@mitm-node', 12.5, c['ink'], 700, MONO) + t(x0 + 24 + 17 * 7.6, y, ':~$', 12.5, c['muted'], 700, MONO)
-            g += t(x0 + 24 + 21 * 7.6, y, v, 12.5, c['sub'], 600, MONO)
+            g += t(x0 + 24, y, 'bhavish@mitm-node', 12.5, c['em'], 700, MONO) + t(x0 + 24 + 17 * 7.6, y, ':~$', 12.5, c['cy'], 700, MONO)
+            g += t(x0 + 24 + 21 * 7.6, y, v, 12.5, c['ink'], 600, MONO)
         else:
             if k:
-                g += t(x0 + 24, y, '"' + k + '"', 12.5, c['muted'], 600, MONO) + t(x0 + 140, y, ':', 12.5, c['dim'], 600, MONO)
+                g += t(x0 + 24, y, '"' + k + '"', 12.5, c['cy'], 600, MONO) + t(x0 + 140, y, ':', 12.5, c['dim'], 600, MONO)
             g += t(x0 + 156, y, v, 12.5, col, 600, MONO)
         b += g + '</g>'
         y += 26 if i == 0 else 23
@@ -341,10 +368,11 @@ def timeline(c, theme):
         d = .4 + i * .18
         b += f'<g class="fi" style="animation-delay:{d:.2f}s">'
         b += f'<line x1="{x}" y1="{y0 - 10 if up else y0 + 10}" x2="{x}" y2="{cy + 64 if up else cy}" stroke="{col}" stroke-opacity=".6" stroke-dasharray="2 3"/>'
-        b += f'<rect x="{x - 77}" y="{cy}" width="154" height="64" rx="12" fill="{c["panel"]}" fill-opacity=".92" stroke="{col}" stroke-opacity=".45"/>'
-        b += mono(x, cy + 19, yr, 11, col, 900, 'middle', 2.4)
-        b += t(x, cy + 38, head, 13, c['ink'], 800, anchor='middle')
-        b += t(x, cy + 54, sub, 9.6 if len(sub) > 24 else 11, c['muted'], 600, anchor='middle')
+        b += f'<rect x="{x - 77}" y="{cy}" width="154" height="64" rx="12" fill="{c["panel"]}" fill-opacity=".95" stroke="{col}" stroke-opacity=".5"/>'
+        b += f'<rect x="{x - 55}" y="{cy}" width="110" height="2.5" rx="1.25" fill="{col}"/>'
+        b += mono(x, cy + 19, yr, 11.5, col, 900, 'middle', 2.4)
+        b += t(x, cy + 38, head, 13.5, c['ink'], 800, anchor='middle')
+        b += t(x, cy + 54, sub, 10 if len(sub) > 24 else 11.2, c['muted'], 600, anchor='middle')
         b += '</g>'
         if yr == 'NOW':
             b += f'<circle class="ring" cx="{x}" cy="{y0}" r="7" fill="{col}"/>'
@@ -358,13 +386,13 @@ def timeline(c, theme):
 def studio(c, theme):
     W, H = 1000, 200
     b = shell(c, W, H, 18, glows=(('ga', 120, 40, 300), ('gc', 900, 200, 240)), comet=True)
-    b += f'<rect x="0" y="26" width="3" height="148" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="26" width="3.5" height="148" rx="1.75" fill="{c["am"]}"/>'
     b += icon_tile('building', 30, 30, 46, c['am'], c)
     b += mono(92, 48, 'VENTURE // CUSTOM SOFTWARE DEVELOPMENT', 10.5, c['am'], 800, ls=2.4)
     b += (f'<g class="fi"><text x="92" y="82" font-family="{SANS}" font-size="30" font-weight="900" letter-spacing="-.5" fill="{c["ink"]}">'
           f'VOVALYX <tspan fill="{c["am"]}">—</tspan> ENGINEER YOUR VISION<tspan fill="{c["em"]}">.</tspan></text></g>')
-    b += t(32, 122, 'Custom software development studio building web apps, ERP systems, mobile apps, and automation platforms.', 13.5, c['sub'], 500)
-    b += (f'<text x="32" y="146" font-family="{SANS}" font-size="12.5" font-weight="500" fill="{c["muted"]}">Executive Role: '
+    b += t(32, 122, 'Custom software development studio building web apps, ERP systems, mobile apps, and automation platforms.', 14, c['sub'], 500)
+    b += (f'<text x="32" y="146" font-family="{SANS}" font-size="13.5" font-weight="500" fill="{c["muted"]}">Executive Role: '
           f'<tspan fill="{c["em"]}" font-weight="800">CFO, CRO &amp; Security Lead</tspan> — Threat Hardening, Financial Governance &amp; Scale.</text>')
     for i, (v, k, col) in enumerate((('06+', 'ENGINEERS', c['em']), ('100%', 'INDEPENDENT', c['cy']))):
         x = 760 + i * 106
@@ -412,16 +440,16 @@ def manifest(c, theme):
         b += (f'<text x="40" y="{y + 56}" font-family="{SANS}" font-size="34" font-weight="900" fill="none" stroke="{col}" '
               f'stroke-opacity=".8" stroke-width="1.2">{i + 1:02d}</text>')
         b += icon_tile(ic, 96, y + 16, 30, col, c)
-        b += t(138, y + 37, name, 15, c['ink'], 800, extra='letter-spacing="1.2"')
+        b += t(138, y + 37, name, 16, c['ink'], 800, extra='letter-spacing="1.2"')
         if tag:
-            g, _ = chip(138 + len(name) * 12.4 + 10, y + 23, tag, col, c, 20, 9, 8)
+            g, _ = chip(138 + len(name) * 13.2 + 10, y + 23, tag, col, c, 20, 9.5, 8)
             b += g
-        b += t(138, y + 59, d1, 12, c['sub'], 500)
-        b += t(138, y + 76, d2, 12, c['muted'], 500)
-        sw = len(status) * (9 * .6 + 1) + 20
-        g, _ = chip(W - 34 - sw, y + 20, status, col, c, 22, 9, 10)
+        b += t(138, y + 59, d1, 12.8, c['sub'], 500)
+        b += t(138, y + 77, d2, 12.5, c['muted'], 500)
+        sw = len(status) * (9.5 * .6 + 1) + 20
+        g, _ = chip(W - 34 - sw, y + 20, status, col, c, 22, 9.5, 10)
         b += g
-        b += mono(138, y + 96, '  ·  '.join(tech), 9, col, 800, ls=1.4)
+        b += mono(138, y + 97, '  ·  '.join(tech), 10, col, 800, ls=1.4)
         b += '</g>'
     return svg(W, H, 'Featured projects manifest', b)
 
@@ -466,7 +494,7 @@ def project_card(c, theme, p, shot):
     bar = c['panel2']
     b += f'<rect x="{fx}" y="{fy}" width="{fw}" height="30" fill="{bar}"/><line x1="{fx}" y1="{fy + 30}" x2="{fx + fw}" y2="{fy + 30}" stroke="{c["line"]}"/>'
     for i, dc in enumerate((c['dim'], c['muted'], c['sub'])):
-        b += f'<circle cx="{fx + 16 + i * 14}" cy="{fy + 15}" r="4.2" fill="{dc}" fill-opacity=".6"/>'
+        b += f'<circle cx="{fx + 16 + i * 14}" cy="{fy + 15}" r="4.2" fill="{dc}" fill-opacity=".45"/>'
     b += (f'<rect x="{fx + 70}" y="{fy + 6}" width="{fw - 140}" height="18" rx="9" fill="{c["bg0"]}" stroke="{c["line"]}"/>'
           + icon('lock', fx + 80, fy + 9.5, 11, c['em'], 2.2) + t(fx + 96, fy + 19, url, 10.5, c['muted'], 600, MONO))
     b += '</g>'
@@ -480,8 +508,8 @@ def project_card(c, theme, p, shot):
     b += mono(78, y + 15, cat, 10, col, 800, ls=2)
     b += t(78, y + 39, name, 22, c['ink'], 800, extra='letter-spacing="-.3"')
     b += f'<g transform="translate({W - 50},{y + 4})">' + icon('arrow', 0, 0, 26, col, 2.4) + '</g>'
-    b += t(24, y + 70, d1, 13, c['muted'], 500)
-    b += t(24, y + 89, d2, 12.5 if len(d2) < 76 else 11.6, c['sub'], 600)
+    b += t(24, y + 70, d1, 13.5, c['muted'], 500)
+    b += t(24, y + 90, d2, 12.8 if len(d2) < 76 else 11.8, c['sub'], 600)
     x = 24
     for label, tk in tags:
         g, w = chip(x, H - 38, label, c[tk], c, 22, 9.5, 9)
@@ -526,13 +554,13 @@ def repo_card(c, theme, r):
     col = c[ck]
     W, H = 480, 174
     b = shell(c, W, H, 16, grid='dots', glows=((('ge' if ck == 'em' else 'gc'), W, 0, 200),), sweep=False, uid='r')
-    b += f'<rect x="0" y="22" width="3" height="40" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="22" width="3.5" height="40" rx="1.75" fill="{col}"/>'
     b += icon_tile(ic, 20, 20, 42, col, c)
     b += t(76, 40, name, 18, c['ink'], 800)
     b += mono(77, 58, domain.upper(), 9, col, 800, ls=1.4)
     b += icon('repo', W - 44, 22, 20, c['dim'], 1.8)
-    for i, line in enumerate(textwrap.wrap(desc, 66)[:3]):
-        b += t(22, 92 + i * 18, line, 12.5, c['sub'], 500)
+    for i, line in enumerate(textwrap.wrap(desc, 62)[:3]):
+        b += t(22, 92 + i * 18, line, 13.5, c['sub'], 500)
     x = 22
     for label in tech:
         g, w = chip(x, H - 40, label.upper(), c['muted'] if theme == 'light' else c['sub'], c, 22, 9, 9, fill=c['chip'])
@@ -564,6 +592,8 @@ def badge_icon(slug_, theme):
     lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255
     if theme == 'dark' and lum < .42:
         color = '#%02X%02X%02X' % tuple(round(v + (255 - v) * .45) for v in rgb)
+    elif theme == 'light' and lum > .72:
+        color = '#%02X%02X%02X' % tuple(round(v * .65) for v in rgb)
     return label, g, color
 
 
@@ -580,14 +610,13 @@ def arsenal(c, theme):
         b += mono(66, 33, title, 10.5, c['ink'], 800, ls=1.6)
         b += mono(66, 48, f'{len(items):02d} TOOLS // PRODUCTION-GRADE', 8.5, col, 800, ls=1.4)
         for i, slug_ in enumerate(items):
-            label, paths, _ = badge_icon(slug_, theme)
-            icol = c['ink']
+            label, paths, icol = badge_icon(slug_, theme)
             cx, cy = 18 + (i % 3) * 153, 70 + (i // 3) * 56
             b += (f'<g class="fi" style="animation-delay:{.1 + k * .1 + i * .05:.2f}s"><rect x="{cx}" y="{cy}" width="145" height="46" rx="11" '
                   f'fill="{c["panel2"]}" stroke="{c["line"]}"/>'
                   f'<rect x="{cx + 8}" y="{cy + 8}" width="30" height="30" rx="8" fill="{icol}" fill-opacity=".12"/>'
                   f'<g transform="translate({cx + 14},{cy + 14}) scale(.75)" fill="{icol}">{paths}</g>'
-                  + t(cx + 48, cy + 28.5, label, 13, c['ink'], 700) + '</g>')
+                  + t(cx + 48, cy + 28.5, label, 13.5, c['ink'], 700) + '</g>')
         b += '</g>'
     return svg(W, H, 'Technical arsenal: offensive security, full-stack, languages, cloud and DevOps', b)
 
@@ -604,8 +633,9 @@ def metrics(c, theme):
         x = 20 + i * (w + 12)
         col = c[ck]
         b += (f'<g class="fi" style="animation-delay:{.1 + i * .08:.2f}s"><rect x="{x:.1f}" y="18" width="{w:.1f}" height="82" rx="14" fill="{c["panel"]}" stroke="{c["line"]}"/>'
+              f'<rect x="{x + 18:.1f}" y="18" width="{w - 36:.1f}" height="2.5" rx="1.25" fill="{col}"/>'
               + icon_tile(ic, x + 16, 37, 44, col, c)
-              + t(x + 72, 64, v, 28, c['ink'], 900, extra='letter-spacing="-.5"') + t(x + 73, 83, k, 11 if len(k) < 16 else 9.8, c['muted'], 600) + '</g>')
+              + t(x + 72, 64, v, 28, c['ink'], 900, extra='letter-spacing="-.5"') + t(x + 73, 83, k, 11.5 if len(k) < 16 else 10.2, c['muted'], 600) + '</g>')
     return svg(W, H, 'Quick metrics: 50+ repositories, 10+ projects, 15K+ lines of code, 20+ recent contributions, 50+ stars', b)
 
 
@@ -625,7 +655,7 @@ def credentials(c, theme):
         x = 26 + i * (w + 14)
         b += f'<g class="fi" style="animation-delay:{.15 + i * .12:.2f}s">'
         b += f'<rect x="{x:.1f}" y="54" width="{w:.1f}" height="136" rx="14" fill="{c["panel"]}" stroke="{c["line2"]}"/>'
-        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="2" rx="1" fill="{c["line2"]}"/>'
+        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="2.5" rx="1.25" fill="{col}"/>'
         # seal
         sx, sy = x + 46, 104
         b += (f'<circle cx="{sx}" cy="{sy}" r="27" fill="{col}" fill-opacity=".1"/>'
@@ -655,7 +685,7 @@ def connect_button(c, theme, item):
     col = c[ck]
     W, H = 236, 68
     b = shell(c, W, H, 16, grid=None, glows=(('g' + ('e' if ck == 'em' else 'c'), 0, 34, 120),), sweep=True, uid='c')
-    b += f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{c["line2"]}"/>'
+    b += f'<rect x="0" y="14" width="3.5" height="{H - 28}" rx="1.75" fill="{col}"/>'
     b += icon_tile(ic, 14, 14, 40, col, c, 12)
     b += t(66, 32, label, 15, c['ink'], 800)
     b += t(66, 50, handle, 11.5 if len(handle) < 20 else 10.5, c['muted'], 600, MONO)
