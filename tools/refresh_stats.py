@@ -24,17 +24,17 @@ WIDTH = 900
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif"
 
-# Obsidian-Emerald Dark & Slate-Emerald Light palette shared with assets/v2/.
+# Minimal Zinc monochrome palette shared with the editorial section banners.
 THEMES = {
     'dark': dict(
-        bg='#090C10', bg2='#0D1117', panel='#11161D', line='#212832', grid='#1B222C',
-        ink='#F0F6FC', muted='#8B949E', dim='#6E7681', accent='#10B981', cyan='#22D3EE', gold='#F59E0B', violet='#A78BFA', glow=1,
-        levels=['#161B22', '#0E4429', '#006D32', '#26A641', '#39D353'],
+        bg='#09090B', bg2='#111113', panel='#111113', line='#27272A', grid='#18181B',
+        ink='#FAFAFA', muted='#A1A1AA', dim='#71717A', accent='#FAFAFA', cyan='#E4E4E7', gold='#FAFAFA', violet='#D4D4D8', glow=0,
+        levels=['#18181B', '#27272A', '#52525B', '#A1A1AA', '#FAFAFA'],
     ),
     'light': dict(
-        bg='#FFFFFF', bg2='#F8FAFC', panel='#FFFFFF', line='#E2E8F0', grid='#E2E8F0',
-        ink='#0F172A', muted='#475569', dim='#64748B', accent='#059669', cyan='#0284C7', gold='#D97706', violet='#7C3AED', glow=1,
-        levels=['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],
+        bg='#FFFFFF', bg2='#FAFAFA', panel='#FFFFFF', line='#E4E4E7', grid='#F4F4F5',
+        ink='#09090B', muted='#52525B', dim='#71717A', accent='#09090B', cyan='#27272A', gold='#09090B', violet='#3F3F46', glow=0,
+        levels=['#F4F4F5', '#E4E4E7', '#A1A1AA', '#52525B', '#09090B'],
     ),
 }
 ICONS = {
@@ -193,23 +193,16 @@ def frame(c, height, label, meta, body, title, desc):
         '@media (prefers-reduced-motion:reduce){.pulse{animation:none}}'
         '</style>'
     )
-    is_dark = c['bg'] == '#090C10'
     defs = (
         f'<defs>'
         f'<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["panel"]}"/>'
         f'<stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
         f'<linearGradient id="acc" x1="0" x2="1"><stop offset="0" stop-color="{c["accent"]}"/>'
-        f'<stop offset="1" stop-color="{c["cyan"]}"/></linearGradient>'
-        f'<radialGradient id="gl"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="{0.12 if is_dark else 0.06}"/>'
-        f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></radialGradient>'
-        f'<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="{c["grid"]}"/></pattern>'
+        f'<stop offset="1" stop-color="{c["muted"]}"/></linearGradient>'
         f'<clipPath id="cl"><rect width="{WIDTH}" height="{height}" rx="18"/></clipPath></defs>'
     )
     chrome = (
-        f'<g clip-path="url(#cl)"><rect width="{WIDTH}" height="{height}" fill="url(#bg)"/>'
-        f'<rect width="{WIDTH}" height="{height}" fill="url(#dots)" opacity="{0.45 if is_dark else 0.65}"/>'
-        f'<circle cx="100" cy="40" r="260" fill="url(#gl)"/>'
-        f'<line x1="18" y1="1" x2="{WIDTH - 18}" y2="1" stroke="#FFFFFF" stroke-opacity="{0.10 if is_dark else 0.85}"/></g>'
+        f'<g clip-path="url(#cl)"><rect width="{WIDTH}" height="{height}" fill="url(#bg)"/></g>'
         f'<rect x=".5" y=".5" width="{WIDTH - 1}" height="{height - 1}" rx="18" fill="none" stroke="{c["line"]}" stroke-width="1"/>'
         f'<circle class="pulse" cx="33" cy="33" r="4" fill="{c["accent"]}"/>'
         + t(46, 37.5, label, 11.5, c['accent'], 700, MONO, extra='letter-spacing="3"')
@@ -441,18 +434,14 @@ def languages_card(data, c):
     visible = ordered[:8]
     if len(ordered) > 8:
         visible.append(('Other', sum(n for _, n in ordered[8:])))
-    is_dark = c['bg'] == '#090C10'
-    for name, _ in visible:
-        if name == 'Other':
-            colors[name] = c['muted']
-            continue
-        col = colors.get(name, c['muted'])
-        lum = luminance(col)
-        if is_dark and lum < 0.25:
-            rgb = [int(col.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
-            colors[name] = '#%02X%02X%02X' % tuple(round(v + (255 - v) * 0.45) for v in rgb)
-        elif not is_dark and lum > 0.75:
-            colors[name] = shade(col, 0.72)
+    # Single-color Zinc monochrome tonal scale for minimal aesthetic consistency.
+    mono_scale = (
+        ['#FAFAFA', '#E4E4E7', '#D4D4D8', '#A1A1AA', '#71717A', '#52525B', '#3F3F46', '#27272A', '#18181B']
+        if c['bg'] == '#09090B' else
+        ['#09090B', '#18181B', '#27272A', '#3F3F46', '#52525B', '#71717A', '#A1A1AA', '#D4D4D8', '#E4E4E7']
+    )
+    for i, (name, _) in enumerate(visible):
+        colors[name] = mono_scale[min(i, len(mono_scale) - 1)]
     height = 340
     body = ''
 
