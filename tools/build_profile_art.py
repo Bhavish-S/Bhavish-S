@@ -11,11 +11,16 @@ Run:  python tools/build_profile_art.py
 import base64
 import io
 import re
+import subprocess
+import tempfile
 import textwrap
 from html import escape
 from pathlib import Path
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'v2'
@@ -26,16 +31,16 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 
 T = {
     'dark': dict(
-        bg0='#09090B', bg1='#111113', panel='#111113', panel2='#18181B', line='#27272A', line2='#3F3F46',
-        ink='#FAFAFA', sub='#D4D4D8', muted='#A1A1AA', dim='#71717A',
-        em='#FAFAFA', cy='#E4E4E7', vi='#D4D4D8', am='#FAFAFA', ro='#E4E4E7',
-        glow=0, grid='#18181B', chip='#18181B', name0='#FFFFFF', name1='#D4D4D8', shade='#09090B',
+        bg0='#090C10', bg1='#0D1117', panel='#11161D', panel2='#161D26', line='#212832', line2='#303845',
+        ink='#F0F6FC', sub='#C9D1D9', muted='#8B949E', dim='#6E7681',
+        em='#10B981', cy='#22D3EE', vi='#A78BFA', am='#F59E0B', ro='#FB7185',
+        glow=1, grid='#1B222C', chip='#161D26', name0='#FFFFFF', name1='#A7F3D0', shade='#090C10',
     ),
     'light': dict(
-        bg0='#FFFFFF', bg1='#FAFAFA', panel='#FFFFFF', panel2='#F4F4F5', line='#E4E4E7', line2='#D4D4D8',
-        ink='#09090B', sub='#3F3F46', muted='#52525B', dim='#71717A',
-        em='#09090B', cy='#27272A', vi='#3F3F46', am='#09090B', ro='#27272A',
-        glow=0, grid='#F4F4F5', chip='#F4F4F5', name0='#09090B', name1='#3F3F46', shade='#FFFFFF',
+        bg0='#FFFFFF', bg1='#F8FAFC', panel='#FFFFFF', panel2='#F1F5F9', line='#E2E8F0', line2='#CBD5E1',
+        ink='#0F172A', sub='#334155', muted='#475569', dim='#64748B',
+        em='#059669', cy='#0284C7', vi='#7C3AED', am='#D97706', ro='#E11D48',
+        glow=1, grid='#E2E8F0', chip='#F1F5F9', name0='#0F172A', name1='#059669', shade='#FFFFFF',
     ),
 }
 
@@ -122,16 +127,18 @@ def chip(x, y, label, color, c, h=22, size=10, pad=10, fill=None):
 
 
 def defs(c, uid=''):
+    is_dark = c['bg0'] == '#090C10'
+    go = 0.14 if is_dark else 0.08
     return (
         f'<defs>'
         f'<linearGradient id="bg{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["panel"]}"/><stop offset="1" stop-color="{c["bg0"]}"/></linearGradient>'
-        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset="1" stop-color="{c["muted"]}"/></linearGradient>'
+        f'<linearGradient id="acc{uid}" x1="0" x2="1"><stop offset="0" stop-color="{c["em"]}"/><stop offset="1" stop-color="{c["cy"]}"/></linearGradient>'
         f'<linearGradient id="edge{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["line2"]}"/><stop offset="1" stop-color="{c["line"]}"/></linearGradient>'
-        f'<linearGradient id="shine{uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="ge{uid}"><stop offset="0" stop-color="{c["em"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["em"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="gc{uid}"><stop offset="0" stop-color="{c["cy"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["cy"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="gv{uid}"><stop offset="0" stop-color="{c["vi"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["vi"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="ga{uid}"><stop offset="0" stop-color="{c["am"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["am"]}" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="shine{uid}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="{0.06 if is_dark else 0.25}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        f'<radialGradient id="ge{uid}"><stop offset="0" stop-color="{c["em"]}" stop-opacity="{go}"/><stop offset="1" stop-color="{c["em"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="gc{uid}"><stop offset="0" stop-color="{c["cy"]}" stop-opacity="{go}"/><stop offset="1" stop-color="{c["cy"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="gv{uid}"><stop offset="0" stop-color="{c["vi"]}" stop-opacity="{go}"/><stop offset="1" stop-color="{c["vi"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="ga{uid}"><stop offset="0" stop-color="{c["am"]}" stop-opacity="{go}"/><stop offset="1" stop-color="{c["am"]}" stop-opacity="0"/></radialGradient>'
         f'<pattern id="grid{uid}" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="{c["grid"]}" stroke-width="1"/></pattern>'
         f'<pattern id="dots{uid}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="{c["grid"]}"/></pattern>'
         f'</defs>'
@@ -139,11 +146,18 @@ def defs(c, uid=''):
 
 
 def shell(c, w, h, r=18, grid='grid', glows=(), sweep=True, comet=False, uid=''):
+    is_dark = c['bg0'] == '#090C10'
     out = defs(c, uid)
     out += f'<clipPath id="clip{uid}"><rect width="{w}" height="{h}" rx="{r}"/></clipPath><g clip-path="url(#clip{uid})">'
     out += f'<rect width="{w}" height="{h}" fill="url(#bg{uid})"/>'
+    if grid:
+        out += f'<rect width="{w}" height="{h}" fill="url(#{grid}{uid})" opacity="{0.45 if is_dark else 0.65}"/>'
+    if c.get('glow'):
+        for gid, gx, gy, gr in glows:
+            out += f'<circle cx="{gx}" cy="{gy}" r="{gr}" fill="url(#{gid}{uid})"/>'
+    out += f'<line x1="{r}" y1="1" x2="{w - r}" y2="1" stroke="#FFFFFF" stroke-opacity="{0.10 if is_dark else 0.85}"/>'
     out += '</g>'
-    out += f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{r}" fill="none" stroke="{c["line2"]}" stroke-width="1"/>'
+    out += f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{r}" fill="none" stroke="url(#edge{uid})" stroke-width="1"/>'
     return out
 
 
@@ -153,14 +167,32 @@ def svg(w, h, label, body):
 
 
 def jpeg_data(path, size, crop_top=None, quality=78, circle=False):
-    im = Image.open(path).convert('RGB')
-    if crop_top:
-        w, h = im.size
-        im = im.crop((0, 0, w, int(w * crop_top)))
-    im = im.resize(size, Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, 'JPEG', quality=quality, optimize=True, progressive=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    if Image is not None:
+        im = Image.open(path).convert('RGB')
+        if crop_top:
+            w, h = im.size
+            im = im.crop((0, 0, w, int(w * crop_top)))
+        im = im.resize(size, Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, 'JPEG', quality=quality, optimize=True, progressive=True)
+        return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_jpg = Path(tmp) / 'out.jpg'
+        if crop_top:
+            info = subprocess.check_output(['sips', '-g', 'pixelWidth', str(path)], text=True)
+            m = re.search(r'pixelWidth:\s*(\d+)', info)
+            w = int(m.group(1)) if m else size[0]
+            ch = int(w * crop_top)
+            cropped = Path(tmp) / 'crop.png'
+            subprocess.run(['sips', '-c', str(ch), str(w), '--cropOffset', '0', '0', str(path), '--out', str(cropped)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            src = cropped
+        else:
+            src = path
+        subprocess.run(['sips', '-z', str(size[1]), str(size[0]), '-s', 'format', 'jpeg',
+                        '-s', 'formatOptions', str(quality), str(src), '--out', str(tmp_jpg)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 'data:image/jpeg;base64,' + base64.b64encode(tmp_jpg.read_bytes()).decode()
 
 
 def write(name, theme, content):
@@ -238,7 +270,7 @@ SECTIONS = [
 def banner(c, theme, num, head, tail, node, ic):
     W, H = 1000, 92
     b = shell(c, W, H, 16, grid='dots', glows=(('ge', 60, 46, 160),), comet=False)
-    b += f'<rect x="0" y="18" width="3" height="56" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="18" width="3.5" height="56" rx="1.75" fill="url(#acc)"/>'
     b += (f'<text x="30" y="62" font-family="{SANS}" font-size="44" font-weight="900" fill="none" stroke="url(#acc)" '
           f'stroke-width="1.4" letter-spacing="-1">{num}</text>')
     b += f'<line x1="104" y1="24" x2="104" y2="68" stroke="{c["line2"]}"/>'
@@ -262,8 +294,10 @@ def about(c, theme):
     W, H = 1000, 360
     b = ''
     # left card
-    b += f'<g>{defs(c, "a")}<rect x=".75" y=".75" width="478" height="{H - 1.5}" rx="18" fill="url(#bga)" stroke="url(#edgea)" stroke-width="1.5"/>'
-    b += f'<circle cx="60" cy="40" r="140" fill="url(#gea)"/></g>'
+    b += f'<g>{defs(c, "a")}<clipPath id="clipa"><rect width="479" height="{H}" rx="18"/></clipPath>'
+    b += f'<g clip-path="url(#clipa)"><rect width="479" height="{H}" fill="url(#bga)"/>'
+    b += f'<circle cx="60" cy="40" r="160" fill="url(#gea)"/></g>'
+    b += f'<rect x=".75" y=".75" width="477.5" height="{H - 1.5}" rx="18" fill="none" stroke="url(#edgea)" stroke-width="1.2"/></g>'
     b += icon_tile('user', 26, 24, 34, c['em'], c) + mono(72, 46, 'BIOGRAPHY & PROVEN IMPACT', 11, c['em'], 800, ls=2.2)
     bio = ['Google-certified cybersecurity engineer & CS student at',
            'Maharaja Institute of Technology, Mysore. Specializing in',
@@ -358,7 +392,7 @@ def timeline(c, theme):
 def studio(c, theme):
     W, H = 1000, 200
     b = shell(c, W, H, 18, glows=(('ga', 120, 40, 300), ('gc', 900, 200, 240)), comet=True)
-    b += f'<rect x="0" y="26" width="3" height="148" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="26" width="3.5" height="148" rx="1.75" fill="{c["am"]}"/>'
     b += icon_tile('building', 30, 30, 46, c['am'], c)
     b += mono(92, 48, 'VENTURE // CUSTOM SOFTWARE DEVELOPMENT', 10.5, c['am'], 800, ls=2.4)
     b += (f'<g class="fi"><text x="92" y="82" font-family="{SANS}" font-size="30" font-weight="900" letter-spacing="-.5" fill="{c["ink"]}">'
@@ -526,7 +560,7 @@ def repo_card(c, theme, r):
     col = c[ck]
     W, H = 480, 174
     b = shell(c, W, H, 16, grid='dots', glows=((('ge' if ck == 'em' else 'gc'), W, 0, 200),), sweep=False, uid='r')
-    b += f'<rect x="0" y="22" width="3" height="40" rx="1.5" fill="{c["line2"]}"/>'
+    b += f'<rect x="0" y="22" width="3.5" height="40" rx="1.75" fill="{col}"/>'
     b += icon_tile(ic, 20, 20, 42, col, c)
     b += t(76, 40, name, 18, c['ink'], 800)
     b += mono(77, 58, domain.upper(), 9, col, 800, ls=1.4)
@@ -564,6 +598,8 @@ def badge_icon(slug_, theme):
     lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255
     if theme == 'dark' and lum < .42:
         color = '#%02X%02X%02X' % tuple(round(v + (255 - v) * .45) for v in rgb)
+    elif theme == 'light' and lum > .72:
+        color = '#%02X%02X%02X' % tuple(round(v * .65) for v in rgb)
     return label, g, color
 
 
@@ -580,8 +616,7 @@ def arsenal(c, theme):
         b += mono(66, 33, title, 10.5, c['ink'], 800, ls=1.6)
         b += mono(66, 48, f'{len(items):02d} TOOLS // PRODUCTION-GRADE', 8.5, col, 800, ls=1.4)
         for i, slug_ in enumerate(items):
-            label, paths, _ = badge_icon(slug_, theme)
-            icol = c['ink']
+            label, paths, icol = badge_icon(slug_, theme)
             cx, cy = 18 + (i % 3) * 153, 70 + (i // 3) * 56
             b += (f'<g class="fi" style="animation-delay:{.1 + k * .1 + i * .05:.2f}s"><rect x="{cx}" y="{cy}" width="145" height="46" rx="11" '
                   f'fill="{c["panel2"]}" stroke="{c["line"]}"/>'
@@ -625,7 +660,7 @@ def credentials(c, theme):
         x = 26 + i * (w + 14)
         b += f'<g class="fi" style="animation-delay:{.15 + i * .12:.2f}s">'
         b += f'<rect x="{x:.1f}" y="54" width="{w:.1f}" height="136" rx="14" fill="{c["panel"]}" stroke="{c["line2"]}"/>'
-        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="2" rx="1" fill="{c["line2"]}"/>'
+        b += f'<rect x="{x + 20:.1f}" y="54" width="{w - 40:.1f}" height="2.5" rx="1.25" fill="{col}"/>'
         # seal
         sx, sy = x + 46, 104
         b += (f'<circle cx="{sx}" cy="{sy}" r="27" fill="{col}" fill-opacity=".1"/>'

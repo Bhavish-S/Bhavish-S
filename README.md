@@ -17,8 +17,8 @@
 
 <a href="https://iambhavishs.vercel.app/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=E6EDF3&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." />
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=1F2328&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=10B981&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&duration=2400&pause=900&color=059669&center=true&vCenter=true&width=840&height=50&lines=SECURITY+MINDED.+BUILDER+BY+DESIGN.;CFO%2C+CRO+%26+SECURITY+LEAD+%40+VOVALYX+(VOVALYX.IN);ETHICAL+HACKING+%7C+SOC+%7C+SIEM+%7C+ENTERPRISE+SaaS;BREAK+IT+TO+UNDERSTAND+IT.+THEN+SECURE+IT." alt="Animated Profile Tagline" />
   </picture>
 </a>
 
@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=18181B&labelColor=09090B&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=52525B&labelColor=F4F4F5&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
+  <a href="https://github.com/Bhavish-S"><picture><source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=10B981&labelColor=11161D&label=PROFILE+VIEWS"/><img src="https://komarev.com/ghpvc/?username=Bhavish-S&style=flat&color=059669&labelColor=F1F5F9&label=PROFILE+VIEWS" alt="Profile Views"/></picture></a>
 </p>
 
 </div>
@@ -124,98 +124,21 @@
 
 ### 🏢 Flagship Platforms Co-Engineered at [Vovalyx](https://vovalyx.in/)
 
-<table>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://uniconv-psi.vercel.app/" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-uniconv.dark.svg" />
-      <img src="./assets/v2/project-uniconv.light.svg" width="100%" alt="UniConv — Browser-Based Universal File Converter" />
-    </picture>
+<p align="center">
+  <a href="https://uniconv-psi.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-uniconv.dark.svg" /><img src="./assets/v2/project-uniconv.light.svg" width="435" alt="UniConv — Browser-Based Universal File Converter" /></picture></a>
+  <a href="https://noc-portal-self.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-nodue-portal.dark.svg" /><img src="./assets/v2/project-nodue-portal.light.svg" width="435" alt="NOC Portal — Student No-Due Clearance Management System" /></picture></a>
+  <a href="https://erp-client-9lbk.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-erp-client.dark.svg" /><img src="./assets/v2/project-erp-client.light.svg" width="435" alt="AcadOps ERP Client — Academic Governance &amp; RBAC Operations" /></picture></a>
+  <a href="https://mitm-placepro.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-placepro.dark.svg" /><img src="./assets/v2/project-placepro.light.svg" width="435" alt="MITM PlacePro — Campus Placement Management System" /></picture></a>
+  <a href="https://mitm-rd.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-jnanashodha.dark.svg" /><img src="./assets/v2/project-jnanashodha.light.svg" width="435" alt="Jnanashodha — Research Admissions &amp; Ph.D Lifecycle Portal" /></picture></a>
+  <a href="https://vovalyx.in/products.html" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-petcommunity.dark.svg" /><img src="./assets/v2/project-petcommunity.light.svg" width="435" alt="PetCommunity — Connect, Match &amp; Care" /></picture></a>
+</p>
 
-  </a>
-
-  <br/>
-
-  <b>⚡ <a href="https://uniconv-psi.vercel.app/">UniConv (SaaS)</a></b> · <code>Production Live</code><br/>
-  <sub>Universal client-side converter with 256-bit AES encryption, AI watermark removal &amp; zero server persistence.</sub>
-</td>
-<td width="50%" valign="top">
-  <a href="https://noc-portal-self.vercel.app/" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-nodue-portal.dark.svg" />
-      <img src="./assets/v2/project-nodue-portal.light.svg" width="100%" alt="NOC Portal — Student No-Due Clearance Management System" />
-    </picture>
-
-  </a>
-
-  <br/>
-
-  <b>🎓 <a href="https://noc-portal-self.vercel.app/">NoDue Portal</a></b> · <code>Institutional Deployment</code><br/>
-  <sub>Campus-wide digital student clearance system replacing physical paper signatures across all MITM departments.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://erp-client-9lbk.vercel.app/" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-erp-client.dark.svg" />
-      <img src="./assets/v2/project-erp-client.light.svg" width="100%" alt="AcadOps ERP Client — Academic Governance &amp; RBAC Operations" />
-    </picture>
-
-  </a>
-
-  <br/>
-
-  <b>🏛️ <a href="https://erp-client-9lbk.vercel.app/">AcadOps ERP</a></b> · <code>Enterprise Production</code><br/>
-  <sub>Academic governance suite with fine-grained RBAC, faculty workload modeling &amp; institutional policy tracking.</sub>
-</td>
-<td width="50%" valign="top">
-  <a href="https://mitm-placepro.vercel.app/" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-placepro.dark.svg" />
-      <img src="./assets/v2/project-placepro.light.svg" width="100%" alt="MITM PlacePro — Campus Placement Management System" />
-    </picture>
-
-  </a>
-
-  <br/>
-
-  <b>💼 <a href="https://mitm-placepro.vercel.app/">MITM PlacePro</a></b> · <code>Campus Production</code><br/>
-  <sub>Automated campus placement drive management, student eligibility filtering &amp; real-time hiring metrics.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://mitm-rd.vercel.app/" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-jnanashodha.dark.svg" />
-      <img src="./assets/v2/project-jnanashodha.light.svg" width="100%" alt="Jnanashodha — Research Admissions &amp; Ph.D Lifecycle Portal" />
-    </picture>
-
-  </a>
-
-  <br/>
-
-  <b>🔬 <a href="https://mitm-rd.vercel.app/">MRF / Jnanashodha</a></b> · <code>Institutional Live</code><br/>
-  <sub>Maharaja Research Foundation doctoral admissions, candidate tracking &amp; research thesis evaluation portal.</sub>
-</td>
-<td width="50%" valign="top">
-  <a href="https://vovalyx.in/products.html" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/project-petcommunity.dark.svg" />
-      <img src="./assets/v2/project-petcommunity.light.svg" width="100%" alt="PetCommunity — Connect, Match &amp; Care" />
-    </picture>
-
-  </a>
-
-  <br/>
-
-  <b>🐾 <a href="https://vovalyx.in/products.html">PetCommunity</a></b> · <code>Consumer Platform</code><br/>
-  <sub>Intelligent pet matchmaking platform, verified veterinary network, and Breed Lab genetics encyclopedia.</sub>
-</td>
-</tr>
-</table>
+- ⚡ **[UniConv (SaaS)](https://uniconv-psi.vercel.app/)** · `Production Live` — Universal client-side converter with 256-bit AES encryption, AI watermark removal & zero server persistence.
+- 🎓 **[NoDue Portal](https://noc-portal-self.vercel.app/)** · `Institutional Deployment` — Campus-wide digital student clearance system replacing physical paper signatures across all MITM departments.
+- 🏛️ **[AcadOps ERP](https://erp-client-9lbk.vercel.app/)** · `Enterprise Production` — Academic governance suite with fine-grained RBAC, faculty workload modeling & institutional policy tracking.
+- 💼 **[MITM PlacePro](https://mitm-placepro.vercel.app/)** · `Campus Production` — Automated campus placement drive management, student eligibility filtering & real-time hiring metrics.
+- 🔬 **[MRF / Jnanashodha](https://mitm-rd.vercel.app/)** · `Institutional Live` — Maharaja Research Foundation doctoral admissions, candidate tracking & research thesis evaluation portal.
+- 🐾 **[PetCommunity](https://vovalyx.in/products.html)** · `Consumer Platform` — Intelligent pet matchmaking platform, verified veterinary network, and Breed Lab genetics encyclopedia.
 
 <div align="center">
 
@@ -230,48 +153,18 @@
 
 The following production repositories and software systems are built, contributed to, and maintained directly under [@Bhavish-S](https://github.com/Bhavish-S):
 
-<table>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/Route_Resilience" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-route-resilience.dark.svg" /><img src="./assets/v2/repo-route-resilience.light.svg" width="100%" alt="Route Resilience" /></picture></a>
-</td>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/Claim_Ai" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-claim-ai.dark.svg" /><img src="./assets/v2/repo-claim-ai.light.svg" width="100%" alt="Claim_Ai" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/LeafCure" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-leafcure.dark.svg" /><img src="./assets/v2/repo-leafcure.light.svg" width="100%" alt="LeafCure" /></picture></a>
-</td>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/Liltwise" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-liltwise.dark.svg" /><img src="./assets/v2/repo-liltwise.light.svg" width="100%" alt="Liltwise" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/Inklly" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-inklly.dark.svg" /><img src="./assets/v2/repo-inklly.light.svg" width="100%" alt="Inklly" /></picture></a>
-</td>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/budget-allocator" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-budget-allocator.dark.svg" /><img src="./assets/v2/repo-budget-allocator.light.svg" width="100%" alt="Budget Allocator" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/paws-polish" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-paws-polish.dark.svg" /><img src="./assets/v2/repo-paws-polish.light.svg" width="100%" alt="Paws &amp; Polish" /></picture></a>
-</td>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-siem-threat-defense.dark.svg" /><img src="./assets/v2/repo-siem-threat-defense.light.svg" width="100%" alt="SIEM Threat Defense" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-pentest-toolkit.dark.svg" /><img src="./assets/v2/repo-pentest-toolkit.light.svg" width="100%" alt="Pentest Toolkit" /></picture></a>
-</td>
-<td width="50%" valign="top">
-  <a href="https://github.com/Bhavish-S/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-bhavish-s-portfolio.dark.svg" /><img src="./assets/v2/repo-bhavish-s-portfolio.light.svg" width="100%" alt="Bhavish-S Portfolio" /></picture></a>
-</td>
-</tr>
-</table>
+<p align="center">
+  <a href="https://github.com/Bhavish-S/Route_Resilience" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-route-resilience.dark.svg" /><img src="./assets/v2/repo-route-resilience.light.svg" width="435" alt="Route Resilience" /></picture></a>
+  <a href="https://github.com/Bhavish-S/Claim_Ai" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-claim-ai.dark.svg" /><img src="./assets/v2/repo-claim-ai.light.svg" width="435" alt="Claim_Ai" /></picture></a>
+  <a href="https://github.com/Bhavish-S/LeafCure" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-leafcure.dark.svg" /><img src="./assets/v2/repo-leafcure.light.svg" width="435" alt="LeafCure" /></picture></a>
+  <a href="https://github.com/Bhavish-S/Liltwise" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-liltwise.dark.svg" /><img src="./assets/v2/repo-liltwise.light.svg" width="435" alt="Liltwise" /></picture></a>
+  <a href="https://github.com/Bhavish-S/Inklly" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-inklly.dark.svg" /><img src="./assets/v2/repo-inklly.light.svg" width="435" alt="Inklly" /></picture></a>
+  <a href="https://github.com/Bhavish-S/budget-allocator" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-budget-allocator.dark.svg" /><img src="./assets/v2/repo-budget-allocator.light.svg" width="435" alt="Budget Allocator" /></picture></a>
+  <a href="https://github.com/Bhavish-S/paws-polish" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-paws-polish.dark.svg" /><img src="./assets/v2/repo-paws-polish.light.svg" width="435" alt="Paws &amp; Polish" /></picture></a>
+  <a href="https://github.com/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-siem-threat-defense.dark.svg" /><img src="./assets/v2/repo-siem-threat-defense.light.svg" width="435" alt="SIEM Threat Defense" /></picture></a>
+  <a href="https://github.com/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-pentest-toolkit.dark.svg" /><img src="./assets/v2/repo-pentest-toolkit.light.svg" width="435" alt="Pentest Toolkit" /></picture></a>
+  <a href="https://github.com/Bhavish-S/Bhavish-S" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/repo-bhavish-s-portfolio.dark.svg" /><img src="./assets/v2/repo-bhavish-s-portfolio.light.svg" width="435" alt="Bhavish-S Portfolio" /></picture></a>
+</p>
 
 <details>
 <summary><b>View as table</b></summary>
@@ -415,11 +308,11 @@ The following production repositories and software systems are built, contribute
 <div align="center">
 
 <p>
-  <a href="https://iambhavishs.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-portfolio.dark.svg" /><img src="./assets/v2/connect-portfolio.light.svg" width="19%" alt="Portfolio iambhavishs.vercel.app" /></picture></a>
-  <a href="https://www.linkedin.com/in/bhavish-s-/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-linkedin.dark.svg" /><img src="./assets/v2/connect-linkedin.light.svg" width="19%" alt="LinkedIn @bhavish-s-" /></picture></a>
-  <a href="mailto:x.bhavish.s@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-email.dark.svg" /><img src="./assets/v2/connect-email.light.svg" width="19%" alt="Email x.bhavish.s@gmail.com" /></picture></a>
-  <a href="https://www.instagram.com/bhavish_s_/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-instagram.dark.svg" /><img src="./assets/v2/connect-instagram.light.svg" width="19%" alt="Instagram @bhavish_s_" /></picture></a>
-  <a href="https://vovalyx.in/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-vovalyx.dark.svg" /><img src="./assets/v2/connect-vovalyx.light.svg" width="19%" alt="Vovalyx Studio vovalyx.in" /></picture></a>
+  <a href="https://iambhavishs.vercel.app/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-portfolio.dark.svg" /><img src="./assets/v2/connect-portfolio.light.svg" width="172" alt="Portfolio iambhavishs.vercel.app" /></picture></a>
+  <a href="https://www.linkedin.com/in/bhavish-s-/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-linkedin.dark.svg" /><img src="./assets/v2/connect-linkedin.light.svg" width="172" alt="LinkedIn @bhavish-s-" /></picture></a>
+  <a href="mailto:x.bhavish.s@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-email.dark.svg" /><img src="./assets/v2/connect-email.light.svg" width="172" alt="Email x.bhavish.s@gmail.com" /></picture></a>
+  <a href="https://www.instagram.com/bhavish_s_/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-instagram.dark.svg" /><img src="./assets/v2/connect-instagram.light.svg" width="172" alt="Instagram @bhavish_s_" /></picture></a>
+  <a href="https://vovalyx.in/" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/v2/connect-vovalyx.dark.svg" /><img src="./assets/v2/connect-vovalyx.light.svg" width="172" alt="Vovalyx Studio vovalyx.in" /></picture></a>
 </p>
 
 <picture>
