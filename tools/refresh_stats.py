@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render the README's live telemetry cards from the GitHub GraphQL API.
 
-Writes six self-contained SVGs to assets/stats/ (contributions, overview and
-languages, each in a dark and a light variant). The cards use only system fonts
+Writes self-contained SVGs to assets/stats/: the contributions, overview and
+languages cards, each in a dark and a light variant. The live activity panel goes to
+assets/profile/ (see profile_art.py). The cards use only system fonts
 and inline CSS so they render inside GitHub's sandboxed <img> tags.
 
 API failures exit non-zero before anything is written, so the last good cards stay.
@@ -16,6 +17,8 @@ import os
 import urllib.request
 from html import escape
 from pathlib import Path
+
+import profile_art
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'stats'
@@ -505,6 +508,25 @@ def languages_card(data, c):
     return frame(c, height, 'LANGUAGES', 'PUBLIC SOURCE REPOSITORIES · LIVE', body, 'Languages', desc)
 
 
+def activity_panel(data):
+    calendar = data['contributionsCollection']['contributionCalendar']
+    sizes = {}
+    for repo in data['publicRepositories']:
+        for edge in repo['languages']['edges']:
+            sizes[edge['node']['name']] = sizes.get(edge['node']['name'], 0) + edge['size']
+    total = sum(sizes.values()) or 1
+    languages = sorted(((name, size / total) for name, size in sizes.items()), key=lambda kv: kv[1], reverse=True)
+    if len(languages) > 5:
+        languages = languages[:4] + [('Other', sum(share for _, share in languages[4:]))]
+    numbers = [
+        (f"{calendar['totalContributions']:,}", 'contributions in 12 months'),
+        (f"{sum(1 for d in days_of(calendar) if d['contributionCount'])}", 'active days'),
+        (f"{data['pullRequests']['totalCount']:,}", 'pull requests merged'),
+        (f'{len(sizes)}', 'languages'),
+    ]
+    return profile_art.live(numbers, languages)
+
+
 def render(data):
     out = {}
     for theme, c in THEMES.items():
@@ -532,6 +554,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, content in cards.items():
         (OUT / name).write_text(content)
+    profile_art.write(profile_art.OUT, activity_panel(data))
     print(f'Updated {len(cards)} profile cards for {data["login"]} at {data["generatedAt"]}.')
 
 
