@@ -1,118 +1,77 @@
 <div align="center">
 
-<a href="https://iambhavishs.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/roof.dark.svg" /><img src="./assets/tower/roof.light.svg" width="95%" alt="Bhavish S. Security minded, builder by design. A rooftop sign above the city." /></picture></a>
+<a href="https://iambhavishs.vercel.app/"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/hero-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/hero.dark.svg" />
+  <img src="./assets/profile/hero.light.svg" width="100%" alt="Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build." />
+</picture></a>
 
-**I'm Bhavish. I break things to understand them, then build them so they hold.**<br/>
-Security specialist, full-stack developer, and CFO, CRO and Security Lead at [Vovalyx](https://vovalyx.in/).
+**[Portfolio](https://iambhavishs.vercel.app/)** &nbsp;·&nbsp; **[Résumé](https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf)** &nbsp;·&nbsp; **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)** &nbsp;·&nbsp; **[Email](mailto:x.bhavish.s@gmail.com)** &nbsp;·&nbsp; **[Vovalyx](https://vovalyx.in/)**
 
-**[Portfolio](https://iambhavishs.vercel.app/)** · **[Résumé](https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf)** · **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)** · **[Email](mailto:x.bhavish.s@gmail.com)** · **[Instagram](https://www.instagram.com/bhavish_s_/)**
+</div>
 
-This is my building. **Click any floor to open it.** Four floors hide an orange digit, and the basement has a vault.<br/>
-<sub>Change your GitHub theme and night turns to day.</sub>
+## About
 
-<a href="https://github.com/Bhavish-S/Bhavish-S/issues/new?title=Light+my+window&body=Press+the+green+button+and+your+window+lights+up."><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/guests.dark.svg" /><img src="./assets/tower/guests.light.svg" width="95%" alt="The guest floors. Every lit window is a visitor. Click to light yours." /></picture></a>
+I'm an AI and software engineer with a security background. I turn messy real-world problems, such as flooded roads, sick crops and paper-bound campuses, into software people use.
+
+At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build web apps, ERP systems, mobile apps and automation around how a business really works. I'm also completing a B.E. in Computer Science at Maharaja Institute of Technology, Mysore.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/journey-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/journey.dark.svg" />
+  <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, Computer Science, security practice, Vovalyx, ISRO BAH finalist" />
+</picture>
+
+## Selected work
+
+<div align="center">
+
+<a href="https://github.com/Bhavish-S/Route_Resilience"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-route.dark.svg" /><img src="./assets/profile/project-route.light.svg" width="412" alt="Route Resilience. Models which roads a flood will cut, then finds the evacuation routes that survive." /></picture></a>
+<a href="https://github.com/Bhavish-S/LeafCure"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-leafcure.dark.svg" /><img src="./assets/profile/project-leafcure.light.svg" width="412" alt="LeafCure. Diagnoses crop disease from a photo of the leaf and recommends a treatment." /></picture></a>
+<a href="https://github.com/Bhavish-S/Claim_Ai"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-claim.dark.svg" /><img src="./assets/profile/project-claim.light.svg" width="412" alt="Claim_Ai. Reads insurance documents, triages the claim and flags what breaks policy." /></picture></a>
+<a href="https://uniconv-psi.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-uniconv.dark.svg" /><img src="./assets/profile/project-uniconv.light.svg" width="412" alt="UniConv. Converts files inside the browser with AES-256 encryption. Nothing is kept on a server." /></picture></a>
+<a href="https://erp-client-9lbk.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-acadops.dark.svg" /><img src="./assets/profile/project-acadops.light.svg" width="412" alt="AcadOps ERP. Runs academic operations with fine-grained roles, faculty workloads and policy tracking." /></picture></a>
+<a href="https://mitm-placepro.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-placepro.dark.svg" /><img src="./assets/profile/project-placepro.light.svg" width="412" alt="MITM PlacePro. Runs placement drives: who is eligible, who applied, who got hired." /></picture></a>
+
+</div>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/observatory.dark.svg" /><img src="./assets/tower/observatory.light.svg" width="95%" alt="Floor 6, the observatory. Recognition. Click to open." /></picture></summary>
-<div align="left">
+<summary><b>Nine more projects</b></summary>
+<br/>
+<div align="center">
 
-### Things people said yes to
-
-| | |
-| :--- | :--- |
-| 🛰️ **ISRO Bharatiya Antariksh Hackathon 2026** | Finalist with [Route Resilience](https://github.com/Bhavish-S/Route_Resilience), which uses satellite road data to find evacuation routes when floods cut a network |
-| 📜 **Letter of Appreciation, MIT Mysore** | From the Principal, for ERP platforms the campus adopted (ref. MITM/2026/128) |
-| 🛡️ **Google Cybersecurity Professional Certificate** | Completed February 2026, credential `I4I0BFTGQ6G2` |
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard/achievements.dark.svg" /><img src="./assets/dashboard/achievements.light.svg" width="100%" alt="GitHub achievements: YOLO, Quickdraw, Pull Shark x2, Pair Extraordinaire x2, Galaxy Brain x2" /></picture>
+<a href="https://noc-portal-self.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-nodue.dark.svg" /><img src="./assets/profile/project-nodue.light.svg" width="412" alt="NoDue Portal. Replaced paper signatures for student clearance across every department." /></picture></a>
+<a href="https://mitm-rd.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-jnanashodha.dark.svg" /><img src="./assets/profile/project-jnanashodha.light.svg" width="412" alt="Jnanashodha. Takes doctoral candidates from admission through to thesis evaluation." /></picture></a>
+<a href="https://vovalyx.in/products.html"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-petcommunity.dark.svg" /><img src="./assets/profile/project-petcommunity.light.svg" width="412" alt="PetCommunity. Matches pets, connects verified vets and catalogues breeds." /></picture></a>
+<a href="https://github.com/Bhavish-S/Liltwise"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-liltwise.dark.svg" /><img src="./assets/profile/project-liltwise.light.svg" width="412" alt="Liltwise. Generates text and audio together for faster content work." /></picture></a>
+<a href="https://github.com/Bhavish-S/Inklly"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-inklly.dark.svg" /><img src="./assets/profile/project-inklly.light.svg" width="412" alt="Inklly. A fast home for technical writing and Markdown documentation." /></picture></a>
+<a href="https://github.com/Bhavish-S/budget-allocator"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-budget.dark.svg" /><img src="./assets/profile/project-budget.light.svg" width="412" alt="Budget Allocator. Simulates zero-based budgets so every amount has a purpose before it is spent." /></picture></a>
+<a href="https://github.com/Bhavish-S/paws-polish"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-paws.dark.svg" /><img src="./assets/profile/project-paws.light.svg" width="412" alt="Paws &amp; Polish. Bookings, schedules and reminders for professional pet groomers." /></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-siem.dark.svg" /><img src="./assets/profile/project-siem.light.svg" width="412" alt="SIEM Dashboard. Correlates logs, tunes alert thresholds and supports incident triage." /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-pentest.dark.svg" /><img src="./assets/profile/project-pentest.light.svg" width="412" alt="Pentest Toolkit. Automates reconnaissance and port enumeration for authorised tests." /></picture>
 
 </div>
 </details>
 
-<details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/security.dark.svg" /><img src="./assets/tower/security.light.svg" width="95%" alt="Floor 5, security operations. Live contribution numbers and defence tools. Click to open." /></picture></summary>
-<div align="left">
+## Stack
 
-### How I think about security
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/stack-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
+  <img src="./assets/profile/stack.light.svg" width="100%" alt="Technical stack, grouped into intelligence, applications, data and platform, and security" />
+</picture>
 
-Read the logs before you trust the system. Give every role only the keys it needs. Attack your own work first, because someone will.
+## Activity
 
-| Desk | What happens there | Tools |
-| :--- | :--- | :--- |
-| **Watch** | SIEM log analysis, SOC triage, alert tuning | Splunk, Wireshark, Linux |
-| **Attack** | Authorised penetration testing, reconnaissance, port enumeration | Burp Suite, Metasploit, Nmap, Kali Linux |
-| **Harden** | Role-based access, zero-trust design, threat hardening | PostgreSQL, Supabase, Docker |
-| **Automate** | Scripts and pipelines that do the boring checks every time | Python, Bash, GitHub Actions |
-
-The numbers on the wall are live and refresh every six hours.
-
-</div>
-</details>
-
-<details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/studio.dark.svg" /><img src="./assets/tower/studio.light.svg" width="95%" alt="Floor 4, the Vovalyx studio. Click to open and see more projects." /></picture></summary>
-<div align="left">
-
-### The studio
-
-At [Vovalyx](https://vovalyx.in/) we build web apps, ERP systems, mobile apps and automation around how a business really works. I look after security, finance and revenue, and I still write code. The six posters below are studio work. These nine are from my own bench:
-
-<p align="center">
-<a href="https://github.com/Bhavish-S/Route_Resilience"><img src="./assets/tower/poster-route.svg" width="32%" alt="Route Resilience, finds another way when roads flood" /></a>
-<a href="https://github.com/Bhavish-S/Claim_Ai"><img src="./assets/tower/poster-claim.svg" width="32%" alt="Claim_Ai, insurance claim triage" /></a>
-<a href="https://github.com/Bhavish-S/LeafCure"><img src="./assets/tower/poster-leafcure.svg" width="32%" alt="LeafCure, crop disease diagnosis from a photo" /></a>
-<a href="https://github.com/Bhavish-S/Liltwise"><img src="./assets/tower/poster-liltwise.svg" width="32%" alt="Liltwise, text and audio generation" /></a>
-<a href="https://github.com/Bhavish-S/Inklly"><img src="./assets/tower/poster-inklly.svg" width="32%" alt="Inklly, technical blogging" /></a>
-<a href="https://github.com/Bhavish-S/budget-allocator"><img src="./assets/tower/poster-budget.svg" width="32%" alt="Budget Allocator, zero-based budgeting" /></a>
-<a href="https://github.com/Bhavish-S/paws-polish"><img src="./assets/tower/poster-paws.svg" width="32%" alt="Paws and Polish, pet grooming bookings" /></a>
-<a href="https://github.com/Bhavish-S"><img src="./assets/tower/poster-siem.svg" width="32%" alt="SIEM Dashboard, a private repository" /></a>
-<a href="https://github.com/Bhavish-S"><img src="./assets/tower/poster-pentest.svg" width="32%" alt="Pentest Toolkit, a private repository" /></a>
-</p>
-
-**Usually built with** React, Next.js, TypeScript, Express, Tailwind CSS, Vite, Supabase and Vercel.
-
-</div>
-</details>
-
-<p>
-<a href="https://uniconv-psi.vercel.app/"><img src="./assets/tower/poster-uniconv.svg" width="32%" alt="UniConv, a file converter that runs in your browser" /></a>
-<a href="https://noc-portal-self.vercel.app/"><img src="./assets/tower/poster-nodue.svg" width="32%" alt="NoDue Portal, student clearance without paper" /></a>
-<a href="https://erp-client-9lbk.vercel.app/"><img src="./assets/tower/poster-acadops.svg" width="32%" alt="AcadOps ERP, academic operations with role-based access" /></a>
-<a href="https://mitm-placepro.vercel.app/"><img src="./assets/tower/poster-placepro.svg" width="32%" alt="MITM PlacePro, campus placements" /></a>
-<a href="https://mitm-rd.vercel.app/"><img src="./assets/tower/poster-jnanashodha.svg" width="32%" alt="Jnanashodha, Ph.D. research from admission to thesis" /></a>
-<a href="https://vovalyx.in/products.html"><img src="./assets/tower/poster-petcommunity.svg" width="32%" alt="PetCommunity, pet matching and verified vets" /></a>
-</p>
-
-<details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/library.dark.svg" /><img src="./assets/tower/library.light.svg" width="95%" alt="Floor 3, the library. Books sorted by programming language. Click to open." /></picture></summary>
-<div align="left">
-
-### The story so far
-
-| Year | Chapter |
-| :--- | :--- |
-| **2022** | First commit. Linux, Python automation and how networks really talk |
-| **2023** | Started a B.E. in Computer Science at Maharaja Institute of Technology, Mysore. Began security research |
-| **2024** | SOC practice, penetration testing, capture-the-flag and reverse engineering |
-| **2025** | Became CFO, CRO and Security Lead at Vovalyx. Built UniConv, PlacePro, AcadOps ERP and the NoDue Portal with the team |
-| **2026** | Google certificate, the Principal's letter and the ISRO hackathon final |
-| **2027** | Graduation. The next page is blank |
-
-Every book on the shelf is code: 60 books, shared out by how much of each language is in my public repositories.
-
-</div>
-</details>
-
-<details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/engine.dark.svg" /><img src="./assets/tower/engine.light.svg" width="95%" alt="Floor 2, the engine room. Live activity. Click to open." /></picture></summary>
-<div align="left">
-
-### What keeps it running
-
-This page is the machine. GitHub Actions fetch my activity, redraw the numbers and the library, light the guest windows and send the snake round again. There are no trackers and no scripts in your browser. The pictures are plain SVG, drawn by [one Python file](./tools/tower.py).
-
-</div>
-</details>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/activity-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/activity.dark.svg" />
+  <img src="./assets/profile/activity.light.svg" width="100%" alt="Live contribution numbers and code by language, refreshed every six hours" />
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/contributions.dark.svg" />
@@ -125,25 +84,20 @@ This page is the machine. GitHub Actions fetch my activity, redraw the numbers a
   <img src="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake.svg" width="100%" alt="Animated snake eating Bhavish's GitHub contribution graph" />
 </picture>
 
+## Recognition
+
+- **ISRO Bharatiya Antariksh Hackathon 2026.** Finalist, with [Route Resilience](https://github.com/Bhavish-S/Route_Resilience).
+- **Letter of Appreciation, MIT Mysore.** From the Principal, for ERP platforms the campus adopted.
+- **Google Cybersecurity Professional Certificate.** February 2026, credential `I4I0BFTGQ6G2`.
+
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/lobby.dark.svg" /><img src="./assets/tower/lobby.light.svg" width="95%" alt="Ground floor, the lobby. Contact details. Click to open." /></picture></summary>
-<div align="left">
+<summary><b>How this profile works</b></summary>
+<br/>
 
-### Leave a message at the desk
+Everything here is drawn by [one Python file](./tools/profile_art.py), with no trackers and no scripts in your browser. The network in the header is real: 1,961 [trained](./tools/train_network.py) parameters, animated from its own forward passes. GitHub Actions refresh the activity numbers every six hours.
 
-| Mailbox | For |
-| :--- | :--- |
-| ✉️ **[x.bhavish.s@gmail.com](mailto:x.bhavish.s@gmail.com)** | Work, security questions, collaborations |
-| 💼 **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)** | Roles and introductions |
-| 🏢 **[vovalyx.in](https://vovalyx.in/)** | Software for your business |
-| 🌐 **[iambhavishs.vercel.app](https://iambhavishs.vercel.app/)** | The full portfolio |
-| 📷 **[Instagram](https://www.instagram.com/bhavish_s_/)** | Everything else |
-
-</div>
 </details>
 
-<a href="./vault/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/tower/vault.dark.svg" /><img src="./assets/tower/vault.light.svg" width="95%" alt="Basement, the vault. Click the door to try the keypad." /></picture></a>
+## Contact
 
-**The vault takes four digits.** Look for the orange ones upstairs and enter them from the top floor down.
-
-</div>
+Working on AI or software that has to hold up in the real world? **[Write to me](mailto:x.bhavish.s@gmail.com)** or connect on **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)**.
