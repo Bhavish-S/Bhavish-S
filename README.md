@@ -151,7 +151,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 | **[Paws & Polish](https://github.com/Bhavish-S/paws-polish)** | Booking SaaS | Bookings, schedules and reminders for professional pet groomers. | TypeScript, Tailwind CSS |
 | **SIEM Dashboard** | Private repository | Correlates logs, tunes alert thresholds and supports incident triage. | Splunk, ELK, Python, Bash |
 | **Pentest Toolkit** | Private repository | Automates reconnaissance and port enumeration for authorised tests. | Python, Nmap, Burp Suite |
-| **[Portfolio](https://iambhavishs.vercel.app/)** | Web | My interactive portfolio. Its source code lives in this repository. | React 19, Vite 8, Tailwind CSS v4 |
+| **[Portfolio](https://iambhavishs.vercel.app/)** | Web | My interactive portfolio. Its [source code](./src) lives in this repository. | React 19, Vite 8, Tailwind CSS v4 |
 
 </details>
 
