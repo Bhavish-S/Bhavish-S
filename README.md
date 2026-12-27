@@ -220,8 +220,8 @@ Every line below joins a tool to a project that uses it. The map walks through t
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/contributions.dark.svg" />
-  <img src="./assets/contributions.light.svg" width="100%" alt="3D GitHub contribution history and streaks" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stats/contributions.dark.svg" />
+  <img src="./assets/stats/contributions.light.svg" width="100%" alt="3D GitHub contribution history and streaks" />
 </picture>
 
 <picture>
