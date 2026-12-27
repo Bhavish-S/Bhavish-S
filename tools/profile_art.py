@@ -255,6 +255,111 @@ def activity(numbers, languages, weeks, mobile=False, theme='dark'):
     return v.render()
 
 
+# ───────────────────────────── the year ring ─────────────────────────────
+
+def year_ring(days, mobile=False, theme='dark'):
+    """One bar per day around a circle. days: [(date, contributions)], oldest first."""
+    c = THEMES[theme]
+    total, peak = sum(n for _, n in days), max(1, max(n for _, n in days))
+    best = max(days, key=lambda d: d[1])
+    months = {}
+    for d, n in days:
+        months[d.year, d.month] = months.get((d.year, d.month), 0) + n
+    month = max(months, key=months.get)
+    names = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
+    week = [sum(n for d, n in days if d.weekday() == k) for k in range(7)]
+    top = week.index(max(week))
+    facts = [(str(best[1]), f'on the busiest day, {best[0].day} {best[0]:%B}'), (str(months[month]), f'in the busiest month, {next(d for d, _ in days if (d.year, d.month) == month):%B}'), (f'{100 * week[top] / max(1, total):.0f}%', f'of it lands on a {("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[top]}')]
+    title = f'A year as a ring, one bar per day. {total:,} contributions. ' + ' '.join(f'{a} {b}.' for a, b in facts)
+    v = Canvas(480, 884, title) if mobile else Canvas(1000, 600, title)
+    v.panel(c)
+    cx, cy, inner, reach = (240, 246, 104, 92) if mobile else (306, 300, 134, 122)
+    v.add(f'<radialGradient id="gl"><stop offset=".3" stop-color="{c["blue"]}" stop-opacity=".22"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><circle cx="{cx}" cy="{cy}" r="{inner + reach + 26}" fill="url(#gl)"/>')
+    for f in (1 / 3, 2 / 3, 1):
+        v.add(f'<circle cx="{cx}" cy="{cy}" r="{inner + reach * f:.0f}" fill="none" stroke="{c["line"]}" stroke-width="1" opacity=".7"/>')
+    sweep = 354  # a small gap marks where the year starts and ends
+    angle = lambda i: math.radians(-90 + 3 + sweep * i / max(1, len(days) - 1))
+    at = lambda a, r: f'{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}'
+    bands, idle, hot = [''] * 4, '', ''
+    for i, (day, n) in enumerate(days):
+        a = angle(i)
+        if not n:
+            idle += f'M{at(a, inner)}L{at(a, inner + 3)}'
+            continue
+        f = math.sqrt(n / peak)
+        bar = f'M{at(a, inner)}L{at(a, inner + 5 + (reach - 5) * f)}'
+        if n >= sorted((m for _, m in days), reverse=True)[min(4, len(days) - 1)]:
+            hot += bar
+        else:
+            bands[min(3, int(f * 4))] += bar
+    width = 3 if not mobile else 2.4
+    v.add(f'<path d="{idle}" stroke="{c["dim"]}" stroke-width="1.6" opacity=".6"/>')
+    for k, d in enumerate(bands):
+        if d:
+            v.add(f'<path class="b" style="animation-delay:{k * .18:.2f}s" d="{d}" stroke="{c["blue"]}" stroke-width="{width}" stroke-linecap="round" opacity="{.55 + k * .15:.2f}"/>')
+    v.add(f'<path class="b" style="animation-delay:.8s" d="{hot}" stroke="{c["warm"]}" stroke-width="{width + .6}" stroke-linecap="round"/>')
+    last = None
+    for i, (day, _) in enumerate(days):
+        if day.month != last and day.day == 1:
+            a = angle(i)
+            x, y = cx + (inner + reach + (17 if not mobile else 14)) * math.cos(a), cy + (inner + reach + (17 if not mobile else 14)) * math.sin(a)
+            v.text(x, y + 5, f'{day:%b}', 13.5 if not mobile else 12.5, c['soft'], 'mono', 'middle')
+        last = day.month
+    hand = inner + reach
+    v.add(f'<g class="ha" style="transform-origin:{cx}px {cy}px"><path d="M{cx} {cy}m0 {-inner + 6}V{cy - hand}" stroke="{c["ink"]}" stroke-width="1.4" opacity=".7"/><circle cx="{cx}" cy="{cy - hand}" r="3.4" fill="{c["ink"]}"/></g>')
+    v.text(cx, cy + 8, f'{total:,}', 50 if not mobile else 42, c['ink'], 'bold', 'middle')
+    v.text(cx, cy + 34, 'contributions', 16 if not mobile else 14.5, c['soft'], 'sans', 'middle')
+    x, y, w = (28, 530, 424) if mobile else (640, 96, 314)
+    v.text(x, y, 'One bar for every day', 23, c['ink'], 'bold')
+    y += 26
+    for value, label in facts:
+        y += 44
+        v.text(x, y, value, 36, c['blue'], 'bold')
+        v.text(x + 92, y - 3, label, 16.5, c['soft'])
+        y += 8
+    y += 128 if not mobile else 116
+    step, tall = w / 7, 74
+    for k, n in enumerate(week):
+        h = max(2, tall * n / max(1, max(week)))
+        v.add(f'<rect x="{x + k * step:.1f}" y="{y - h:.1f}" width="{step - 9:.1f}" height="{h:.1f}" rx="4" fill="{c["warm"] if k == top else c["blue"]}" opacity="{1 if k == top else .75}"/>')
+        v.text(x + k * step + (step - 9) / 2, y + 20, names[k], 13, c['soft'], 'mono', 'middle')
+    if not mobile:
+        v.text(x, y + 56, 'Bar length uses a square-root scale.', 13, c['dim'] if theme == 'dark' else c['soft'])
+    v.css = '.ha{animation:ha 24s linear infinite}@keyframes ha{to{transform:rotate(360deg)}}.b{animation:b 4s ease-in-out infinite alternate}@keyframes b{from{opacity:.4}}'
+    return v.render()
+
+
+# ───────────────────────────── links ─────────────────────────────
+
+LINKS = {
+    'portfolio': ('Portfolio', 'M-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M-9 0H9M0-9Q-8 0 0 9Q8 0 0-9'),
+    'resume': ('Résumé', 'M-7-9H3L7-5V9H-7zM-3-1H3M-3 4H3'),
+    'linkedin': ('LinkedIn', 'M-8-2V8M-8-7.5V-7M-2 8V-2M-2 2Q0-3 4-2Q8-1 8 3V8'),
+    'email': ('Email', 'M-9-6H9V7H-9zM-9-6L0 2L9-6'),
+    'vovalyx': ('Vovalyx', 'M-9-7L0 8L9-7M-3-7L0-2L3-7'),
+}
+
+
+def link(c, slug):
+    label, icon = LINKS[slug]
+    first = slug == 'portfolio'
+    label = label.replace('é', 'e')  # accents are drawn by hand below
+    v = Canvas(160, 48, LINKS[slug][0])
+    ink = c['bg'] if first else c['ink']
+    v.add(f'<rect x="1" y="1" width="158" height="46" rx="11" fill="{c["blue"] if first else c["bg"]}" stroke="{c["blue"] if first else c["line"]}" stroke-width="1.6"/>')
+    w = v.measure(label, 17, 'bold')
+    x = 80 - (w + 28) / 2
+    v.add(f'<g transform="translate({x + 9:.1f} 24)" fill="none" stroke="{ink if first else c["blue"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{icon}"/></g>')
+    v.text(x + 28, 30, label, 17, ink, 'bold')
+    if slug == 'resume':
+        for n in (1, 5):
+            ex = x + 28 + v.measure(label[:n], 17, 'bold') + v.measure('e', 17, 'bold') / 2
+            v.add(f'<path d="M{ex - .6:.1f} 18.6l3.2-3.6" stroke="{ink}" stroke-width="2" stroke-linecap="round"/>')
+    return v.render()
+
+
+# ───────────────────────────── the climb ─────────────────────────────
+
 STEPS = [
     ('2022', 'First commit', 'Linux, Python automation and networking'),
     ('2023', 'Computer Science', 'B.E. at Maharaja Institute of Technology, Mysore'),
@@ -265,27 +370,54 @@ STEPS = [
 
 
 def journey(c, mobile=False):
-    title = 'Timeline. ' + ' '.join(f'{y}: {a}. {b}.' for y, a, b in STEPS)
-    if mobile:
-        v = Canvas(480, 560, title)
-        v.panel(c)
-        v.add(f'<path d="M40 48V500" stroke="{c["line"]}" stroke-width="2"/><path class="f" d="M40 48V500" stroke="{c["blue"]}" stroke-width="2"/>')
-        for i, (year, head, text) in enumerate(STEPS):
-            y = 52 + i * 104
-            v.add(f'<circle cx="40" cy="{y}" r="8" fill="{c["bg"]}" stroke="{c["warm"] if i == 4 else c["blue"]}" stroke-width="3"/>')
-            v.text(66, y + 6, year, 17, c['warm'] if i == 4 else c['blue'], 'mono')
-            v.text(122, y + 7, head, 21, c['ink'], 'bold')
-            v.wrap(66, y + 34, text, 16.5, c['soft'], 380, 22)
-        return v.render()
-    v = Canvas(1000, 236, title)
+    """Five years as five towers, each taller than the last. Height is for effect, not a measurement."""
+    v = Canvas(480, 900, 'Timeline. ' + ' '.join(f'{y}: {a}. {b}.' for y, a, b in STEPS)) if mobile else Canvas(1000, 578, 'Timeline. ' + ' '.join(f'{y}: {a}. {b}.' for y, a, b in STEPS))
     v.panel(c)
-    v.add(f'<path d="M54 62H946" stroke="{c["line"]}" stroke-width="2"/><path class="f" d="M54 62H946" stroke="{c["blue"]}" stroke-width="2"/>')
+    r = random.Random(5)
+    base, gap, x0, hw, hh = (392, 88, 64, 40, 21) if mobile else (400, 186, 128, 74, 38)
+    heights = [34, 78, 130, 196, 280] if not mobile else [30, 76, 128, 190, 262]
+    v.add(f'<radialGradient id="gl"><stop stop-color="{c["warm"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["warm"]}" stop-opacity="0"/></radialGradient><circle cx="{x0 + 4 * gap}" cy="{base - heights[4]}" r="{hw * 2.1:.0f}" fill="url(#gl)"/>'
+          f'<linearGradient id="fl" x2="0" y2="1"><stop stop-color="{c["blue"]}" stop-opacity=".5"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity=".04"/></linearGradient><linearGradient id="fr" x2="0" y2="1"><stop stop-color="{c["blue"]}" stop-opacity=".26"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity=".02"/></linearGradient>'
+          f'<linearGradient id="wl" x2="0" y2="1"><stop stop-color="{c["warm"]}" stop-opacity=".6"/><stop offset="1" stop-color="{c["warm"]}" stop-opacity=".04"/></linearGradient><linearGradient id="wr" x2="0" y2="1"><stop stop-color="{c["warm"]}" stop-opacity=".32"/><stop offset="1" stop-color="{c["warm"]}" stop-opacity=".02"/></linearGradient>')
+    tops = []
+    for i, h in enumerate(heights):
+        x, y, last = x0 + i * gap, base - h, i == 4
+        tone, L, R = (c['warm'], 'wl', 'wr') if last else (c['blue'], 'fl', 'fr')
+        v.add(f'<path d="M{x - hw} {y}L{x} {y + hh}V{base + hh}L{x - hw} {base}z" fill="url(#{L})" stroke="{tone}" stroke-width="1.2" stroke-opacity=".6"/><path d="M{x + hw} {y}L{x} {y + hh}V{base + hh}L{x + hw} {base}z" fill="url(#{R})" stroke="{tone}" stroke-width="1.2" stroke-opacity=".6"/>')
+        # Lit windows, more of them each year.
+        cells = ''
+        for row in range(int((h - 10) // 15)):
+            for col in range(4):
+                for side in (-1, 1):
+                    if r.random() < .3 + i * .09:
+                        a, b = hw * (col + .28) / 4, hw * (col + .74) / 4
+                        ya = y + hh - a * hh / hw + 14 + row * 15
+                        yb = y + hh - b * hh / hw + 14 + row * 15
+                        cells += f'M{x + side * a:.1f} {ya:.1f}L{x + side * b:.1f} {yb:.1f}v6L{x + side * a:.1f} {ya + 6:.1f}z'
+        v.add(f'<path d="{cells}" fill="{tone}" opacity=".7"/>')
+        v.add(f'<path d="M{x} {y - hh}L{x + hw} {y}L{x} {y + hh}L{x - hw} {y}z" fill="{c["bg"]}" stroke="{tone}" stroke-width="2" stroke-linejoin="round"/><path class="p" style="animation-delay:{i * .35:.2f}s" d="M{x} {y - hh * .55:.0f}L{x + hw * .55:.0f} {y}L{x} {y + hh * .55:.0f}L{x - hw * .55:.0f} {y}z" fill="{tone}" opacity="{.9 if last else .55}"/>')
+        tops.append((x, y))
+    d = f'M{tops[0][0]} {tops[0][1] - 4}' + ''.join(f'C{(a[0] + b[0]) / 2:.0f} {a[1] - 40} {(a[0] + b[0]) / 2:.0f} {b[1] - 58} {b[0]} {b[1] - 4}' for a, b in zip(tops, tops[1:]))
+    v.add(f'<path d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round" opacity=".7"/><path class="go" d="{d}" fill="none" pathLength="100" stroke="{c["ink"]}" stroke-width="9" stroke-linecap="round"/>')
+    fx, fy = tops[4]
+    v.add(f'<path d="M{fx} {fy}V{fy - 62}" stroke="{c["warm"]}" stroke-width="3" stroke-linecap="round"/><path d="M{fx} {fy - 62}q14-8 26 0t24 0v24q-12 8-24 0t-26 0z" fill="{c["warm"]}"/>')
+    v.css = '.go{stroke-dasharray:0 200;opacity:0;animation:go 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes go{0%{stroke-dashoffset:0;opacity:0}8%{opacity:1}80%{stroke-dashoffset:-99.5;opacity:1}92%,100%{stroke-dashoffset:-99.5;opacity:0}}'
+    if not mobile:
+        v.text(46, 72, 'Every year, one level up', 30, c['ink'], 'bold')
+        v.text(47, 100, 'From a first commit to a national final', 18, c['soft'])
     for i, (year, head, text) in enumerate(STEPS):
-        x, tone = 54 + i * 184, c['warm'] if i == 4 else c['blue']
-        v.add(f'<circle cx="{x}" cy="62" r="8" fill="{c["bg"]}" stroke="{tone}" stroke-width="3"/>')
-        v.text(x - 8, 106, year, 15, tone, 'mono')
-        v.text(x - 8, 134, head, min(18.5, 18.5 * 166 / v.measure(head, 18.5, 'bold')), c['ink'], 'bold')
-        v.wrap(x - 8, 160, text, 14.5, c['soft'], 164, 20)
+        tone = c['warm'] if i == 4 else c['blue']
+        if mobile:
+            y = 474 + i * 84
+            v.text(x0 + i * gap, base + hh + 24, year, 14, tone, 'mono', 'middle')
+            v.text(28, y + 6, year, 17, tone, 'mono')
+            v.text(92, y + 7, head, 20, c['ink'], 'bold')
+            v.wrap(92, y + 31, text, 15.5, c['soft'], 364, 20)
+        else:
+            x = x0 + i * gap - hw
+            v.text(x, 466, year, 16, tone, 'mono')
+            v.text(x, 491, head, min(18.5, 18.5 * 166 / v.measure(head, 18.5, 'bold')), c['ink'], 'bold')
+            v.wrap(x, 513, text, 13.5, c['soft'], 168, 17)
     return v.render()
 
 
@@ -323,31 +455,91 @@ PROJECTS = {
 }
 
 
+# ───────────────────────────── workshop projects ─────────────────────────────
+
+def scene(v, c, slug):
+    """A 480 x 176 picture of what each project does."""
+    r, blue, warm, line, soft = random.Random(len(slug) * 7), c['blue'], c['warm'], c['line'], c['soft']
+    if slug == 'liltwise':  # words on the left become sound on the right
+        for i in range(6):
+            v.add(f'<path d="M30 {44 + i * 18}h{(92, 70, 104, 58, 88, 46)[i]}" stroke="{warm if i == 2 else soft}" stroke-width="6" stroke-linecap="round" opacity="{1 if i == 2 else .55}"/>')
+        for i in range(38):
+            t = i / 37
+            h = 8 + 62 * math.sin(math.pi * t) ** .8 * abs(math.sin(i * .9) * .6 + math.sin(i * .37) * .5)
+            v.add(f'<path class="eq" style="animation-delay:{-(i * 7 % 11) * .13:.2f}s;transform-origin:0 88px" d="M{160 + i * 7.9:.0f} {88 - h:.0f}V{88 + h:.0f}" stroke="{blue}" stroke-width="4" stroke-linecap="round" opacity="{.45 + .55 * math.sin(math.pi * t):.2f}"/>')
+        return '.eq{animation:eq 1.1s ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.35)}}'
+    if slug == 'inklly':  # Markdown in, page out
+        v.add(f'<rect x="26" y="22" width="196" height="154" rx="9" fill="{c["bg"]}" stroke="{line}" stroke-width="1.5"/>')
+        for i, (t, tone) in enumerate((('# Ship notes', warm), ('Fast by **default**.', c['ink']), ('- Markdown first', soft), ('- Static output', soft), ('```ts', blue), ('publish(post)', blue))):
+            v.text(40, 48 + i * 21, t.replace('`', '\u2019').replace('\u2019\u2019\u2019', '-- '), 13, tone, 'mono')
+        v.add(f'<g class="up"><rect x="252" y="16" width="202" height="166" rx="9" fill="{c["ink"] if c["bg"] == "#0B1018" else "#fff"}" stroke="{blue}" stroke-width="1.6"/>')
+        v.text(270, 50, 'Ship notes', 23, '#121A28', 'bold')
+        v.text(270, 76, 'Fast by default.', 14.5, '#3A475C')
+        for i in range(2):
+            v.add(f'<circle cx="274" cy="{94 + i * 20}" r="2.6" fill="#1F56E0"/>')
+            v.text(284, 99 + i * 20, ('Markdown first', 'Static output')[i], 13.5, '#516078')
+        v.add('<rect x="270" y="130" width="166" height="32" rx="6" fill="#121A28"/>')
+        v.text(282, 151, 'publish(post)', 13, '#6EA0FF', 'mono')
+        v.add(f'</g><path class="f" d="M224 100h26" stroke="{blue}" stroke-width="3"/>')
+        return '.up{animation:up 4s ease-in-out infinite alternate}@keyframes up{to{transform:translateY(-5px)}}'
+    if slug == 'budget':  # income splits into envelopes
+        shares, y0, y1 = [('needs', .5), ('savings', .2), ('goals', .3)], 34, 20
+        for i, (label, share) in enumerate(shares):
+            h, tone = 108 * share, (blue, warm, blue)[i]
+            v.add(f'<path d="M66 {y0:.0f}C200 {y0:.0f} 200 {y1:.0f} 330 {y1:.0f}V{y1 + h:.0f}C200 {y1 + h:.0f} 200 {y0 + h:.0f} 66 {y0 + h:.0f}z" fill="{tone}" opacity="{(.5, .75, .28)[i]}"/><path class="f" d="M66 {y0 + h / 2:.0f}C200 {y0 + h / 2:.0f} 200 {y1 + h / 2:.0f} 330 {y1 + h / 2:.0f}" fill="none" stroke="{c["ink"]}" stroke-width="1.6" opacity=".7"/><rect x="330" y="{y1:.0f}" width="9" height="{h:.0f}" rx="3" fill="{tone}"/>')
+            v.text(352, y1 + h / 2 + 5, label, 16, c['ink'], 'bold')
+            y0, y1 = y0 + h, y1 + h + 16
+        v.add(f'<rect x="56" y="34" width="10" height="108" rx="3" fill="{c["ink"]}"/>')
+        v.text(26, 28, 'income', 15, soft)
+        return ''
+    if slug == 'paws':  # a week of appointments
+        for i, day in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat')):
+            x = 28 + i * 72
+            v.text(x + 31, 28, day, 13, soft, 'mono', 'middle')
+            v.add(f'<rect x="{x}" y="38" width="62" height="126" rx="7" fill="{c["bg"]}" stroke="{line}" stroke-width="1.3"/>')
+            y = 44
+            while y < 142:
+                h = r.choice((16, 24, 34))
+                h = min(h, 158 - y)
+                if r.random() < .74:
+                    hot = i == 3 and y > 80
+                    v.add(f'<rect {"class=" + chr(34) + "p" + chr(34) if hot else ""} x="{x + 5}" y="{y}" width="52" height="{h}" rx="4" fill="{warm if hot else blue}" opacity="{1 if hot else r.uniform(.35, .85):.2f}"/>')
+                y += h + 5
+        return ''
+    if slug == 'siem':  # an event stream crosses its threshold
+        pts = [(24 + i * 7.35, 132 - (r.uniform(4, 26) if not 36 <= i <= 43 else (34, 62, 92, 104, 96, 70, 40, 24)[i - 36])) for i in range(60)]
+        d = 'M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in pts)
+        v.add(f'<path d="{d}L458 150H24z" fill="{blue}" opacity=".16"/><path d="{d}" fill="none" stroke="{blue}" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 76H458" stroke="{warm}" stroke-width="1.6" stroke-dasharray="6 6"/>'
+              f'<rect class="p" x="284" y="20" width="60" height="130" rx="6" fill="{warm}" opacity=".18"/><path d="M{"L".join(f"{x:.0f} {y:.0f}" for x, y in pts[36:44])}" fill="none" stroke="{warm}" stroke-width="3" stroke-linejoin="round"/><circle cx="{pts[39][0]:.0f}" cy="{pts[39][1]:.0f}" r="5" fill="{c["bg"]}" stroke="{warm}" stroke-width="3"/>')
+        v.text(26, 68, 'alert threshold', 13.5, warm, 'mono')
+        v.text(356, 40, 'triage', 15, warm, 'bold')
+        return ''
+    # pentest: a port sweep, with what answered lit up
+    found = {(3, 1): '22', (9, 2): '80', (13, 4): '443', (18, 1): '8080'}
+    for i in range(22):
+        for j in range(6):
+            hot = (i, j) in found
+            v.add(f'<rect class="sw" style="animation-delay:{i * .11 + j * .02:.2f}s" x="{26 + i * 19.6:.1f}" y="{24 + j * 22}" width="15" height="15" rx="3.5" fill="{warm if hot else blue}" opacity="{1 if hot else .26}"/>')
+    for (i, j), port in found.items():
+        x, y = 26 + i * 19.6 + 20, 24 + j * 22
+        w = v.measure(port, 14, 'mono') + 14
+        v.add(f'<rect x="{x:.1f}" y="{y - 3}" width="{w:.1f}" height="21" rx="5" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.3"/>')
+        v.text(x + 7, y + 12.5, port, 14, warm, 'mono')
+    return '.sw{animation:sw 3.4s ease-out infinite}@keyframes sw{0%{fill:' + c['ink'] + ';opacity:.95}22%{opacity:.3}}'
+
+
 def card(c, slug):
-    name, status, about, built, columns, focus = PROJECTS[slug]
-    v = Canvas(480, 372, f'{name}. {status}. {about} Built with {built}.')
+    name, status, about, built, *_ = PROJECTS[slug]
+    v = Canvas(480, 384, f'{name}. {status}. {about} Built with {built}.')
     v.panel(c)
-    v.add(f'<path d="M1.5 176V17A15.5 15.5 0 0 1 17 1.5H463A15.5 15.5 0 0 1 478.5 17V176z" fill="{c["panel"]}"/><path d="M1 176H479" stroke="{c["line"]}" stroke-width="1.5"/>')
-    v.add(''.join(f'<circle cx="{x}" cy="{y}" r="1" fill="{c["line"]}"/>' for x in range(20, 470, 20) for y in range(16, 170, 20)))
-    place, w, h = {}, 126, 34
-    for i, column in enumerate(columns):
-        for j, label in enumerate(column):
-            place[label] = (24 + i * 153, 89 + (j - (len(column) - 1) / 2) * 50)
-    for left, right in zip(columns, columns[1:]):
-        for a in left:
-            for b in right:
-                (x0, y0), (x1, y1) = place[a], place[b]
-                d = f'M{x0 + w} {y0}C{x0 + w + 14} {y0} {x1 - 14} {y1} {x1} {y1}'
-                v.add(f'<path d="{d}" fill="none" stroke="{c["line"]}" stroke-width="1.8"/><path class="f" d="{d}" fill="none" stroke="{c["blue"]}" stroke-width="1.8"/>')
-    for label, (x, y) in place.items():
-        hot = label == focus
-        v.add(f'<rect x="{x}" y="{y - h / 2}" width="{w}" height="{h}" rx="8" fill="{c["blue"] if hot else c["bg"]}" stroke="{c["blue"] if hot else c["line"]}" stroke-width="1.4"/>')
-        v.text(x + w / 2, y + 5, label, 14.5, c['bg'] if hot else c['ink'], 'mono', 'middle')
-    v.text(26, 218, name, 27, c['ink'], 'bold')
-    v.add(f'<path d="M441 210l12-12m-10 0h10v10" fill="none" stroke="{c["soft"]}" stroke-width="2"/>' if 'Private' not in status else '')
-    v.text(27, 243, status, 15.5, c['warm'])
-    v.wrap(27, 276, about, 17, c['soft'], 428, 24)
-    v.text(27, 344, built, 14, c['dim'] if c['bg'] == '#0B1018' else c['soft'], 'mono')
+    v.add(f'<clipPath id="k"><path d="M1.5 188V17A15.5 15.5 0 0 1 17 1.5H463A15.5 15.5 0 0 1 478.5 17V188z"/></clipPath><radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><g clip-path="url(#k)"><path d="M0 0H480V188H0z" fill="{c["panel"]}"/><ellipse cx="240" cy="94" rx="260" ry="130" fill="url(#gl)"/>')
+    v.css = scene(v, c, slug)
+    v.add(f'</g><path d="M1 188H479" stroke="{c["line"]}" stroke-width="1.5"/>')
+    v.text(26, 230, name, 27, c['ink'], 'bold')
+    v.add(f'<path d="M441 222l12-12m-10 0h10v10" fill="none" stroke="{c["soft"]}" stroke-width="2"/>' if 'Private' not in status else '')
+    v.text(27, 255, status, 15.5, c['warm'])
+    v.wrap(27, 288, about, 17, c['soft'], 428, 24)
+    v.text(27, 356, built, 14, c['blue'], 'mono')
     return v.render()
 
 
@@ -466,6 +658,9 @@ def whoami(c, mobile=False):
 
 # ───────────────────────────── systems, taken apart ─────────────────────────────
 
+ANSWERS = {'route': 'M-20 9H-4Q6 9 6-1T16-9M8-14L17-9L10-2', 'cure': 'M0-12V12M-18 0H18', 'triage': 'M-15 0L-4 9L17-10'}
+
+
 def plate(c, kind, seed):
     """The surface of one layer, drawn flat in a 200 x 200 square."""
     r, out = random.Random(seed), ''
@@ -508,8 +703,8 @@ def plate(c, kind, seed):
         for i in range(8):
             h = 150 * (1 if i == 5 else r.uniform(.12, .5))
             out += f'<rect x="{17 + i * 21.5}" y="{182 - h:.0f}" width="15" height="{h:.0f}" rx="3" fill="{c["warm"] if i == 5 else c["blue"]}" opacity="{1 if i == 5 else .7}"/>'
-    elif kind == 'answer':
-        out = f'<circle cx="100" cy="100" r="76" fill="none" stroke="{c["warm"]}" stroke-width="2" opacity=".5"/><circle class="p" cx="100" cy="100" r="58" fill="{c["warm"]}" opacity=".25"/><circle cx="100" cy="100" r="40" fill="{c["warm"]}"/><path d="M90 110L110 116L98 74" fill="none" stroke="{c["bg"]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
+    elif kind in ANSWERS:
+        out = f'<circle cx="100" cy="100" r="76" fill="none" stroke="{c["warm"]}" stroke-width="2" opacity=".5"/><circle class="p" cx="100" cy="100" r="58" fill="{c["warm"]}" opacity=".25"/><circle cx="100" cy="100" r="40" fill="{c["warm"]}"/><path transform="translate(100 100) matrix(.577 -.577 1.087 1.087 0 0)" d="{ANSWERS[kind]}" fill="none" stroke="{c["bg"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
     return out
 
 
@@ -517,13 +712,13 @@ def plate(c, kind, seed):
 SYSTEMS = {
     'route': ('Satellites see the roads. This finds the ones that survive.',
               'Built for the ISRO Bharatiya Antariksh Hackathon 2026, where it reached the final. It treats a road network as a graph, scores how exposed each link is to flooding, and recalculates evacuation routes as links fail.',
-              [('Satellite imagery', 'Raw road and terrain data', 'pixels'), ('Road graph', 'Junctions and links as a matrix', 'matrix'), ('Flood exposure', 'Risk scored link by link', 'heat'), ('Evacuation plan', 'The safest path still open', 'answer')]),
+              [('Satellite imagery', 'Raw road and terrain data', 'pixels'), ('Road graph', 'Junctions and links as a matrix', 'matrix'), ('Flood exposure', 'Risk scored link by link', 'heat'), ('Evacuation plan', 'The safest path still open', 'route')]),
     'leafcure': ('A photo goes in. A treatment plan comes out.',
                  'Plant disease costs farmers harvests because diagnosis comes late. LeafCure runs a photo through a vision model, identifies the disease and recommends what to do about it.',
-                 [('Photo', 'Taken in the field', 'pixels'), ('Feature maps', 'Texture, colour and edges', 'features'), ('Diagnosis', 'Each disease gets a probability', 'bars'), ('Treatment', 'What to do next', 'answer')]),
+                 [('Photo', 'Taken in the field', 'pixels'), ('Feature maps', 'Texture, colour and edges', 'features'), ('Diagnosis', 'Each disease gets a probability', 'bars'), ('Treatment', 'What to do next', 'cure')]),
     'claim': ('It reads the paperwork, so people can make the call.',
               'Insurance claims arrive as stacks of documents. Claim_Ai extracts the facts with OCR, checks them against the policy and surfaces what looks wrong, so reviewers spend their time on judgement and not on reading.',
-              [('Documents', 'Forms, bills and reports', 'text'), ('Extracted facts', 'Read by OCR and structured', 'matrix'), ('Anomaly check', 'Compared with the policy', 'heat'), ('Triage', 'Ready for a decision', 'answer')]),
+              [('Documents', 'Forms, bills and reports', 'text'), ('Extracted facts', 'Read by OCR and structured', 'matrix'), ('Anomaly check', 'Compared with the policy', 'heat'), ('Triage', 'Ready for a decision', 'triage')]),
 }
 
 
@@ -793,24 +988,45 @@ def connections(c, mobile=False):
 
 # ───────────────────────────── recognition and close ─────────────────────────────
 
+def rosette(c, kind):
+    """The interlaced line work used on banknotes and certificates, drawn from its equation."""
+    tone, out = c['blue'], ''
+    lobes, wobble = ((12, 15), (16, 11), (9, 19))[kind]
+    for ring, (radius, depth) in enumerate(((92, wobble), (72, wobble * .8))):
+        for turn in range(5):
+            pts = []
+            for i in range(121):
+                a = i * math.tau / 120
+                rad = radius + depth * math.sin(lobes * a + turn * math.tau / 5)
+                pts.append(f'{rad * math.cos(a):.0f} {rad * math.sin(a):.0f}')
+            out += f'<path d="M{"L".join(pts)}z"/>'
+        if not ring:
+            first, out = out, ''
+    return (f'<g fill="none" stroke="{tone}" stroke-width="1"><g class="tu" opacity=".6">{first}</g><g class="tv" opacity=".85">{out}</g></g>'
+            f'<circle r="54" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="2"/><circle r="48" fill="{c["deep"]}" opacity=".45"/>')
+
+
 def recognition(c, mobile=False):
-    title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}.' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 562, title) if mobile else Canvas(1000, 292, title)
+    title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d, _ in AWARDS)
+    v = Canvas(480, 1110, title) if mobile else Canvas(1000, 470, title)
     v.panel(c)
     for i, (kind, head, text, icon) in enumerate(AWARDS):
-        if mobile:
-            y = 24 + i * 182
-            v.add(f'<path d="M28 {y + 166}H452" stroke="{c["line"]}"/>' if i < 2 else '', f'<g transform="translate(66 {y + 58}) scale(.9)"><circle r="56" fill="{c["deep"]}" opacity=".4"/><path d="{icon}" fill="none" stroke="{c["blue"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>')
-            v.text(136, y + 26, kind, 17, c['warm'])
-            end = v.wrap(136, y + 52, head, 20, c['ink'], 318, 25, 'bold')
-            v.wrap(136, end + 2, text, 16, c['soft'], 318, 21)
-        else:
-            x = 40 + i * 320
-            v.add(f'<path d="M{x - 22} 34V258" stroke="{c["line"]}"/>' if i else '', f'<g transform="translate({x + 44} 78) scale(.82)"><circle r="56" fill="{c["deep"]}" opacity=".4"/><circle class="tu" r="56" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-dasharray="4 13"/><path d="{icon}" fill="none" stroke="{c["blue"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>')
-            v.text(x + 106, 84, kind, 19, c['warm'])
-            end = v.wrap(x, 160, head, 21, c['ink'], 276, 27, 'bold')
-            v.wrap(x, end + 4, text, 16, c['soft'], 276, 22)
-    v.css = '.tu{animation:tu 40s linear infinite}@keyframes tu{to{transform:rotate(360deg)}}'
+        x, y, w = (28, 20 + i * 364, 424) if mobile else (40 + i * 320, 26, 280)
+        if i:
+            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 20} 36V434" stroke="{c["line"]}"/>')
+        mid = x + w / 2
+        v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
+        v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
+        size = 20 if mobile else 19.5
+        for value, step, tone, font, lead in ((head, size, c['ink'], 'bold', 26), (text, 15.5, c['soft'], 'sans', 21)):
+            y0 = y + 286 if font == 'bold' else y0 + 4
+            row = ''
+            for word in value.split() + [None]:
+                if word is None or row and v.measure(f'{row} {word}', step, font) > w:
+                    v.text(mid, y0, row, step, tone, font, 'middle')
+                    y0, row = y0 + lead, ''
+                row = f'{row} {word}'.strip()
+    v.css = '.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
     return v.render()
 
 
@@ -846,8 +1062,10 @@ def write(folder, files):
         path.write_text(content, encoding='utf-8')
 
 
-def live(numbers, languages, weeks):
-    return {f'activity{"-mobile" if m else ""}.{t}.svg': activity(numbers, languages, weeks, m, t) for t in THEMES for m in (False, True)}
+def live(numbers, languages, weeks, days):
+    files = {f'activity{"-mobile" if m else ""}.{t}.svg': activity(numbers, languages, weeks, m, t) for t in THEMES for m in (False, True)}
+    files.update({f'activity-year{"-mobile" if m else ""}.{t}.svg': year_ring(days, m, t) for t in THEMES for m in (False, True)})
+    return files
 
 
 def main():
@@ -861,6 +1079,7 @@ def main():
             files[f'system-{slug}.{theme}.svg'], files[f'system-{slug}-mobile.{theme}.svg'] = system(c, slug), system(c, slug, True)
         files.update({f'product-{slug}.{theme}.svg': product(c, slug) for slug in SHIPPED})
         files.update({f'project-{slug}.{theme}.svg': card(c, slug) for slug in PROJECTS if slug not in SYSTEMS and slug not in SHIPPED})
+        files.update({f'link-{slug}.{theme}.svg': link(c, slug) for slug in LINKS})
     write(OUT, files)
     print(f'Drew {len(files)} panels.')
 
