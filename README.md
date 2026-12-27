@@ -44,21 +44,21 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-2-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2.dark.svg" />
-  <img src="./assets/profile/chapter-2.light.svg" width="100%" alt="Chapter 2: The route so far. From a first commit to a national final." />
+  <img src="./assets/profile/chapter-2.light.svg" width="100%" alt="Chapter 2: The route so far. From a first commit to software in daily use." />
 </picture>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/journey-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/journey.dark.svg" />
-  <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, ISRO BAH finalist" />
+  <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, recognition" />
 </picture>
 
 - **2022, first commit.** Linux systems, Python automation and low-level networking.
 - **2023, B.E. at MIT Mysore.** Formal computer science, alongside offensive security research and SIEM design.
 - **2024, security operations.** Automated vulnerability assessment, security logging and hands-on CTF reverse engineering.
 - **2025, Vovalyx.** Joined the leadership and co-developed UniConv, MITM PlacePro, AcadOps ERP and NoDue Portal.
-- **2026, recognition.** ISRO Bharatiya Antariksh Hackathon finalist, Google Cybersecurity Professional, and a commendation from the Principal of MIT Mysore.
+- **2026, recognition.** Google Cybersecurity Professional certificate and a commendation from the Principal of MIT Mysore.
 
 <br/>
 
@@ -136,7 +136,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 | Project | Area | What it does | Built with |
 | :--- | :--- | :--- | :--- |
-| **[Route Resilience](https://github.com/Bhavish-S/Route_Resilience)** | ISRO BAH 2026 finalist | Models which roads a flood will cut, then finds the evacuation routes that survive. | Python, GeoPandas, NetworkX |
+| **[Route Resilience](https://github.com/Bhavish-S/Route_Resilience)** | Geospatial AI | Models which roads a flood will cut, then finds the evacuation routes that survive. | Python, GeoPandas, NetworkX |
 | **[LeafCure](https://github.com/Bhavish-S/LeafCure)** | Computer vision | Diagnoses crop disease from a photo of the leaf and recommends a treatment. | Python, TensorFlow, JavaScript |
 | **[Claim_Ai](https://github.com/Bhavish-S/Claim_Ai)** | Applied AI | Reads insurance documents, triages the claim and flags what breaks policy. | TypeScript, Next.js, AI APIs |
 | **[UniConv](https://uniconv-psi.vercel.app/)** | Universal file converter | Converts, extracts and cleans files in the browser, with AI watermark removal, PDF table extraction and AES-256 encryption. | React, Supabase, AI tools |
@@ -245,7 +245,7 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/recognition-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/recognition-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/recognition.dark.svg" />
-  <img src="./assets/profile/recognition.light.svg" width="100%" alt="ISRO Bharatiya Antariksh Hackathon 2026 finalist. Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
+  <img src="./assets/profile/recognition.light.svg" width="100%" alt="Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
 </picture>
 
 <br/>

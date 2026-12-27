@@ -365,7 +365,7 @@ STEPS = [
     ('2023', 'Computer Science', 'B.E. at Maharaja Institute of Technology, Mysore'),
     ('2024', 'Security practice', 'SOC work, penetration testing, reverse engineering'),
     ('2025', 'Vovalyx', 'CFO, CRO and Security Lead. ERP and SaaS in production'),
-    ('2026', 'ISRO BAH finalist', 'Google certified. Commended by the Principal of MIT Mysore'),
+    ('2026', 'Recognised', 'Google certified. Commended by the Principal of MIT Mysore'),
 ]
 
 
@@ -404,7 +404,7 @@ def journey(c, mobile=False):
     v.css = '.go{stroke-dasharray:0 200;opacity:0;animation:go 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes go{0%{stroke-dashoffset:0;opacity:0}8%{opacity:1}80%{stroke-dashoffset:-99.5;opacity:1}92%,100%{stroke-dashoffset:-99.5;opacity:0}}'
     if not mobile:
         v.text(46, 72, 'Every year, one level up', 30, c['ink'], 'bold')
-        v.text(47, 100, 'From a first commit to a national final', 18, c['soft'])
+        v.text(47, 100, 'From a first commit to software in daily use', 18, c['soft'])
     for i, (year, head, text) in enumerate(STEPS):
         tone = c['warm'] if i == 4 else c['blue']
         if mobile:
@@ -422,7 +422,7 @@ def journey(c, mobile=False):
 
 
 PROJECTS = {
-    'route': ('Route Resilience', 'ISRO BAH 2026 finalist', 'Models which roads a flood will cut, then finds the evacuation routes that survive.', 'Python, GeoPandas, NetworkX',
+    'route': ('Route Resilience', 'Geospatial AI', 'Models which roads a flood will cut, then finds the evacuation routes that survive.', 'Python, GeoPandas, NetworkX',
               [['satellite', 'road data'], ['graph', 'flood risk'], ['safe route']], 'safe route'),
     'leafcure': ('LeafCure', 'Computer vision', 'Diagnoses crop disease from a photo of the leaf and recommends a treatment.', 'Python, TensorFlow, JavaScript',
                  [['leaf photo'], ['vision model'], ['disease', 'treatment']], 'vision model'),
@@ -614,7 +614,7 @@ def chapter(c, number, heading, line, mobile=False):
 
 CHAPTERS = [
     ('Who I am', 'Engineer, founder-side operator, student'),
-    ('The route so far', 'From a first commit to a national final'),
+    ('The route so far', 'From a first commit to software in daily use'),
     ('AI systems', 'Three problems, opened up layer by layer'),
     ('Products in use', 'Shipped with Vovalyx, for real people'),
     ('How I build', 'Security sits inside the pipeline'),
@@ -709,7 +709,7 @@ def plate(c, kind, seed):
 # Layers run from what goes in (bottom of the stack) to what comes out (top).
 SYSTEMS = {
     'route': ('Satellites see the roads. This finds the ones that survive.',
-              'Built for the ISRO Bharatiya Antariksh Hackathon 2026, where it reached the final. It treats a road network as a graph, scores how exposed each link is to flooding, and recalculates evacuation routes as links fail.',
+              'When floods hit, the map people rely on stops being true. Route Resilience treats a road network as a graph, scores how exposed each link is to flooding, and recalculates evacuation routes as links fail.',
               [('Satellite imagery', 'Raw road and terrain data', 'pixels'), ('Road graph', 'Junctions and links as a matrix', 'matrix'), ('Flood exposure', 'Risk scored link by link', 'heat'), ('Evacuation plan', 'The safest path still open', 'route')]),
     'leafcure': ('A photo goes in. A treatment plan comes out.',
                  'Plant disease costs farmers harvests because diagnosis comes late. LeafCure runs a photo through a vision model, identifies the disease and recommends what to do about it.',
@@ -1014,7 +1014,6 @@ def city(weeks, current, longest, updated, mobile=False, theme='dark'):
 # ───────────────────────────── recognition ─────────────────────────────
 
 AWARDS = [
-    ('Finalist', 'ISRO Bharatiya Antariksh Hackathon 2026', 'National final with Route Resilience, a satellite road network platform.', 'M-26 14Q0 -34 26 -30Q30 -4 -14 26zM4 -8a6 6 0 1 0 .1 0M-26 14l-10 2 12-16M-14 26l-2 10 16-12M-30 30l-8 8'),
     ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted. Ref. MITM/2026/128.', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
     ('Certified', 'Google Cybersecurity Professional', 'Completed 11 February 2026 on Coursera. Credential I4I0BFTGQ6G2.', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
 ]
@@ -1089,14 +1088,14 @@ def rosette(c, kind):
 
 def recognition(c, mobile=False):
     title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 1110, title) if mobile else Canvas(1000, 470, title)
+    v = Canvas(480, 746, title) if mobile else Canvas(1000, 470, title)
     v.panel(c)
     for i, (kind, head, text, icon) in enumerate(AWARDS):
-        x, y, w = (28, 20 + i * 364, 424) if mobile else (40 + i * 320, 26, 280)
+        x, y, w = (28, 20 + i * 364, 424) if mobile else (70 + i * 460, 26, 400)
         if i:
-            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 20} 36V434" stroke="{c["line"]}"/>')
+            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 30} 36V434" stroke="{c["line"]}"/>')
         mid = x + w / 2
-        v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
+        v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i + 1)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
         v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
         size = 20 if mobile else 19.5
         for value, step, tone, font, lead in ((head, size, c['ink'], 'bold', 26), (text, 15.5, c['soft'], 'sans', 21)):
