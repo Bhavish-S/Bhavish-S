@@ -341,8 +341,6 @@ The following production repositories and software systems are built, contribute
 
 <br/><br/>
 
-<br/>
-
 <!-- TELEMETRY METRICS BAR -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/v2/metrics.dark.svg" />
