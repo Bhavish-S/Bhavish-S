@@ -983,77 +983,86 @@ def stack(c, mobile=False):
     return v.render()
 
 
-# ───────────────────────────── the toolkit globe ─────────────────────────────
+# ───────────────────────────── contribution city ─────────────────────────────
 
-def globe(c, mobile=False):
-    """Every tool on a turning sphere. Positions are true 3D: a point is projected at 24 moments of one turn."""
-    theme = 'dark' if c is THEMES['dark'] else 'light'
-    tools = [(name, slug) for _, group in TOOLKIT for name, slug in group]
-    order = sorted(range(len(tools)), key=lambda i: (i * 11) % len(tools))  # mix the groups across the surface
-    v = Canvas(480, 730, f'A turning globe of {len(tools)} tools: ' + ', '.join(n for n, _ in tools) + '.') if mobile else Canvas(1000, 600, f'A turning globe of {len(tools)} tools: ' + ', '.join(n for n, _ in tools) + '.')
-    v.panel(c)
-    cx, cy, R = (240, 460, 178) if mobile else (664, 300, 228)
-    tilt, frames, seconds = math.radians(20), 24, 48
-    dark = theme == 'dark'
-    v.add(f'<radialGradient id="gl"><stop offset=".5" stop-color="{c["blue"]}" stop-opacity=".3"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
-          f'<radialGradient id="bd" cx=".36" cy=".3" r=".8"><stop stop-color="{c["blue"]}" stop-opacity="{.34 if dark else .2}"/><stop offset=".55" stop-color="{c["bg"]}" stop-opacity=".72"/><stop offset="1" stop-color="{c["bg"]}" stop-opacity=".88"/></radialGradient>'
-          f'<circle cx="{cx}" cy="{cy}" r="{R * 1.3:.0f}" fill="url(#gl)"/>')
-    # Rings of latitude, split into their far and near halves.
-    far = near = ''
-    for lat in (-60, -40, -20, 0, 20, 40, 60):
-        a = math.radians(lat)
-        rx, ry = R * math.cos(a), R * math.cos(a) * math.sin(tilt)
-        y = cy - R * math.sin(a) * math.cos(tilt)
-        far += f'M{cx - rx:.1f} {y:.1f}A{rx:.1f} {ry:.1f} 0 0 1 {cx + rx:.1f} {y:.1f}'
-        near += f'M{cx + rx:.1f} {y:.1f}A{rx:.1f} {ry:.1f} 0 0 1 {cx - rx:.1f} {y:.1f}'
-    css, back, front = [], [], []
-    lift = R * 1.04
-    for n, i in enumerate(order):
-        name, slug = tools[i]
-        lat = math.asin(.93 - 1.86 * (n + .5) / len(tools))
-        lon = n * 2.39996
-        states = []
-        for f in range(frames + 1):
-            a = lon + math.tau * f / frames
-            x, y, z = math.cos(lat) * math.sin(a), math.sin(lat), math.cos(lat) * math.cos(a)
-            y, z = y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt)
-            states.append((cx + lift * x, cy - lift * y, z))
-        move = lambda s: f'translate({s[0]:.0f}px,{s[1]:.0f}px) scale({(.74 + .32 * s[2]) * (.84 if mobile else 1):.2f})'
-        # The far copy shows only behind the sphere, the near copy only in front of it.
-        fade = lambda s, side: max(0, min(1, .5 + side * s[2] * 5)) * (.38 if side < 0 else .55 + .45 * max(0, s[2]))
-        css.append(f'.g{n}{{animation:g{n} {seconds}s linear infinite}}@keyframes g{n}{{' + ''.join(f'{100 * f / frames:.1f}%{{transform:{move(s)}}}' for f, s in enumerate(states)) + '}')
-        for side, mark, group in ((-1, 'h', back), (1, 'j', front)):
-            steps = [round(fade(s, side), 2) for s in states]
-            css.append(f'.{mark}{n}{{animation:{mark}{n} {seconds}s linear infinite}}@keyframes {mark}{n}{{' + ''.join(f'{100 * f / frames:.1f}%{{opacity:{o}}}' for f, o in enumerate(steps) if f in (0, frames) or not steps[f - 1] == o == steps[f + 1]) + '}')
-            group.append(f'<g class="g{n}" transform="{move(states[0]).replace("px", "")}"><g class="{mark}{n}" opacity="{steps[0]}"><use href="#{"t" if side > 0 else "o"}{n}"/></g></g>')
-        art = f'<g transform="translate(-15 -21) scale(1.25)">{logo(slug, theme)}</g>' if slug else f'<g fill="{c["blue"]}" transform="translate(0 -6) scale(1.5)"><path d="M-5-6L6 0L-5 6" fill="none" stroke="{c["blue"]}" stroke-width="1.6"/><circle cx="-5" cy="-6" r="3"/><circle cx="6" r="3"/><circle cx="-5" cy="6" r="3"/></g>'
-        v.add(f'<defs><g id="o{n}"><circle cy="-6" r="28" fill="{c["panel"]}" stroke="{c["blue"]}" stroke-width="1.5"/>{art}</g><g id="t{n}"><use href="#o{n}"/>')
-        v.text(0, 40, name, 14.5, c['ink'], 'bold', 'middle')
-        v.add('</g></defs>')
-    v.add(f'<path d="{far}" fill="none" stroke="{c["blue"]}" stroke-width="1" opacity=".28"/>', *back,
-          f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#bd)" stroke="{c["blue"]}" stroke-width="1.4" stroke-opacity=".7"/>'
-          f'<path class="sp" d="{near}" fill="none" stroke="{c["blue"]}" stroke-width="1.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".6"/>', *front)
-    v.css = ''.join(css) + '.sp{animation:sp 1.4s linear infinite}@keyframes sp{to{stroke-dashoffset:12}}'
-    x, y = (28, 58) if mobile else (46, 92)
-    v.text(x, y, f'{len(tools)} tools,', 36 if mobile else 44, c['ink'], 'bold')
-    v.text(*((x + v.measure(f'{len(tools)} tools, ', 36, 'bold'), y) if mobile else (x, y + 50)), 'one orbit', 36 if mobile else 44, c['blue'], 'bold')
+def city(weeks, current, longest, updated, mobile=False, theme='dark'):
+    """The year as a street plan: weeks run along it, weekdays across it, and height is that day's contributions."""
+    c = THEMES[theme]
+    ground = '#182233' if theme == 'dark' else '#E9EEF8'
+    levels = [ground] + c['shades'][3::-1]
     if mobile:
-        v.wrap(x, y + 34, 'From training a model to locking down the server it runs on.', 17.5, c['soft'], 424, 25)
-        x_, y = x, y + 98
-        for k, (group, items) in enumerate(TOOLKIT):
-            label = f'{len(items)} {group.lower()}'
-            w = v.measure(label, 16)
-            if x_ + w > 452:
-                x_, y = x, y + 26
-            v.text(x_, y, label, 16, c['warm'] if k == 0 else c['ink'])
-            x_ += w + 22
+        weeks = weeks[-26:]
+    days = [(w, (date.weekday() + 1) % 7, date, n, level) for w, week in enumerate(weeks) for date, n, level in week]
+    peak = max(days, key=lambda d: d[3])
+    top_n, active = max(1, peak[3]), [d[3] for d in days if d[3]]
+    average = sum(active) / max(1, len(active))
+    span = 'six months' if mobile else 'year'
+    v = Canvas(480, 560, '') if mobile else Canvas(1000, 540, '')
+    v.title = f'The last {span} as a 3D city, one tower per day. Current streak {current} days, longest streak {longest} days, {average:.1f} contributions per active day.'
+    v.panel(c)
+    figures = [(str(current), 'day streak now' if current != 1 else 'day streak, just begun'), (str(longest), 'days, longest streak'), (f'{average:.1f}', 'per active day')]
+    if mobile:
+        v.text(28, 50, 'The city so far', 25, c['ink'], 'bold')
+        v.text(28, 77, 'One tower per day, last six months', 16, c['soft'])
+        for i, (value, label) in enumerate(figures):
+            v.text(28 + i * 148, 128, value, 32, c['warm'] if i == 0 else c['blue'], 'bold')
+            v.wrap(28 + i * 148, 151, label, 15, c['soft'], 128, 19)
+        ux, uy, vx, vy, ox, oy, tall = 12.4, 5.2, -9, 7.2, 107, 266, 92
     else:
-        end = v.wrap(x, y + 92, 'From training a model to locking down the server it runs on.', 18, c['soft'], 290, 26)
-        for k, (group, items) in enumerate(TOOLKIT):
-            gy = end + 34 + k * 46
-            v.add(f'<path d="M{x} {gy + 16}H{x + 250}" stroke="{c["line"]}"/>')
-            v.text(x, gy, group, 18, c['ink'])
-            v.text(x + 250, gy, str(len(items)), 20, c['warm'] if k == 0 else c['blue'], 'bold', 'end')
+        v.text(46, 72, 'The city so far', 30, c['ink'], 'bold')
+        v.text(47, 100, 'One tower per day, and height is the work done', 18, c['soft'])
+        for i, (value, label) in enumerate(figures):
+            v.text(47 + i * 176, 164, value, 40, c['warm'] if i == 0 else c['blue'], 'bold')
+            v.text(47 + i * 176, 190, label, 16, c['soft'])
+        ux, uy, vx, vy, ox, oy, tall = 14.6, 3.9, -8, 6.6, 126, 238, 118
+
+    def at(w, d, h=0):
+        return ox + w * ux + d * vx, oy + w * uy + d * vy - h
+
+    def face(points, fill, extra=''):
+        return f'<path d="M{"L".join(f"{x:.1f} {y:.1f}" for x, y in points)}z" fill="{fill}"{extra}/>'
+
+    def tone(colour, k):  # mix towards a deep shade, so walls stay coloured in both themes
+        deep = c['bg'] if theme == 'dark' else ('#5A2A00' if colour == c['warm'] else '#2C4FA8')
+        mix = [round(int(colour[i:i + 2], 16) * k + int(deep[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5)]
+        return '#%02X%02X%02X' % tuple(mix)
+
+    n = len(weeks)
+    v.add(face([at(-.3, 7.3), at(n + .3, 7.3), at(n + .3, 7.3, -8), at(-.3, 7.3, -8)], tone(ground, .8)),
+          face([at(n + .3, -.3), at(n + .3, 7.3), at(n + .3, 7.3, -8), at(n + .3, -.3, -8)], tone(ground, .65)),
+          face([at(-.3, -.3), at(n + .3, -.3), at(n + .3, 7.3), at(-.3, 7.3)], c['panel'], f' stroke="{c["line"]}"'))
+    for w, d, date, count, level in sorted(days, key=lambda d: d[0] * uy + d[1] * vy):
+        colour = c['warm'] if date == peak[2] and count else levels[level]
+        h = 4 + (tall - 4) * math.sqrt(count / top_n) if count else 0
+        a, b, e, f = (w + .1, d + .1), (w + .9, d + .1), (w + .9, d + .9), (w + .1, d + .9)
+        if count:
+            v.add(face([at(*f), at(*e), at(*e, h), at(*f, h)], tone(colour, .68)), face([at(*b), at(*e), at(*e, h), at(*b, h)], tone(colour, .48)))
+        v.add(face([at(*q, h) for q in (a, b, e, f)], colour))
+    month = None
+    for w, week in enumerate(weeks):
+        date = week[0][0]
+        if date.month != month:
+            if (month is not None or date.day <= 7) and w < n - 1:
+                x, y = at(w, 7.3)
+                v.text(x - 6, y + 28, date.strftime('%b'), 15 if mobile else 14, c['soft'], 'mono', 'middle')
+            month = date.month
+    if active:
+        x, y = at(peak[0] + .5, peak[1] + .5, tall)
+        label = f'{peak[3]} on {peak[2].day} {peak[2]:%B}'
+        half = v.measure(label, 17, 'bold') / 2
+        middle = min(x, v.width - 30 - half)
+        # Clear every tower the label would otherwise sit on.
+        tops = [at(w + .5, d + .5, 4 + (tall - 4) * math.sqrt(count / top_n)) for w, d, _, count, _ in days if count]
+        rest = min(b for a, b in tops if abs(a - middle) < half + 16) - 36
+        v.add(f'<path d="M{x:.1f} {y - 4:.1f}V{rest + 8:.1f}" stroke="{c["warm"]}" stroke-width="1.5"/><circle class="p" cx="{x:.1f}" cy="{y - 4:.1f}" r="3.5" fill="{c["warm"]}"/>')
+        v.text(middle, rest, label, 17, c['warm'], 'bold', 'middle')
+    x, y = (28, 532) if mobile else (47, 506)
+    v.text(x, y, 'Less', 14, c['soft'])
+    for i, colour in enumerate(levels):
+        v.add(f'<rect x="{x + 38 + i * 19}" y="{y - 12}" width="14" height="14" rx="3" fill="{colour}"/>')
+    v.text(x + 138, y, 'More', 14, c['soft'])
+    stamp = f'Updated {updated.day} {updated:%B}'
+    v.text(*((v.width - x, y) if mobile else (x + 206, y)), stamp, 14, c['soft'], 'sans', 'end' if mobile else 'start')
     return v.render()
 
 
@@ -1208,7 +1217,7 @@ def live(numbers, languages, weeks, days):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('globe', globe), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'chapter-{n}.{theme}.svg'], files[f'chapter-{n}-mobile.{theme}.svg'] = chapter(c, n, heading, line), chapter(c, n, heading, line, True)
