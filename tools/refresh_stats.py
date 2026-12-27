@@ -163,22 +163,6 @@ def t(x, y, value, size=13, fill='#000', weight=400, font=SANS, anchor='start', 
             f'fill="{fill}" text-anchor="{anchor}" {extra}>{escape(str(value))}</text>')
 
 
-def shade(hex_color, factor):
-    hex_color = hex_color.lstrip('#')
-    r, g, b = (int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
-    return '#%02X%02X%02X' % tuple(max(0, min(255, round(v * factor))) for v in (r, g, b))
-
-
-def luminance(hex_color):
-    hex_color = hex_color.lstrip('#')
-    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def fmt_date(iso):
-    return dt.date.fromisoformat(iso).strftime('%b %d').upper() if iso else '—'
-
-
 def fmt_bytes(n):
     return f'{n / 1_048_576:.1f} MB' if n >= 1_048_576 else f'{max(1, round(n / 1024))} KB'
 
@@ -236,108 +220,11 @@ def tile(c, x, y, w, h, label, value, unit='', sub='', delay=0.0, value_size=30,
 
 # ───────────────────────────── cards ─────────────────────────────
 
-def contributions_card(data, c):
-    calendar = data['contributionsCollection']['contributionCalendar']
-    weeks = calendar['weeks']
-    total = calendar['totalContributions']
-    all_days = days_of(calendar)
-    peak = max(all_days, key=lambda d: d['contributionCount'], default=None)
-    peak_n = peak['contributionCount'] if peak else 0
-    (cur, cs, ce), (best, bs, be) = streaks(data)
-    active = sum(1 for d in all_days if d['contributionCount'])
-    height = 550
-
-    body = ''
-    tw = (WIDTH - 56 - 2 * 14) / 3
-    body += tile(c, 28, 58, tw, 92, 'Current streak', cur, 'days',
-                 f'{fmt_date(cs)} → {fmt_date(ce)}' if cur else 'NEXT COMMIT STARTS IT', .05)
-    body += tile(c, 28 + tw + 14, 58, tw, 92, 'Longest streak', best, 'days',
-                 f'{fmt_date(bs)} → {fmt_date(be)}' if best else '—', .15)
-    body += tile(c, 28 + 2 * (tw + 14), 58, tw, 92, 'Contributions · past 12 months', f'{total:,}', '',
-                 f'{total / max(1, len(all_days)):.1f}/DAY · {active} ACTIVE DAYS', .25)
-
-    # Isometric contribution city: weeks run along u, weekdays along v.
-    ux, uy, vx, vy = 12.2, 4.3, -6.6, 5.4
-    ox = WIDTH / 2 - (len(weeks) * ux + 7 * vx) / 2
-    oy = 236
-    max_h = 76
-
-    def P(w, d):
-        return ox + w * ux + d * vx, oy + w * uy + d * vy
-
-    def pts(*ps):
-        return ' '.join(f'{x:.1f},{y:.1f}' for x, y in ps)
-
-    # Board slab with a little thickness.
-    p0, p1, p2, p3 = P(0, 0), P(len(weeks), 0), P(len(weeks), 7), P(0, 7)
-    drop = lambda p: (p[0], p[1] + 7)
-    body += f'<polygon points="{pts(p3, p2, drop(p2), drop(p3))}" fill="{shade(c["levels"][0], .72)}"/>'
-    body += f'<polygon points="{pts(p1, p2, drop(p2), drop(p1))}" fill="{shade(c["levels"][0], .55)}"/>'
-    body += f'<polygon points="{pts(p0, p1, p2, p3)}" fill="{shade(c["levels"][0], .88)}" stroke="{c["line"]}" stroke-width=".8"/>'
-
-    cells = []
-    for w, week in enumerate(weeks):
-        for day in week['contributionDays']:
-            d = (dt.date.fromisoformat(day['date']).weekday() + 1) % 7
-            cells.append((w, d, day))
-    cells.sort(key=lambda item: item[0] * uy + item[1] * vy)
-
-    peak_top = None
-    inset = .12
-    for w, d, day in cells:
-        n = day['contributionCount']
-        level = LEVELS.index(day['contributionLevel']) if day['contributionLevel'] in LEVELS else 0
-        top = c['levels'][level]
-        h = 1.2 if n == 0 else 4 + (max_h - 4) * math.sqrt(n / max(1, peak_n))
-        a, b = P(w + inset, d + inset), P(w + 1 - inset, d + inset)
-        cc, e = P(w + 1 - inset, d + 1 - inset), P(w + inset, d + 1 - inset)
-        A, B, C, E = ((p[0], p[1] - h) for p in (a, b, cc, e))
-        g = (f'<g class="pop" style="animation-delay:{.35 + w * .018:.2f}s">'
-             f'<title>{day["date"]}: {n} contribution{"" if n == 1 else "s"}</title>')
-        if n:
-            g += f'<polygon points="{pts(e, cc, C, E)}" fill="{shade(top, .62)}"/>'
-            g += f'<polygon points="{pts(b, cc, C, B)}" fill="{shade(top, .45)}"/>'
-        g += f'<polygon points="{pts(A, B, C, E)}" fill="{top}"/>'
-        body += g + '</g>'
-        if peak is day and n:
-            peak_top = ((A[0] + C[0]) / 2, (A[1] + C[1]) / 2)
-
-    # Month labels along the front edge, weekday labels at the right end.
-    last_month = None
-    for w, week in enumerate(weeks):
-        first = dt.date.fromisoformat(week['contributionDays'][0]['date'])
-        if first.month != last_month:
-            last_month = first.month
-            if w == 0 and first.day > 21 or w >= len(weeks) - 2:
-                continue
-            x, y = P(w + .5, 7)
-            body += t(x - 4, y + 20, first.strftime('%b'), 10, c['muted'], 600, MONO)
-    for d, name in ((1, 'Mon'), (3, 'Wed'), (5, 'Fri')):
-        x, y = P(len(weeks), d + .5)
-        body += t(x + 10, y + 4, name, 9.5, c['dim'], 600, MONO)
-
-    if peak_top:
-        px, py = peak_top
-        label_y = max(180, py - 30)
-        peak_date = dt.date.fromisoformat(peak['date']).strftime('%b %d').upper()
-        anchor = 'end' if px > WIDTH - 140 else 'middle'
-        lx = px + 6 if anchor == 'end' else px
-        body += (f'<g class="in" style="animation-delay:1.5s"><line x1="{px:.1f}" y1="{py - 3:.1f}" x2="{px:.1f}" y2="{label_y + 6:.1f}" '
-                 f'stroke="{c["gold"]}" stroke-width="1.2" stroke-dasharray="2 3"/>'
-                 f'<circle cx="{px:.1f}" cy="{py - 3:.1f}" r="2.6" fill="{c["gold"]}"/>'
-                 + t(lx, label_y, f'PEAK {peak_n} · {peak_date}', 10.5, c['gold'], 800, MONO, anchor, 'letter-spacing="1.2"')
-                 + '</g>')
-
-    fy = height - 26
-    body += t(28, fy + 4, 'Less', 10, c['muted'], 600, MONO)
-    for i, col in enumerate(c['levels']):
-        body += f'<rect x="{62 + i * 15}" y="{fy - 6}" width="11" height="11" rx="2.5" fill="{col}"/>'
-    body += t(62 + 5 * 15 + 4, fy + 4, 'More', 10, c['muted'], 600, MONO)
-    body += t(WIDTH - 28, fy + 4, f'REFRESHED {data["generatedAt"]}', 10, c['dim'], 600, MONO, 'end', 'letter-spacing="1.2"')
-
-    desc = (f'Contribution activity for {data["login"]}: {total} contributions in the past 12 months, '
-            f'current streak {cur} days, longest streak {best} days.')
-    return frame(c, height, 'CONTRIBUTIONS', 'PAST 12 MONTHS · 3D ACTIVITY CITY · LIVE', body, 'Contributions', desc)
+def contributions_card(data, theme, mobile=False):
+    (current, *_), (longest, *_) = streaks(data)
+    weeks = [[(dt.date.fromisoformat(d['date']), d['contributionCount'], LEVELS.index(d['contributionLevel']) if d['contributionLevel'] in LEVELS else 0)
+              for d in week['contributionDays']] for week in data['contributionsCollection']['contributionCalendar']['weeks']]
+    return profile_art.city(weeks, current, longest, dt.date.fromisoformat(data['generatedAt'][:10]), mobile, theme)
 
 
 def overview_card(data, c):
@@ -532,7 +419,8 @@ def activity_panel(data):
 def render(data):
     out = {}
     for theme, c in THEMES.items():
-        out[f'contributions.{theme}.svg'] = contributions_card(data, c)
+        out[f'contributions.{theme}.svg'] = contributions_card(data, theme)
+        out[f'contributions-mobile.{theme}.svg'] = contributions_card(data, theme, True)
         out[f'overview.{theme}.svg'] = overview_card(data, c)
         out[f'languages.{theme}.svg'] = languages_card(data, c)
     return out
