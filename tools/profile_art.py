@@ -8,6 +8,7 @@ The network in the header is real: tools/train_network.py trains it, network.jso
 its weights, and every activation drawn comes from a forward pass.
 Type is outlined from Geist and Geist Mono (SIL Open Font License 1.1).
 """
+import heapq
 import base64
 import json
 import math
@@ -661,45 +662,121 @@ def whoami(c, mobile=False):
 ANSWERS = {'route': 'M-20 9H-4Q6 9 6-1T16-9M8-14L17-9L10-2', 'cure': 'M0-12V12M-18 0H18', 'triage': 'M-15 0L-4 9L17-10'}
 
 
+def town():
+    """One small road network, the river through it, and the real shortest routes before and after a flood."""
+    r, n = random.Random(12), 6
+    at = {(i, j): (18 + i * 33 + r.uniform(-6, 6), 18 + j * 33 + r.uniform(-6, 6)) for i in range(n) for j in range(n)}
+    roads = [((i, j), (i + a, j + b)) for i in range(n) for j in range(n) for a, b in ((1, 0), (0, 1)) if i + a < n and j + b < n and r.random() > .12]
+    river = lambda x: 102 + 16 * math.sin(x / 34)
+    reach = lambda x: 9 + 17 * min(1, abs(x - 150) / 45)  # the valley narrows near x = 150
+    wet = lambda x, y: math.exp(-(((y - river(x)) / reach(x)) ** 2))
+    cut = {e for e in roads if reach(sum(at[k][0] for k in e) / 2) > 16 and max(wet(*(at[e[0]][k] + (at[e[1]][k] - at[e[0]][k]) * t / 8 for k in (0, 1))) for t in range(9)) > .6}
+
+    def shortest(links, a, b):
+        near = {}
+        for p_, q in links:
+            near.setdefault(p_, []).append(q)
+            near.setdefault(q, []).append(p_)
+        queue, seen = [(0, a, [a])], set()
+        while queue:
+            far, here, path = heapq.heappop(queue)
+            if here == b:
+                return path
+            if here not in seen:
+                seen.add(here)
+                for k in near.get(here, []):
+                    heapq.heappush(queue, (far + math.dist(at[here], at[k]), k, path + [k]))
+    a, b = (0, 5), (1, 0)
+    return at, roads, cut, wet, shortest(roads, a, b), shortest([e for e in roads if e not in cut], a, b)
+
+
+def leaf_photo(n=20):
+    """A tiny photograph of a leaf with three lesions: brightness, and whether each pixel is diseased."""
+    photo, sick = [], []
+    for j in range(n):
+        for i in range(n):
+            u, w = (i - j) / (n * .8), (i + j - n + 1) / (n * .5)  # along and across the leaf
+            inside = abs(u) < 1 and abs(w) < (1 - u * u) * .98
+            vein = inside and (abs(w) < .09 or abs((abs(w) * .8 - u * 1.4) % .5 - .25) < .06)
+            spot = inside and any((i - a) ** 2 + (j - b) ** 2 < q for a, b, q in ((12.5, 10, 4.6), (7.5, 14, 3.2), (16, 7.5, 2.2)))
+            photo.append(.95 if spot else .82 if vein else .5 + .1 * math.sin(i * 1.7 + j) if inside else .06)
+            sick.append(spot)
+    return n, photo, sick
+
+
+def scene_plate(c, kind):
+    """Layers that show one real place, plant or claim, and not a generic pattern."""
+    out, blue, warm, ink = '', c['blue'], c['warm'], c['ink']
+    line = lambda pts: 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts)
+    if kind in ('land', 'roads', 'flood', 'escape'):
+        at, roads, cut, wet, usual, safe = town()
+        draw = lambda links: ''.join(line([at[a], at[b]]) for a, b in links)
+        dry = [e for e in roads if e not in cut]
+        if kind == 'land':
+            r = random.Random(4)
+            for i in range(16):
+                for j in range(16):
+                    x, y = 8 + i * 11.5, 8 + j * 11.5
+                    water = wet(x + 5, y + 5)
+                    out += f'<rect x="{x}" y="{y}" width="10.6" height="10.6" fill="{blue}" opacity="{.95 if water > .55 else .12 + .16 * (1 + math.sin(i * .8) * math.cos(j * .7)) + r.uniform(-.05, .08):.2f}"/>'
+            return out + f'<path d="{draw(roads)}" stroke="{ink}" stroke-width="2.2" opacity=".5"/>'
+        if kind == 'roads':
+            return f'<path d="{draw(roads)}" stroke="{blue}" stroke-width="3" opacity=".75"/>' + ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.2" fill="{blue}"/>' for x, y in at.values())
+        if kind == 'flood':
+            for i in range(16):
+                for j in range(16):
+                    x, y = 8 + i * 11.5, 8 + j * 11.5
+                    water = wet(x + 5, y + 5)
+                    if water > .12:
+                        out += f'<rect class="p" style="animation-delay:{i * .09:.2f}s" x="{x}" y="{y}" width="10.6" height="10.6" rx="2" fill="{blue}" opacity="{water * .6:.2f}"/>'
+            return out + f'<path d="{draw(dry)}" stroke="{blue}" stroke-width="2.4" opacity=".6"/><path d="{draw(cut)}" stroke="{warm}" stroke-width="4.4" stroke-linecap="round"/>'
+        lost = [e for e in zip(usual, usual[1:]) if e in cut or e[::-1] in cut]
+        x, y = (sum(at[k][i] for k in lost[0]) / 2 for i in (0, 1))
+        way = line([at[k] for k in safe])
+        (x0, y0), (x1, y1) = at[safe[0]], at[safe[-1]]
+        return (f'<path d="{draw(dry)}" stroke="{blue}" stroke-width="2.2" opacity=".4"/><path d="{line([at[k] for k in usual])}" fill="none" stroke="{ink}" stroke-width="3" stroke-dasharray="5 6" opacity=".6"/>'
+                f'<path d="{way}" fill="none" stroke="{warm}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="rt" d="{way}" pathLength="100" fill="none" stroke="{c["bg"]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="{c["bg"]}"/><path d="M{x - 8:.1f} {y:.1f}h16m-8-8v16" stroke="{ink}" stroke-width="3.6" stroke-linecap="round"/>'
+                f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="9" fill="{c["bg"]}" stroke="{warm}" stroke-width="4.5"/><circle class="p" cx="{x1:.1f}" cy="{y1:.1f}" r="17" fill="{warm}" opacity=".3"/><circle cx="{x1:.1f}" cy="{y1:.1f}" r="10" fill="{warm}"/>')
+    if kind == 'leaf':
+        n, photo, sick = leaf_photo()
+        return ''.join(f'<rect x="{10 + k % n * 9}" y="{10 + k // n * 9}" width="8.3" height="8.3" fill="{warm if sick[k] else blue}" opacity="{v:.2f}"/>' for k, v in enumerate(photo))
+    if kind == 'convolved':  # the photo above, through nine real 3 x 3 kernels
+        n, photo, _ = leaf_photo()
+        kernels = ((-1, 0, 1, -2, 0, 2, -1, 0, 1), (-1, -2, -1, 0, 0, 0, 1, 2, 1), (0, -1, 0, -1, 4, -1, 0, -1, 0), (-2, -1, 0, -1, 0, 1, 0, 1, 2), (1, 1, 1, 1, 1, 1, 1, 1, 1), (0, -1, -2, 1, 0, -1, 2, 1, 0), (-1, -1, -1, -1, 8, -1, -1, -1, -1), (0, 0, 0, 0, 1, 0, 0, 0, 0), (-1, 2, -1, -1, 2, -1, -1, 2, -1))
+        for m, kernel in enumerate(kernels):
+            maps = [abs(sum(w * photo[(j * 2 + 1 + q // 3 - 1) * n + i * 2 + 1 + q % 3 - 1] for q, w in enumerate(kernel))) for j in range(9) for i in range(9)]
+            peak = max(maps)
+            for k, value in enumerate(maps):
+                out += f'<rect x="{10 + m % 3 * 62 + k % 9 * 6.2:.1f}" y="{10 + m // 3 * 62 + k // 9 * 6.2:.1f}" width="5.9" height="5.9" fill="{blue}" opacity="{.08 + .9 * value / peak:.2f}"/>'
+        return out
+    if kind == 'papers':
+        for x, y, seed in ((14, 14, 1), (108, 14, 2), (14, 108, 3), (108, 108, 4)):
+            r = random.Random(seed)
+            out += f'<rect x="{x}" y="{y}" width="78" height="78" rx="4" fill="{blue}" opacity=".16"/><rect x="{x}" y="{y}" width="78" height="78" rx="4" fill="none" stroke="{blue}" stroke-width="1.6"/><rect x="{x + 9}" y="{y + 10}" width="30" height="8" rx="2" fill="{blue}"/>'
+            out += ''.join(f'<rect x="{x + 9}" y="{y + 27 + i * 10}" width="{r.randint(26, 60)}" height="4.6" rx="2" fill="{ink}" opacity=".45"/>' for i in range(4))
+            out += f'<rect class="p" style="animation-delay:{seed * .4}s" x="{x + 40}" y="{y + 54}" width="30" height="14" rx="3" fill="{warm}" opacity=".85"/>'
+        return out
+    if kind in ('facts', 'compare'):
+        for i in range(6):
+            y, bad = 16 + i * 29, kind == 'compare' and i == 3
+            tone = warm if bad else blue
+            if kind == 'facts':
+                out += f'<rect x="16" y="{y + 6}" width="{(52, 40, 58, 46, 36, 54)[i]}" height="8" rx="3" fill="{ink}" opacity=".5"/><rect x="88" y="{y}" width="96" height="20" rx="5" fill="{blue}" opacity=".28"/><rect x="96" y="{y + 6}" width="{(66, 48, 76, 58, 40, 70)[i]}" height="8" rx="3" fill="{blue}"/>'
+            else:
+                out += (f'<rect x="14" y="{y}" width="64" height="20" rx="5" fill="{tone}" opacity="{.95 if bad else .5}"/><rect x="122" y="{y}" width="64" height="20" rx="5" fill="{tone}" opacity="{.3 if bad else .5}"/>'
+                        + (f'<path class="p" d="M88 {y + 10}h24m-12-12v24" stroke="{warm}" stroke-width="5" stroke-linecap="round"/>' if bad else f'<path d="M84 {y + 10}H116" stroke="{blue}" stroke-width="2.6"/>'))
+        return out
+    return None
+
+
 def plate(c, kind, seed):
     """The surface of one layer, drawn flat in a 200 x 200 square."""
+    drawn = scene_plate(c, kind)
+    if drawn:
+        return drawn
     r, out = random.Random(seed), ''
-    if kind == 'pixels':
-        for i in range(12):
-            for j in range(12):
-                level = .5 + .5 * math.sin(i * .55 + seed) * math.cos(j * .5 + i * .2)
-                out += f'<rect x="{10 + i * 15}" y="{10 + j * 15}" width="13.6" height="13.6" fill="{c["blue"]}" opacity="{max(.06, min(.95, level * .75 + r.uniform(-.14, .14))):.2f}"/>'
-    elif kind == 'matrix':
-        for i in range(12):
-            for j in range(i + 1):
-                if i == j or r.random() < .34:
-                    tone = c['ink'] if i == j else c['blue']
-                    for a, b in {(i, j), (j, i)}:
-                        out += f'<circle cx="{17 + a * 15}" cy="{17 + b * 15}" r="{4.6 if i == j else 5.4}" fill="{tone}" opacity="{.5 if i == j else .95}"/>'
-    elif kind == 'heat':
-        spots = [(r.uniform(40, 160), r.uniform(40, 160), r.uniform(26, 44)) for _ in range(3)]
-        for i in range(12):
-            for j in range(12):
-                x, y = 17 + i * 15, 17 + j * 15
-                heat = max(math.exp(-((x - a) ** 2 + (y - b) ** 2) / (q * q)) for a, b, q in spots)
-                out += f'<rect class="p" style="animation-delay:{(i + j) * .07:.2f}s" x="{x - 6.8}" y="{y - 6.8}" width="13.6" height="13.6" rx="2" fill="{c["warm"] if heat > .35 else c["blue"]}" opacity="{max(.13, heat):.2f}"/>'
-    elif kind == 'text':
-        for i in range(10):
-            x = 16
-            while x < 170:
-                w = r.choice((14, 22, 30, 44))
-                w = min(w, 184 - x)
-                hot = r.random() < .16
-                out += f'<rect x="{x}" y="{18 + i * 17}" width="{w}" height="8" rx="3" fill="{c["warm"] if hot else c["blue"]}" opacity="{.95 if hot else .5}"/>'
-                x += w + 7
-    elif kind == 'features':
-        for a in range(3):
-            for b in range(3):
-                f, g = r.uniform(.4, 1.5), r.uniform(.4, 1.5)
-                for i in range(5):
-                    for j in range(5):
-                        out += f'<rect x="{12 + a * 60 + i * 11}" y="{12 + b * 60 + j * 11}" width="10" height="10" fill="{c["blue"]}" opacity="{.12 + .8 * abs(math.sin(i * f + a) * math.cos(j * g + b)):.2f}"/>'
-    elif kind == 'bars':
+    if kind == 'bars':
         for i in range(8):
             h = 150 * (1 if i == 5 else r.uniform(.12, .5))
             out += f'<rect x="{17 + i * 21.5}" y="{182 - h:.0f}" width="15" height="{h:.0f}" rx="3" fill="{c["warm"] if i == 5 else c["blue"]}" opacity="{1 if i == 5 else .7}"/>'
@@ -712,13 +789,13 @@ def plate(c, kind, seed):
 SYSTEMS = {
     'route': ('Satellites see the roads. This finds the ones that survive.',
               'When floods hit, the map people rely on stops being true. Route Resilience treats a road network as a graph, scores how exposed each link is to flooding, and recalculates evacuation routes as links fail.',
-              [('Satellite imagery', 'Raw road and terrain data', 'pixels'), ('Road graph', 'Junctions and links as a matrix', 'matrix'), ('Flood exposure', 'Risk scored link by link', 'heat'), ('Evacuation plan', 'The safest path still open', 'route')]),
+              [('Satellite imagery', 'Terrain, river and roads', 'land'), ('Road graph', 'Every junction and link', 'roads'), ('Flood exposure', 'Links the water cuts', 'flood'), ('Evacuation plan', 'The shortest way left open', 'escape')]),
     'leafcure': ('A photo goes in. A treatment plan comes out.',
                  'Plant disease costs farmers harvests because diagnosis comes late. LeafCure runs a photo through a vision model, identifies the disease and recommends what to do about it.',
-                 [('Photo', 'Taken in the field', 'pixels'), ('Feature maps', 'Texture, colour and edges', 'features'), ('Diagnosis', 'Each disease gets a probability', 'bars'), ('Treatment', 'What to do next', 'cure')]),
+                 [('Photo', 'Taken in the field', 'leaf'), ('Feature maps', 'Texture, veins and edges', 'convolved'), ('Diagnosis', 'Each disease gets a probability', 'bars'), ('Treatment', 'What to do next', 'cure')]),
     'claim': ('It reads the paperwork, so people can make the call.',
               'Insurance claims arrive as stacks of documents. Claim_Ai extracts the facts with OCR, checks them against the policy and surfaces what looks wrong, so reviewers spend their time on judgement and not on reading.',
-              [('Documents', 'Forms, bills and reports', 'text'), ('Extracted facts', 'Read by OCR and structured', 'matrix'), ('Anomaly check', 'Compared with the policy', 'heat'), ('Triage', 'Ready for a decision', 'triage')]),
+              [('Documents', 'Forms, bills and reports', 'papers'), ('Extracted facts', 'Read by OCR and structured', 'facts'), ('Anomaly check', 'One claim breaks the policy', 'compare'), ('Triage', 'Ready for a decision', 'triage')]),
 }
 
 
@@ -752,6 +829,7 @@ def system(c, slug, mobile=False):
         v.text(tx, ly + 1, label, 15 if mobile else 18, c['warm'] if last else c['ink'], 'bold')
         v.wrap(tx, ly + (20 if mobile else 23), sub, 12.5 if mobile else 14.5, c['soft'], 130 if mobile else 146, 16 if mobile else 19)
     v.css = ('.u{stroke-dasharray:9 191;stroke-dashoffset:9;animation:u 1.8s linear infinite backwards}@keyframes u{to{stroke-dashoffset:-100}}'
+             '.rt{stroke-dasharray:3 11;animation:rt 1.1s linear infinite}@keyframes rt{to{stroke-dashoffset:-14}}'
              '.fl{animation:fl 5s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-5px)}}')
     tx, ty, tw = (28, 520, 424) if mobile else (626 if slug == 'leafcure' else 40, 78, 336)
     v.text(tx, ty, name, 34, c['ink'], 'bold')
@@ -801,20 +879,38 @@ def product(c, slug):
     return v.render()
 
 
+def monolith(v, c, ox, oy, k):
+    """The studio's initial as a solid block, standing on its own echoes."""
+    V = [(-118, -104), (-58, -104), (0, 22), (58, -104), (118, -104), (28, 96), (-28, 96)]
+    dx, dy = 74, -34
+    path = lambda pts: 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'z'
+    v.add(f'<linearGradient id="va" x2=".4" y2="1"><stop stop-color="{c["blue"]}"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity=".72"/></linearGradient><radialGradient id="vg"><stop stop-color="{c["blue"]}" stop-opacity=".3"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
+          f'<linearGradient id="vs"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vf"><path d="{path(V)}"/></clipPath>'
+          f'<g transform="translate({ox} {oy}) scale({k})"><ellipse cx="30" cy="-10" rx="250" ry="185" fill="url(#vg)"/>')
+    for i in range(5, 0, -1):  # echoes receding behind the block
+        v.add(f'<g transform="translate({dx * (1 + i * .2):.0f} {dy * (1 + i * .2):.0f})"><path class="vv" style="animation-delay:{i * .35:.2f}s" d="{path(V)}" fill="none" stroke="{c["blue"]}" stroke-width="1.6" stroke-linejoin="round" opacity="{.62 - i * .1:.2f}"/></g>')
+    sides = []
+    for a, b in zip(V, V[1:] + V[:1]):
+        nx, ny = b[1] - a[1], a[0] - b[0]
+        if nx * dx + ny * dy > 0:
+            sides.append((-(ny / math.hypot(nx, ny)), a, b))
+    sides.sort(key=lambda e: min(e[1][0], e[2][0]))
+    v.add('<g class="vb">')
+    for lit, a, b in sides:
+        face = path([a, b, (b[0] + dx, b[1] + dy), (a[0] + dx, a[1] + dy)])
+        v.add(f'<path d="{face}" fill="{c["blue"]}" stroke="{c["blue"]}" stroke-linejoin="round"/><path d="{face}" fill="{"#fff" if lit > .8 else "#000"}" opacity="{.5 if lit > .8 else .5 - lit * .2:.2f}"/>')
+    v.add(f'<path d="{path(V)}" fill="{c["bg"]}"/><path d="{path(V)}" fill="url(#va)"/><path d="{path(V[2:6] + [(0, 96)])}" fill="#fff" opacity=".13"/><path d="M58 -104H118L28 96" fill="none" stroke="{c["warm"]}" stroke-width="3.5" stroke-linejoin="round"/>'
+          '<g clip-path="url(#vf)"><g class="vl"><path d="M-60 -130H20L-60 130H-140z" fill="url(#vs)"/></g></g></g></g>')
+    v.css = ('.vv{animation:vv 2.4s ease-in-out infinite alternate}@keyframes vv{from{opacity:.08}}.vb{animation:vb 5s ease-in-out infinite alternate}@keyframes vb{from{transform:translateY(4px)}to{transform:translateY(-6px)}}'
+             '.vl{animation:vl 6s ease-in-out infinite}@keyframes vl{0%,25%{transform:translateX(-120px)}75%,100%{transform:translateX(330px)}}')
+
+
 def studio(c, mobile=False):
     services = [('Web apps', 'Built around the workflow'), ('ERP systems', 'For campuses and companies'), ('Mobile apps', 'One product, every screen'), ('Automation', 'Less copying, fewer errors')]
     v = Canvas(480, 540, 'Vovalyx, a custom software studio. Visit vovalyx.in') if mobile else Canvas(1000, 400, 'Vovalyx, a custom software studio. Visit vovalyx.in')
     v.panel(c)
     W_, H_ = v.width, v.height
-    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><g clip-path="url(#k)" fill="none" stroke="{c["blue"]}">')
-    # Falling chevrons, for the initial.
-    ox, arm, first, gap = (404, 62, -60, 20) if mobile else (748, 190, -160, 22)
-    for i in range(10 if mobile else 16):
-        y = first + i * gap
-        near = i / (9 if mobile else 15)
-        v.add(f'<path class="vv" style="animation-delay:{i * .13:.2f}s" d="M{ox - arm} {y - arm * .1:.0f}L{ox} {y + arm * .55 * (.6 + near * .4):.0f}L{ox + arm} {y - arm * .1:.0f}" stroke-width="{1 + near * 2.4:.1f}" stroke-linejoin="round" opacity="{.1 + near * .75:.2f}" stroke="{c["warm"] if near == 1 else c["blue"]}"/>')
-    v.add('</g>')
-    v.css = '.vv{animation:vv 2.6s ease-in-out infinite alternate}@keyframes vv{from{opacity:.3}}'
+    monolith(v, c, *((372, 86, .4) if mobile else (704, 172, .9)))
     m = 28 if mobile else 46
     v.text(m, 100 if mobile else 106, 'Vovalyx', 58 if mobile else 74, c['ink'], 'bold')
     v.text(m + 2, 140 if mobile else 148, 'Engineer your vision.', 23, c['blue'], 'bold')
@@ -840,6 +936,45 @@ RULES = [('Recon first, code second', 'Understand the system and the people in i
          ('Clear beats clever', 'Code gets read far more often than it gets written.'), ('Security is not a phase', 'It is reviewed before the merge, not after the incident.')]
 
 
+def package(c, tone):
+    """One package of code on the belt."""
+    return (f'<path d="M-15-26H13V2H-15z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="#fff" opacity=".45"/><path d="M13-26L25-37V-9L13 2z" fill="{tone}"/><path d="M13-26L25-37V-9L13 2z" fill="#000" opacity=".32"/>'
+            f'<path d="M-6-17l-4 5 4 5M4-17l4 5-4 5" fill="none" stroke="{c["bg"]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def assembly_column(v, c):
+    """The same line for narrow screens: the belt runs down, and rejects slide off to the side."""
+    blue, warm = c['blue'], c['warm']
+    left, right, start, end, seconds = 42, 122, 34, 604, 11
+    rows = [96 + i * 94 for i in range(6)]
+    pitch = 24
+    v.add(f'<linearGradient id="bt" y2="1" x2="0"><stop stop-color="{blue}" stop-opacity=".08"/><stop offset="1" stop-color="{blue}" stop-opacity=".32"/></linearGradient><clipPath id="be"><path d="M{left} {start}H{right}V{end}H{left}z"/></clipPath>'
+          f'<path d="M{right} {start}l12 10V{end + 10}l-12-10z" fill="{c["deep"]}" stroke="{blue}" stroke-width="1.2" stroke-linejoin="round"/><path d="M{left} {end}H{right}l12 10H{left + 12}z" fill="{c["deep"]}" stroke="{blue}" stroke-width="1.2" stroke-linejoin="round"/>'
+          f'<path d="M{left} {start}H{right}V{end}H{left}z" fill="url(#bt)" stroke="{blue}" stroke-width="1.4"/><g clip-path="url(#be)"><path class="ro" d="{"".join(f"M{left} {y}H{right}" for y in range(start - pitch, end + 1, pitch))}" stroke="{blue}" stroke-width="1.2" opacity=".35"/></g>')
+    mid, speed = 78, (end - 12 - start) / seconds
+    css = f'.ro{{animation:ro {pitch / speed:.3f}s linear infinite}}@keyframes ro{{to{{transform:translateY({pitch}px)}}}}.ok{{animation:ok {seconds}s linear infinite}}@keyframes ok{{0%{{transform:translate({mid}px,{start + 24}px);opacity:0}}4%,95%{{opacity:1}}100%{{transform:translate({mid}px,{end - 4}px);opacity:0}}}}'
+    travel = end - 4 - start - 24
+    for n in range(4):
+        v.add(f'<g class="ok" style="animation-delay:{-n * seconds / 4:.2f}s" opacity="0">{package(c, blue)}</g>')
+    for n, i in enumerate((1, 3)):
+        y = rows[i] + 52  # clear of the text above and below
+        t, scan = 100 * (y - start - 24) / travel, 100 * (rows[i] + 4 - start - 24) / travel
+        wait = (n * 2 + .5) * seconds / 4 - seconds
+        css += (f'.no{n}{{animation:no{n} {seconds}s linear {wait:.2f}s infinite}}@keyframes no{n}{{0%{{transform:translate({mid}px,{start + 24}px);opacity:0}}4%{{opacity:1}}{t:.1f}%{{transform:translate({mid}px,{y}px);animation-timing-function:cubic-bezier(.4,0,.8,.7)}}{t + 9:.1f}%{{transform:translate(414px,{y}px);opacity:1}}{t + 13:.1f}%,100%{{transform:translate(414px,{y}px);opacity:0}}}}'
+                f'.nw{n}{{animation:nw{n} {seconds}s linear {wait:.2f}s infinite}}@keyframes nw{n}{{0%,{scan:.1f}%{{opacity:0}}{scan + 1:.1f}%,100%{{opacity:1}}}}')
+        v.add(f'<path d="M{right + 16} {y - 2}H380" stroke="{warm}" stroke-width="1.6" stroke-dasharray="3 6" opacity=".7"/><g class="no{n}" opacity="0">{package(c, blue)}<g class="nw{n}">{package(c, warm)}</g></g>'
+              f'<path d="M386 {y - 24}l10-12h50l-10 12zM386 {y - 24}h50v32h-50zM436 {y - 24}l10-12v32l-10 12z" fill="{c["bg"]}" fill-opacity=".55" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/>')
+        v.text(411, y + 25, 'rejected', 13, warm, 'mono', 'middle')
+    for (name, sub, gate), y in zip(GATES, rows):
+        tone = warm if gate else blue
+        v.add(f'<path d="M{left - 8} {y + 12}V{y - 40}H{right + 8}V{y + 12}z" fill="{tone}" opacity="{.28 if gate else .08}"/><path d="M{left - 8} {y + 12}V{y - 40}H{right + 8}V{y + 12}" fill="none" stroke="{tone}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>')
+        if gate:
+            v.add(f'<path class="la" d="M{left - 6} {y - 34}H{right + 6}" stroke="{warm}" stroke-width="3"/>')
+        v.text(156, y - 18, name, 20, warm if gate else c['ink'], 'bold')
+        v.text(156, y + 5, sub, 15.5, c['soft'])
+    v.css = css + '.la{animation:la 1.3s ease-in-out infinite alternate}@keyframes la{to{transform:translateY(42px)}}'
+
+
 def assembly_line(v, c):
     """The pipeline as a conveyor: packages pass under six gates, and bad ones are dropped at the scans."""
     blue, warm, front, back = c['blue'], c['warm'], 252, 216  # the belt's near and far edges
@@ -850,10 +985,6 @@ def assembly_line(v, c):
           f'<path d="M22 {front}H938V{front + 12}H22z" fill="{c["deep"]}" stroke="{blue}" stroke-width="1.2"/><path d="M938 {front}L978 {back}v12L938 {front + 12}z" fill="{c["deep"]}" opacity=".7" stroke="{blue}" stroke-width="1.2"/>')
     v.add(f'<clipPath id="be"><path d="M22 {front}H938L978 {back}H62z"/></clipPath><g clip-path="url(#be)"><path class="ro" d="{"".join(f"M{x} {front}l{dx} {back - front}" for x in range(-40, 1000, 26))}" stroke="{blue}" stroke-width="1.2" opacity=".4"/></g>')
 
-    def box(tone):
-        return (f'<path d="M-15-26H13V2H-15z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="#fff" opacity=".45"/><path d="M13-26L25-37V-9L13 2z" fill="{tone}"/><path d="M13-26L25-37V-9L13 2z" fill="#000" opacity=".32"/>'
-                f'<path d="M-6-17l-4 5 4 5M4-17l4 5-4 5" fill="none" stroke="{c["bg"]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
-
     stations = [92 + i * 163 for i in range(6)]
     for x in stations:  # far posts go behind the packages
         gate = GATES[stations.index(x)][2]
@@ -862,7 +993,7 @@ def assembly_line(v, c):
     for x in (stations[1], stations[3]):  # reject bins
         v.add(f'<path d="M{x + 50} 352l10-13h52l-10 13z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/>')
     for n in range(5):
-        v.add(f'<g class="ok" style="animation-delay:{-n * seconds / 5:.2f}s" transform="translate({start + (n * 5 + 2) * 36} {level})">{box(blue)}</g>')
+        v.add(f'<g class="ok" style="animation-delay:{-n * seconds / 5:.2f}s" transform="translate({start + (n * 5 + 2) * 36} {level})">{package(c, blue)}</g>')
     css = f'.ro{{animation:ro {26 / speed:.3f}s linear infinite}}@keyframes ro{{to{{transform:translateX(26px)}}}}.ok{{animation:ok {seconds}s linear infinite}}@keyframes ok{{0%{{transform:translate({start}px,{level}px);opacity:0}}3%,95%{{opacity:1}}100%{{transform:translate({end}px,{level}px);opacity:0}}}}'
     for n, i in enumerate((1, 3)):
         drop = stations[i] + 81
@@ -870,7 +1001,7 @@ def assembly_line(v, c):
         scan = 100 * (stations[i] - start) / (end - start)
         css += (f'.no{n}{{animation:no{n} {seconds}s linear {(n * 2 + .5) * seconds / 5 - seconds:.2f}s infinite}}@keyframes no{n}{{0%{{transform:translate({start}px,{level}px);opacity:0}}3%{{opacity:1}}{t:.1f}%{{transform:translate({drop}px,{level}px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}}{t + 6:.1f}%{{transform:translate({drop}px,346px);opacity:1}}{t + 10:.1f}%,100%{{transform:translate({drop}px,346px);opacity:0}}}}'
                 f'.nw{n}{{animation:nw{n} {seconds}s linear {(n * 2 + .5) * seconds / 5 - seconds:.2f}s infinite}}@keyframes nw{n}{{0%,{scan:.1f}%{{opacity:0}}{scan + 1:.1f}%,100%{{opacity:1}}}}')
-        v.add(f'<g class="no{n}" opacity="0">{box(blue)}<g class="nw{n}">{box(warm)}</g></g>')
+        v.add(f'<g class="no{n}" opacity="0">{package(c, blue)}<g class="nw{n}">{package(c, warm)}</g></g>')
     for i, x in enumerate(stations):
         name, sub, gate = GATES[i]
         tone = warm if gate else blue
@@ -889,40 +1020,13 @@ def assembly_line(v, c):
 
 def pipeline(c, mobile=False):
     title = 'How I build. Pipeline: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in GATES) + '. Findings at either scan reject the build. Principles: ' + ' '.join(f'{a}. {b}' for a, b in RULES)
-    v = Canvas(480, 1010, title) if mobile else Canvas(1000, 644, title)
+    v = Canvas(480, 1058, title) if mobile else Canvas(1000, 644, title)
     v.panel(c)
     if mobile:
-        pts = [(62, 62 + i * 88) for i in range(6)] if mobile else [(92 + i * 163, 110) for i in range(6)]
-        a, b = pts[0], pts[-1]
-        main_ = f'M{a[0]} {a[1]}L{b[0]} {b[1]}'
-        v.add(f'<path d="{main_}" stroke="{c["line"]}" stroke-width="3"/>')
-        for n in range(4):
-            v.add(f'<path class="go" style="animation-delay:{n * 1.5:.1f}s" d="{main_}" pathLength="100" stroke="{c["blue"]}" stroke-width="7" stroke-linecap="round"/>')
-        for i, (x, y) in enumerate(pts):
-            name, sub, gate = GATES[i]
-            last = i == 5
-            if gate:  # the reject path
-                d = f'M{x} {y}H{x + 330}' if mobile else f'M{x} {y}V{y + 122}'
-                d = f'M{x} {y}q0 46 40 46H{x + 330}' if mobile else d
-                v.add(f'<path d="{d}" fill="none" stroke="{c["warm"]}" stroke-width="1.6" stroke-dasharray="3 6"/><path class="no" style="animation-delay:{i * .9:.1f}s" d="{d}" fill="none" pathLength="100" stroke="{c["warm"]}" stroke-width="7" stroke-linecap="round"/>')
-                v.text(*((x + 338, y + 51) if mobile else (x + 14, y + 118)), 'rejected', 14.5, c['warm'], 'mono')
-            r = 21
-            if gate:
-                v.add(f'<path d="M{x} {y - 26}l22 8v16q0 18-22 28q-22-10-22-28v-16z" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="2.4" stroke-linejoin="round"/><path d="M{x - 9} {y}l6 7 12-14" fill="none" stroke="{c["warm"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
-            else:
-                v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"] if last else c["bg"]}" stroke="{c["blue"]}" stroke-width="2.4"/><circle cx="{x}" cy="{y}" r="6" fill="{c["bg"] if last else c["blue"]}"/>')
-            if mobile:
-                v.text(x + 44, y - 2, name, 19, c['ink'], 'bold')
-                v.text(x + 44, y + 20, sub, 15, c['soft'])
-            else:
-                v.text(x, y - 50, name, 18, c['ink'], 'bold', 'middle')
-                v.add(f'<rect x="{x - v.measure(sub, 14) / 2 - 5:.0f}" y="{y + 38}" width="{v.measure(sub, 14) + 10:.0f}" height="22" fill="{c["bg"]}"/>')
-                v.text(x, y + 54, sub, 14, c['soft'], 'sans', 'middle')
-        v.css = ('.go{stroke-dasharray:0 200;stroke-dashoffset:0;opacity:0;animation:go 6s linear infinite}@keyframes go{0%{opacity:1}100%{stroke-dashoffset:-100;opacity:1}}'
-                 '.no{stroke-dasharray:0 200;opacity:0;animation:no 5.4s ease-in infinite}@keyframes no{0%{stroke-dashoffset:0;opacity:0}10%{opacity:1}45%{stroke-dashoffset:-100;opacity:1}55%,100%{stroke-dashoffset:-100;opacity:0}}')
+        assembly_column(v, c)
     else:
         assembly_line(v, c)
-    y0 = 604 if mobile else 412
+    y0 = 652 if mobile else 412
     v.add(f'<path d="M{28 if mobile else 46} {y0}H{452 if mobile else 954}" stroke="{c["line"]}"/>')
     for i, (head, text) in enumerate(RULES):
         x, y = (28, y0 + 46 + i * 90) if mobile else (46 + (i % 2) * 476, y0 + 52 + (i // 2) * 98)

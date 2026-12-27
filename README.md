@@ -33,7 +33,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/whoami.light.svg" width="100%" alt="About Bhavish S: AI and software engineer; CFO, CRO and Security Lead at Vovalyx; B.E. Computer Science at MIT Mysore; based in Mysore, India" />
 </picture>
 
-<br/>
+<br/><br/>
 
 - **Leadership at [Vovalyx](https://vovalyx.in/).** As CFO, CRO and Security Lead, I look after finances, growth, risk and the security of what we deliver.
 - **AI and engineering.** Computer vision, document understanding and graph models, built into complete products and not left in notebooks.
@@ -56,7 +56,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, recognition" />
 </picture>
 
-<br/>
+<br/><br/>
 
 - **2022, first commit.** Linux systems, Python automation and low-level networking.
 - **2023, B.E. at MIT Mysore.** Formal computer science, alongside offensive security research and SIEM design.
@@ -94,7 +94,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/system-claim.light.svg" width="100%" alt="Claim_Ai. It reads the paperwork, so people can make the call." />
 </picture></a>
 
-<br/>
+<br/><br/>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4-mobile.dark.svg" />
@@ -175,7 +175,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/pipeline.light.svg" width="100%" alt="My delivery pipeline: push, static scan, build, live scan, staging, production, with failed scans rejected; and four working principles" />
 </picture>
 
-<br/>
+<br/><br/>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6-mobile.dark.svg" />
@@ -191,7 +191,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/stack.light.svg" width="100%" alt="Toolkit, grouped into intelligence, languages, applications, platform and security" />
 </picture>
 
-<br/>
+<br/><br/>
 
 Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
 
@@ -202,7 +202,7 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
 </picture>
 
-<br/>
+<br/><br/>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7-mobile.dark.svg" />
@@ -238,7 +238,7 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <img src="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake.svg" width="100%" alt="Animated snake eating Bhavish's GitHub contribution graph" />
 </picture>
 
-<br/>
+<br/><br/>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8-mobile.dark.svg" />
@@ -254,7 +254,7 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <img src="./assets/profile/recognition.light.svg" width="100%" alt="Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
 </picture>
 
-<br/>
+<br/><br/>
 
 <a href="mailto:x.bhavish.s@gmail.com"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/closing-mobile.dark.svg" />
@@ -272,6 +272,6 @@ Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in 
 - **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition and none repeats.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
 - **The numbers stay current.** GitHub Actions redraws the activity chart, the year ring, the 3D contribution history and the snake every six hours.
-- **The layer views are illustrations.** They show how each AI system is organised, not its live output.
+- **The layer views are worked examples.** The escape route is a real shortest-path search on a small invented town after its flooded roads are removed. The feature maps are real convolutions of the leaf below them. They explain how each system is organised and are not its live output.
 
 </details>
