@@ -524,7 +524,8 @@ def activity_panel(data):
         (f"{data['pullRequests']['totalCount']:,}", 'pull requests merged'),
         (f'{len(sizes)}', 'languages'),
     ]
-    return profile_art.live(numbers, languages)
+    weeks = [(dt.date.fromisoformat(w['contributionDays'][0]['date']), sum(d['contributionCount'] for d in w['contributionDays'])) for w in calendar['weeks']]
+    return profile_art.live(numbers, languages, weeks)
 
 
 def render(data):

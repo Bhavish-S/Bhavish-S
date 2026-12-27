@@ -21,28 +21,46 @@ At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build w
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/journey-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/journey.dark.svg" />
-  <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, Computer Science, security practice, Vovalyx, ISRO BAH finalist" />
+  <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, ISRO BAH finalist" />
 </picture>
 
 ## Selected work
 
 <div align="center">
 
-<a href="https://github.com/Bhavish-S/Route_Resilience"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-route.dark.svg" /><img src="./assets/profile/project-route.light.svg" width="412" alt="Route Resilience. Models which roads a flood will cut, then finds the evacuation routes that survive." /></picture></a>
-<a href="https://github.com/Bhavish-S/LeafCure"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-leafcure.dark.svg" /><img src="./assets/profile/project-leafcure.light.svg" width="412" alt="LeafCure. Diagnoses crop disease from a photo of the leaf and recommends a treatment." /></picture></a>
-<a href="https://github.com/Bhavish-S/Claim_Ai"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-claim.dark.svg" /><img src="./assets/profile/project-claim.light.svg" width="412" alt="Claim_Ai. Reads insurance documents, triages the claim and flags what breaks policy." /></picture></a>
+<a href="https://github.com/Bhavish-S/Route_Resilience"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-route-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/case-route-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-route.dark.svg" />
+  <img src="./assets/profile/case-route.light.svg" width="100%" alt="Route Resilience. When a flood cuts the road, find the next one." />
+</picture></a>
+
+<a href="https://github.com/Bhavish-S/LeafCure"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-leafcure-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/case-leafcure-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-leafcure.dark.svg" />
+  <img src="./assets/profile/case-leafcure.light.svg" width="100%" alt="LeafCure. Photograph a leaf. Get a diagnosis." />
+</picture></a>
+
+<a href="https://github.com/Bhavish-S/Claim_Ai"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-claim-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/case-claim-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-claim.dark.svg" />
+  <img src="./assets/profile/case-claim.light.svg" width="100%" alt="Claim_Ai. Reads the paperwork so people can judge." />
+</picture></a>
+
 <a href="https://uniconv-psi.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-uniconv.dark.svg" /><img src="./assets/profile/project-uniconv.light.svg" width="412" alt="UniConv. Converts files inside the browser with AES-256 encryption. Nothing is kept on a server." /></picture></a>
 <a href="https://erp-client-9lbk.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-acadops.dark.svg" /><img src="./assets/profile/project-acadops.light.svg" width="412" alt="AcadOps ERP. Runs academic operations with fine-grained roles, faculty workloads and policy tracking." /></picture></a>
 <a href="https://mitm-placepro.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-placepro.dark.svg" /><img src="./assets/profile/project-placepro.light.svg" width="412" alt="MITM PlacePro. Runs placement drives: who is eligible, who applied, who got hired." /></picture></a>
+<a href="https://noc-portal-self.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-nodue.dark.svg" /><img src="./assets/profile/project-nodue.light.svg" width="412" alt="NoDue Portal. Replaced paper signatures for student clearance across every department." /></picture></a>
 
 </div>
 
 <details>
-<summary><b>Nine more projects</b></summary>
+<summary><b>Eight more projects</b></summary>
 <br/>
 <div align="center">
 
-<a href="https://noc-portal-self.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-nodue.dark.svg" /><img src="./assets/profile/project-nodue.light.svg" width="412" alt="NoDue Portal. Replaced paper signatures for student clearance across every department." /></picture></a>
 <a href="https://mitm-rd.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-jnanashodha.dark.svg" /><img src="./assets/profile/project-jnanashodha.light.svg" width="412" alt="Jnanashodha. Takes doctoral candidates from admission through to thesis evaluation." /></picture></a>
 <a href="https://vovalyx.in/products.html"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-petcommunity.dark.svg" /><img src="./assets/profile/project-petcommunity.light.svg" width="412" alt="PetCommunity. Matches pets, connects verified vets and catalogues breeds." /></picture></a>
 <a href="https://github.com/Bhavish-S/Liltwise"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-liltwise.dark.svg" /><img src="./assets/profile/project-liltwise.light.svg" width="412" alt="Liltwise. Generates text and audio together for faster content work." /></picture></a>
@@ -54,6 +72,17 @@ At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build w
 
 </div>
 </details>
+
+## How it connects
+
+Every line joins a tool to a project that uses it. The map walks through them one at a time.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/map-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/map-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/map.dark.svg" />
+  <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
+</picture>
 
 ## Stack
 
@@ -86,18 +115,24 @@ At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build w
 
 ## Recognition
 
-- **ISRO Bharatiya Antariksh Hackathon 2026.** Finalist, with [Route Resilience](https://github.com/Bhavish-S/Route_Resilience).
-- **Letter of Appreciation, MIT Mysore.** From the Principal, for ERP platforms the campus adopted.
-- **Google Cybersecurity Professional Certificate.** February 2026, credential `I4I0BFTGQ6G2`.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/recognition-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/recognition-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/recognition.dark.svg" />
+  <img src="./assets/profile/recognition.light.svg" width="100%" alt="ISRO Bharatiya Antariksh Hackathon 2026 finalist. Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
+</picture>
 
 <details>
 <summary><b>How this profile works</b></summary>
 <br/>
 
-Everything here is drawn by [one Python file](./tools/profile_art.py), with no trackers and no scripts in your browser. The network in the header is real: 1,961 [trained](./tools/train_network.py) parameters, animated from its own forward passes. GitHub Actions refresh the activity numbers every six hours.
+Everything here is drawn by [one Python file](./tools/profile_art.py), with no trackers and no scripts in your browser. The network in the header is real: 1,961 [trained](./tools/train_network.py) parameters, animated from its own forward passes. The flood scene is a real shortest-path calculation on a made-up road network, repeated as the water rises. GitHub Actions refresh the activity numbers every six hours.
 
 </details>
 
-## Contact
-
-Working on AI or software that has to hold up in the real world? **[Write to me](mailto:x.bhavish.s@gmail.com)** or connect on **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)**.
+<a href="mailto:x.bhavish.s@gmail.com"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/closing-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/closing-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/closing.dark.svg" />
+  <img src="./assets/profile/closing.light.svg" width="100%" alt="Building something that has to work? Write to me." />
+</picture></a>
