@@ -8,8 +8,8 @@ on:
     branches: [main]
     paths:
       - tools/refresh_stats.py
-      - tools/identity.py
-      - tools/identity.json
+      - tools/tower.py
+      - tools/type.json
       - .github/workflows/profile-cards.yml
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/stats/*.svg
+          git add assets/stats/*.svg assets/tower/*.svg
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: refresh profile cards [skip ci]"
           git pull --rebase origin main

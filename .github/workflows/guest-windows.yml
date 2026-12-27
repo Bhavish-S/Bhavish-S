@@ -1,0 +1,47 @@
+name: Light a guest window
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: guest-windows
+  cancel-in-progress: false
+
+jobs:
+  light:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'Light my window')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Redraw the guest floors
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/light_windows.py
+      - name: Commit the new light
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/tower/guests.*.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: light a guest window [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Thank the guest and close the issue
+        if: github.event.action == 'opened'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY" --comment "Your light is on. Look for your name on the guest floors: https://github.com/$GITHUB_REPOSITORY_OWNER (GitHub can take a few minutes to show the new picture)."

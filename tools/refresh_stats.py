@@ -2,8 +2,8 @@
 """Render the README's live telemetry cards from the GitHub GraphQL API.
 
 Writes self-contained SVGs to assets/stats/: the contributions, overview and
-languages cards, plus the fingerprint and activity strip drawn by identity.py,
-each in a dark and a light variant. The cards use only system fonts
+languages cards, each in a dark and a light variant. The tower storeys that show live numbers go to
+assets/tower/ (see tower.py). The cards use only system fonts
 and inline CSS so they render inside GitHub's sandboxed <img> tags.
 
 API failures exit non-zero before anything is written, so the last good cards stay.
@@ -18,7 +18,7 @@ import urllib.request
 from html import escape
 from pathlib import Path
 
-import identity
+import tower
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'stats'
@@ -508,31 +508,24 @@ def languages_card(data, c):
     return frame(c, height, 'LANGUAGES', 'PUBLIC SOURCE REPOSITORIES · LIVE', body, 'Languages', desc)
 
 
-def identity_cards(data):
+def tower_storeys(data):
     calendar = data['contributionsCollection']['contributionCalendar']
-    today = data['generatedAt'][:10]
-    days = sorted((d for d in days_of(calendar) if d['date'] <= today), key=lambda d: d['date'], reverse=True)
-    counts = [d['contributionCount'] for d in days]
     sizes = {}
     for repo in data['publicRepositories']:
         for edge in repo['languages']['edges']:
             sizes[edge['node']['name']] = sizes.get(edge['node']['name'], 0) + edge['size']
     total = sum(sizes.values()) or 1
-    ranked = sorted(((name, size / total) for name, size in sizes.items()), key=lambda kv: kv[1], reverse=True)
-    languages = ranked[:4]
-    if len(ranked) > 4:
-        languages.append(('Other', sum(share for _, share in ranked[4:])))
-    facts = [
+    languages = sorted(((name, size / total) for name, size in sizes.items()), key=lambda kv: kv[1], reverse=True)
+    numbers = [
         (f"{calendar['totalContributions']:,}", 'contributions'),
-        (f'{sum(1 for n in counts if n):,}', 'active days'),
-        (f"{data['pullRequests']['totalCount']:,}", 'PRs merged, ever'),
-        (f'{len(sizes)}', 'languages'),
+        (f"{sum(1 for d in days_of(calendar) if d['contributionCount'])}", 'active days'),
+        (f"{data['pullRequests']['totalCount']:,}", 'PRs merged'),
     ]
-    return identity.live(counts, calendar['totalContributions'], facts, languages)
+    return tower.live(numbers, languages)
 
 
 def render(data):
-    out = identity_cards(data)
+    out = {}
     for theme, c in THEMES.items():
         out[f'contributions.{theme}.svg'] = contributions_card(data, c)
         out[f'overview.{theme}.svg'] = overview_card(data, c)
@@ -558,6 +551,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, content in cards.items():
         (OUT / name).write_text(content)
+    tower.write(tower_storeys(data))
     print(f'Updated {len(cards)} profile cards for {data["login"]} at {data["generatedAt"]}.')
 
 
