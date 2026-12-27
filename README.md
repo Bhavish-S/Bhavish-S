@@ -271,7 +271,7 @@ Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in 
 - **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition and none repeats.
 - **The globe is true 3D.** Each tool has a position on a sphere, projected at 24 moments of one turn.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
-- **The numbers stay current.** GitHub Actions redraws the activity chart and the year ring every six hours.
+- **The numbers stay current.** GitHub Actions redraws the activity chart, the year ring, the 3D contribution history and the snake every six hours.
 - **The layer views are illustrations.** They show how each AI system is organised, not its live output.
 
 </details>
