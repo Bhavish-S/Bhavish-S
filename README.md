@@ -11,11 +11,37 @@
 
 </div>
 
-## About
+<br/>
 
-I'm an AI and software engineer with a security background. I turn messy real-world problems, such as flooded roads, sick crops and paper-bound campuses, into software people use.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-1-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1.dark.svg" />
+  <img src="./assets/profile/chapter-1.light.svg" width="100%" alt="Chapter 1: Who I am. Engineer, founder-side operator, student." />
+</picture>
 
-At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build web apps, ERP systems, mobile apps and automation around how a business really works. I'm also completing a B.E. in Computer Science at Maharaja Institute of Technology, Mysore.
+I'm an AI and software engineer with a security background, studying Computer Science at **Maharaja Institute of Technology, Mysore**. I take messy real-world problems, such as roads that flood, crops that fall sick and campuses that run on paper, and turn them into software people rely on.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/whoami-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/whoami-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/whoami.dark.svg" />
+  <img src="./assets/profile/whoami.light.svg" width="100%" alt="About Bhavish S: AI and software engineer; CFO, CRO and Security Lead at Vovalyx; B.E. Computer Science at MIT Mysore; based in Mysore, India" />
+</picture>
+
+- **Leadership at [Vovalyx](https://vovalyx.in/).** As CFO, CRO and Security Lead, I look after finances, growth, risk and the security of what we deliver.
+- **AI and engineering.** Computer vision, document understanding and graph models, built into complete products and not left in notebooks.
+- **Security, both sides.** SIEM log analysis, SOC triage, automated penetration testing and zero-trust access control.
+- **Work that got used.** ERP platforms adopted by my campus, recognised with a Letter of Appreciation from the Principal.
+
+<br/>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-2-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2.dark.svg" />
+  <img src="./assets/profile/chapter-2.light.svg" width="100%" alt="Chapter 2: The route so far. From a first commit to a national final." />
+</picture>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
@@ -24,45 +50,73 @@ At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build w
   <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, ISRO BAH finalist" />
 </picture>
 
-## Selected work
+- **2022, first commit.** Linux systems, Python automation and low-level networking.
+- **2023, B.E. at MIT Mysore.** Formal computer science, alongside offensive security research and SIEM design.
+- **2024, security operations.** Automated vulnerability assessment, security logging and hands-on CTF reverse engineering.
+- **2025, Vovalyx.** Joined the leadership and co-developed UniConv, MITM PlacePro, AcadOps ERP and NoDue Portal.
+- **2026, recognition.** ISRO Bharatiya Antariksh Hackathon finalist, Google Cybersecurity Professional, and a commendation from the Principal of MIT Mysore.
 
-<div align="center">
+<br/>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-3-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3.dark.svg" />
+  <img src="./assets/profile/chapter-3.light.svg" width="100%" alt="Chapter 3: AI systems. Three problems, opened up layer by layer." />
+</picture>
 
 <a href="https://github.com/Bhavish-S/Route_Resilience"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-route-mobile.dark.svg" />
-  <source media="(max-width: 600px)" srcset="./assets/profile/case-route-mobile.light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-route.dark.svg" />
-  <img src="./assets/profile/case-route.light.svg" width="100%" alt="Route Resilience. When a flood cuts the road, find the next one." />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-route-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/system-route-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-route.dark.svg" />
+  <img src="./assets/profile/system-route.light.svg" width="100%" alt="Route Resilience. Satellites see the roads. This finds the ones that survive." />
 </picture></a>
 
 <a href="https://github.com/Bhavish-S/LeafCure"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-leafcure-mobile.dark.svg" />
-  <source media="(max-width: 600px)" srcset="./assets/profile/case-leafcure-mobile.light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-leafcure.dark.svg" />
-  <img src="./assets/profile/case-leafcure.light.svg" width="100%" alt="LeafCure. Photograph a leaf. Get a diagnosis." />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-leafcure-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/system-leafcure-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-leafcure.dark.svg" />
+  <img src="./assets/profile/system-leafcure.light.svg" width="100%" alt="LeafCure. A photo goes in. A treatment plan comes out." />
 </picture></a>
 
 <a href="https://github.com/Bhavish-S/Claim_Ai"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/case-claim-mobile.dark.svg" />
-  <source media="(max-width: 600px)" srcset="./assets/profile/case-claim-mobile.light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/case-claim.dark.svg" />
-  <img src="./assets/profile/case-claim.light.svg" width="100%" alt="Claim_Ai. Reads the paperwork so people can judge." />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-claim-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/system-claim-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-claim.dark.svg" />
+  <img src="./assets/profile/system-claim.light.svg" width="100%" alt="Claim_Ai. It reads the paperwork, so people can make the call." />
 </picture></a>
 
-<a href="https://uniconv-psi.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-uniconv.dark.svg" /><img src="./assets/profile/project-uniconv.light.svg" width="412" alt="UniConv. Converts files inside the browser with AES-256 encryption. Nothing is kept on a server." /></picture></a>
-<a href="https://erp-client-9lbk.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-acadops.dark.svg" /><img src="./assets/profile/project-acadops.light.svg" width="412" alt="AcadOps ERP. Runs academic operations with fine-grained roles, faculty workloads and policy tracking." /></picture></a>
-<a href="https://mitm-placepro.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-placepro.dark.svg" /><img src="./assets/profile/project-placepro.light.svg" width="412" alt="MITM PlacePro. Runs placement drives: who is eligible, who applied, who got hired." /></picture></a>
-<a href="https://noc-portal-self.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-nodue.dark.svg" /><img src="./assets/profile/project-nodue.light.svg" width="412" alt="NoDue Portal. Replaced paper signatures for student clearance across every department." /></picture></a>
+<br/>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-4-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4.dark.svg" />
+  <img src="./assets/profile/chapter-4.light.svg" width="100%" alt="Chapter 4: Products in use. Shipped with Vovalyx, for real people." />
+</picture>
+
+<a href="https://vovalyx.in/"><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/studio-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/studio-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/studio.dark.svg" />
+  <img src="./assets/profile/studio.light.svg" width="100%" alt="Vovalyx, a custom software studio building web apps, ERP systems, mobile apps and automation" />
+</picture></a>
+
+<div align="center">
+
+<a href="https://uniconv-psi.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-uniconv.dark.svg" /><img src="./assets/profile/product-uniconv.light.svg" width="412" alt="UniConv. Converts, extracts and cleans files in the browser, with AI watermark removal, PDF table extraction and AES-256 encryption." /></picture></a>
+<a href="https://erp-client-9lbk.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-acadops.dark.svg" /><img src="./assets/profile/product-acadops.light.svg" width="412" alt="AcadOps ERP. Governance-first ERP for a campus: ten access roles, separation of duties and an audit log that cannot be edited." /></picture></a>
+<a href="https://mitm-placepro.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-placepro.dark.svg" /><img src="./assets/profile/product-placepro.light.svg" width="412" alt="MITM PlacePro. Three portals, for admins, students and companies, with placement drives scheduled automatically." /></picture></a>
+<a href="https://noc-portal-self.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-nodue.dark.svg" /><img src="./assets/profile/product-nodue.light.svg" width="412" alt="NoDue Portal. Replaced paper signatures at MIT Mysore with a six-stage clearance flow and online fee payment." /></picture></a>
+<a href="https://mitm-rd.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-jnanashodha.dark.svg" /><img src="./assets/profile/product-jnanashodha.light.svg" width="412" alt="Jnanashodha. Takes Ph.D. candidates from an eight-stage application through to thesis, with a dashboard for each of five roles." /></picture></a>
+<a href="https://vovalyx.in/products.html"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/product-petcommunity.dark.svg" /><img src="./assets/profile/product-petcommunity.light.svg" width="412" alt="PetCommunity. One home for pet parents: matchmaking, a verified vet network and an encyclopedia of breeds." /></picture></a>
 
 </div>
 
-<details>
-<summary><b>Eight more projects</b></summary>
-<br/>
+**More from the workshop**
+
 <div align="center">
 
-<a href="https://mitm-rd.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-jnanashodha.dark.svg" /><img src="./assets/profile/project-jnanashodha.light.svg" width="412" alt="Jnanashodha. Takes doctoral candidates from admission through to thesis evaluation." /></picture></a>
-<a href="https://vovalyx.in/products.html"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-petcommunity.dark.svg" /><img src="./assets/profile/project-petcommunity.light.svg" width="412" alt="PetCommunity. Matches pets, connects verified vets and catalogues breeds." /></picture></a>
 <a href="https://github.com/Bhavish-S/Liltwise"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-liltwise.dark.svg" /><img src="./assets/profile/project-liltwise.light.svg" width="412" alt="Liltwise. Generates text and audio together for faster content work." /></picture></a>
 <a href="https://github.com/Bhavish-S/Inklly"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-inklly.dark.svg" /><img src="./assets/profile/project-inklly.light.svg" width="412" alt="Inklly. A fast home for technical writing and Markdown documentation." /></picture></a>
 <a href="https://github.com/Bhavish-S/budget-allocator"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-budget.dark.svg" /><img src="./assets/profile/project-budget.light.svg" width="412" alt="Budget Allocator. Simulates zero-based budgets so every amount has a purpose before it is spent." /></picture></a>
@@ -71,11 +125,65 @@ At **[Vovalyx](https://vovalyx.in/)** I'm CFO, CRO and Security Lead. We build w
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/project-pentest.dark.svg" /><img src="./assets/profile/project-pentest.light.svg" width="412" alt="Pentest Toolkit. Automates reconnaissance and port enumeration for authorised tests." /></picture>
 
 </div>
+
+<details>
+<summary><b>Every project in one table</b></summary>
+<br/>
+
+| Project | Area | What it does | Built with |
+| :--- | :--- | :--- | :--- |
+| **[Route Resilience](https://github.com/Bhavish-S/Route_Resilience)** | ISRO BAH 2026 finalist | Models which roads a flood will cut, then finds the evacuation routes that survive. | Python, GeoPandas, NetworkX |
+| **[LeafCure](https://github.com/Bhavish-S/LeafCure)** | Computer vision | Diagnoses crop disease from a photo of the leaf and recommends a treatment. | Python, TensorFlow, JavaScript |
+| **[Claim_Ai](https://github.com/Bhavish-S/Claim_Ai)** | Applied AI | Reads insurance documents, triages the claim and flags what breaks policy. | TypeScript, Next.js, AI APIs |
+| **[UniConv](https://uniconv-psi.vercel.app/)** | Universal file converter | Converts, extracts and cleans files in the browser, with AI watermark removal, PDF table extraction and AES-256 encryption. | React, Supabase, AI tools |
+| **[AcadOps ERP](https://erp-client-9lbk.vercel.app/)** | Academic operations | Governance-first ERP for a campus: ten access roles, separation of duties and an audit log that cannot be edited. | Next.js, Express, PostgreSQL |
+| **[MITM PlacePro](https://mitm-placepro.vercel.app/)** | Campus placements | Three portals, for admins, students and companies, with placement drives scheduled automatically. | Next.js, NestJS, Neon Postgres |
+| **[NoDue Portal](https://noc-portal-self.vercel.app/)** | Student clearance | Replaced paper signatures at MIT Mysore with a six-stage clearance flow and online fee payment. | Next.js, PostgreSQL, HDFC gateway |
+| **[Jnanashodha](https://mitm-rd.vercel.app/)** | Doctoral research | Takes Ph.D. candidates from an eight-stage application through to thesis, with a dashboard for each of five roles. | React, Tailwind CSS |
+| **[PetCommunity](https://vovalyx.in/products.html)** | Pet platform | One home for pet parents: matchmaking, a verified vet network and an encyclopedia of breeds. | A Vovalyx product |
+| **[Liltwise](https://github.com/Bhavish-S/Liltwise)** | Applied AI | Generates text and audio together for faster content work. | TypeScript, React, AI APIs |
+| **[Inklly](https://github.com/Bhavish-S/Inklly)** | Publishing | A fast home for technical writing and Markdown documentation. | Next.js, TypeScript, Tailwind CSS |
+| **[Budget Allocator](https://github.com/Bhavish-S/budget-allocator)** | Finance | Simulates zero-based budgets so every amount has a purpose before it is spent. | TypeScript, React |
+| **[Paws & Polish](https://github.com/Bhavish-S/paws-polish)** | Booking SaaS | Bookings, schedules and reminders for professional pet groomers. | TypeScript, Tailwind CSS |
+| **SIEM Dashboard** | Private repository | Correlates logs, tunes alert thresholds and supports incident triage. | Splunk, ELK, Python, Bash |
+| **Pentest Toolkit** | Private repository | Automates reconnaissance and port enumeration for authorised tests. | Python, Nmap, Burp Suite |
+| **[Portfolio](https://iambhavishs.vercel.app/)** | Web | My interactive portfolio. Its source code lives in this repository. | React 19, Vite 8, Tailwind CSS v4 |
+
 </details>
 
-## How it connects
+<br/>
 
-Every line joins a tool to a project that uses it. The map walks through them one at a time.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-5-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5.dark.svg" />
+  <img src="./assets/profile/chapter-5.light.svg" width="100%" alt="Chapter 5: How I build. Security sits inside the pipeline." />
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/pipeline-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/pipeline-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/pipeline.dark.svg" />
+  <img src="./assets/profile/pipeline.light.svg" width="100%" alt="My delivery pipeline: push, static scan, build, live scan, staging, production, with failed scans rejected; and four working principles" />
+</picture>
+
+<br/>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-6-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6.dark.svg" />
+  <img src="./assets/profile/chapter-6.light.svg" width="100%" alt="Chapter 6: Toolkit. What I reach for, and where it is used." />
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/stack-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
+  <img src="./assets/profile/stack.light.svg" width="100%" alt="Toolkit, grouped into intelligence, languages, applications, platform and security" />
+</picture>
+
+Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/map-mobile.dark.svg" />
@@ -84,22 +192,20 @@ Every line joins a tool to a project that uses it. The map walks through them on
   <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
 </picture>
 
-## Stack
+<br/>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
-  <source media="(max-width: 600px)" srcset="./assets/profile/stack-mobile.light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
-  <img src="./assets/profile/stack.light.svg" width="100%" alt="Technical stack, grouped into intelligence, applications, data and platform, and security" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-7-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7.dark.svg" />
+  <img src="./assets/profile/chapter-7.light.svg" width="100%" alt="Chapter 7: Live activity. Redrawn from GitHub every six hours." />
 </picture>
-
-## Activity
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/activity-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/activity.dark.svg" />
-  <img src="./assets/profile/activity.light.svg" width="100%" alt="Live contribution numbers and code by language, refreshed every six hours" />
+  <img src="./assets/profile/activity.light.svg" width="100%" alt="Live contribution numbers, contributions per week and code by language, refreshed every six hours" />
 </picture>
 
 <picture>
@@ -113,7 +219,14 @@ Every line joins a tool to a project that uses it. The map walks through them on
   <img src="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake.svg" width="100%" alt="Animated snake eating Bhavish's GitHub contribution graph" />
 </picture>
 
-## Recognition
+<br/>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/chapter-8-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8.dark.svg" />
+  <img src="./assets/profile/chapter-8.light.svg" width="100%" alt="Chapter 8: Recognition. Credentials you can check." />
+</picture>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/recognition-mobile.dark.svg" />
@@ -122,13 +235,7 @@ Every line joins a tool to a project that uses it. The map walks through them on
   <img src="./assets/profile/recognition.light.svg" width="100%" alt="ISRO Bharatiya Antariksh Hackathon 2026 finalist. Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
 </picture>
 
-<details>
-<summary><b>How this profile works</b></summary>
 <br/>
-
-Everything here is drawn by [one Python file](./tools/profile_art.py), with no trackers and no scripts in your browser. The network in the header is real: 1,961 [trained](./tools/train_network.py) parameters, animated from its own forward passes. The flood scene is a real shortest-path calculation on a made-up road network, repeated as the water rises. GitHub Actions refresh the activity numbers every six hours.
-
-</details>
 
 <a href="mailto:x.bhavish.s@gmail.com"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/closing-mobile.dark.svg" />
@@ -136,3 +243,16 @@ Everything here is drawn by [one Python file](./tools/profile_art.py), with no t
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/closing.dark.svg" />
   <img src="./assets/profile/closing.light.svg" width="100%" alt="Building something that has to work? Write to me." />
 </picture></a>
+
+<details>
+<summary><b>How this page works</b></summary>
+<br/>
+
+Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in your browser.
+
+- **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained.
+- **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
+- **The numbers stay current.** GitHub Actions redraws the activity panel every six hours.
+- **The layer views are illustrations.** They show how each AI system is organised, not its live output.
+
+</details>

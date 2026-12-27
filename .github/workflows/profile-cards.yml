@@ -10,6 +10,7 @@ on:
       - tools/refresh_stats.py
       - tools/profile_art.py
       - tools/network.json
+      - tools/diffusion.json
       - tools/type.json
       - .github/workflows/profile-cards.yml
 

@@ -8,10 +8,11 @@ The network in the header is real: tools/train_network.py trains it, network.jso
 its weights, and every activation drawn comes from a forward pass.
 Type is outlined from Geist and Geist Mono (SIL Open Font License 1.1).
 """
-import heapq
+import base64
 import json
 import math
 import random
+import re
 from html import escape
 from pathlib import Path
 
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'profile'
 KIT = json.loads(Path(__file__).with_name('type.json').read_text(encoding='utf-8'))
 NET = json.loads(Path(__file__).with_name('network.json').read_text(encoding='utf-8'))
+NAME = json.loads(Path(__file__).with_name('diffusion.json').read_text(encoding='utf-8'))
 
 THEMES = {
     'dark': dict(bg='#0B1018', panel='#111824', line='#243044', ink='#EEF3FB', soft='#9AA8BD', dim='#5F6E85', blue='#6EA0FF', deep='#23427F', warm='#FFB454',
@@ -194,39 +196,6 @@ def sample_game():
 
 # ───────────────────────────── panels ─────────────────────────────
 
-def hero(c, mobile=False):
-    title = (f'Bhavish S, AI and software engineer. Behind the name, a neural network with {NET["parameters"]:,} parameters fires layer by layer.')
-    boards = sample_game()
-    if mobile:
-        art, css, pts = network(c, boards, 24, 262, 432, 290, 70)
-        v = Canvas(480, 640, title, css)
-        v.panel(c)
-        v.text(28, 92, 'Bhavish S', 66, c['ink'], 'bold')
-        v.text(30, 136, 'AI and software engineer', 27, c['blue'], 'bold')
-        v.wrap(30, 176, 'I build intelligent software, and I secure what I build.', 21, c['soft'], 420, 29)
-        v.add(art)
-        for n, label in enumerate(('input', '32', '32', 'output')):
-            v.text(24 + 432 * (.1, .4, .67, .89)[n], 588, label, 16, c['soft'], 'mono', 'middle')
-        v.text(240, 616, 'A real network, drawn from its weights', 16, c['soft'], 'sans', 'middle')
-        return v.render()
-    art, css, pts = network(c, boards, 500, 44, 476, 420, 150)
-    v = Canvas(1000, 540, title, css)
-    v.panel(c)
-    v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="730" cy="254" rx="262" ry="250" fill="url(#gl)"/>',
-          ''.join(f'<path d="M{x} 2V538" stroke="{c["line"]}" stroke-width="1" opacity=".35"/>' for x in range(50, 1000, 50)), ''.join(f'<path d="M2 {y}H998" stroke="{c["line"]}" stroke-width="1" opacity=".35"/>' for y in range(40, 540, 50)))
-    v.add(art)
-    v.text(46, 210, 'Bhavish S', 80, c['ink'], 'bold')
-    v.text(50, 266, 'AI and software engineer', 30, c['blue'], 'bold')
-    v.wrap(50, 312, 'I build intelligent software, and I secure what I build.', 21, c['soft'], 330, 30)
-    for n, (label, sub) in enumerate((('input', '18 values'), ('layer 1', '32 neurons'), ('layer 2', '32 neurons'), ('output', '9 values'))):
-        x = 500 + 476 * (.1, .4, .67, .89)[n]
-        v.text(x, 490, label, 14, c['ink'], 'mono', 'middle')
-        v.text(x, 509, sub, 12.5, c['soft'], 'mono', 'middle')
-    v.text(50, 490, f'{NET["parameters"]:,} parameters', 14, c['ink'], 'mono')
-    v.text(50, 509, 'drawn from real weights and activations', 12.5, c['soft'], 'mono')
-    return v.render()
-
-
 def activity(numbers, languages, weeks, mobile=False, theme='dark'):
     """numbers: [(value, label)] x4; languages: [(name, share)] summing to 1; weeks: [(first day, contributions)]."""
     c = THEMES[theme]
@@ -320,47 +289,6 @@ def journey(c, mobile=False):
     return v.render()
 
 
-STACK = [
-    ('Intelligence', ['Python', 'TensorFlow', 'AI APIs', 'NetworkX', 'GeoPandas']),
-    ('Applications', ['TypeScript', 'React', 'Next.js', 'Express', 'Tailwind CSS', 'Vite']),
-    ('Data and platform', ['PostgreSQL', 'Supabase', 'Docker', 'Linux', 'GitHub Actions', 'Vercel']),
-    ('Security', ['Burp Suite', 'Metasploit', 'Wireshark', 'Nmap', 'Splunk', 'Kali Linux']),
-]
-
-
-def stack(c, mobile=False):
-    title = 'Technical stack. ' + ' '.join(f'{k}: {", ".join(v)}.' for k, v in STACK)
-    width, m = (480, 24) if mobile else (1000, 40)
-    size, pad, tall = (17, 13, 38) if mobile else (15.5, 14, 36)
-    v = Canvas(width, 10, title)
-    rows, y = [], 30
-    for name, items in STACK:
-        left = m if mobile else 250
-        x, top = left, y + (34 if mobile else 0)
-        chips = []
-        for item in items:
-            w = v.measure(item, size) + 2 * pad
-            if x + w > width - m:
-                x, top = left, top + tall + 9
-            chips.append((x, top, w, item))
-            x += w + 9
-        rows.append((name, y, chips))
-        y = top + tall + (30 if mobile else 34)
-    v.height = y - (6 if mobile else 6)
-    v.panel(c)
-    for i, (name, top, chips) in enumerate(rows):
-        if i:
-            v.add(f'<path d="M{m} {top - 17}H{width - m}" stroke="{c["line"]}"/>')
-        v.text(m, top + (18 if mobile else 25), name, 19, c['ink'], 'bold')
-        for x, cy, w, item in chips:
-            v.add(f'<rect x="{x:.1f}" y="{cy}" width="{w:.1f}" height="{tall}" rx="8" fill="{c["panel"]}" stroke="{c["line"]}" stroke-width="1.2"/>')
-            v.text(x + pad, cy + tall / 2 + size * .35, item, size, c['ink'] if i else c['blue'])
-    return v.render()
-
-
-# ───────────────────────────── project cards ─────────────────────────────
-
-# slug: name, status, description, built with, columns of the system diagram, highlighted node
 PROJECTS = {
     'route': ('Route Resilience', 'ISRO BAH 2026 finalist', 'Models which roads a flood will cut, then finds the evacuation routes that survive.', 'Python, GeoPandas, NetworkX',
               [['satellite', 'road data'], ['graph', 'flood risk'], ['safe route']], 'safe route'),
@@ -368,15 +296,15 @@ PROJECTS = {
                  [['leaf photo'], ['vision model'], ['disease', 'treatment']], 'vision model'),
     'claim': ('Claim_Ai', 'Applied AI', 'Reads insurance documents, triages the claim and flags what breaks policy.', 'TypeScript, Next.js, AI APIs',
               [['claim', 'documents'], ['OCR', 'triage'], ['decision', 'anomaly']], 'triage'),
-    'uniconv': ('UniConv', 'Live', 'Converts files inside the browser with AES-256 encryption. Nothing is kept on a server.', 'Next.js, TypeScript, WebAssembly',
+    'uniconv': ('UniConv', 'Live', 'Converts files inside the browser with AES-256 encryption. Nothing is kept on a server.', 'React, Supabase',
                 [['any file'], ['WebAssembly'], ['PDF', 'image', 'more']], 'WebAssembly'),
-    'acadops': ('AcadOps ERP', 'Live', 'Runs academic operations with fine-grained roles, faculty workloads and policy tracking.', 'React, Vite, Supabase',
+    'acadops': ('AcadOps ERP', 'Live', 'Runs academic operations with fine-grained roles, faculty workloads and policy tracking.', 'Next.js, Express, PostgreSQL',
                 [['admin', 'faculty', 'student'], ['access roles'], ['workload', 'policy']], 'access roles'),
-    'placepro': ('MITM PlacePro', 'In use on campus', 'Runs placement drives: who is eligible, who applied, who got hired.', 'TypeScript, React, PostgreSQL',
+    'placepro': ('MITM PlacePro', 'In use on campus', 'Runs placement drives: who is eligible, who applied, who got hired.', 'Next.js, NestJS, PostgreSQL',
                  [['students', 'companies'], ['eligibility'], ['drives', 'offers']], 'eligibility'),
-    'nodue': ('NoDue Portal', 'In use on campus', 'Replaced paper signatures for student clearance across every department.', 'React, Node.js, Firebase',
+    'nodue': ('NoDue Portal', 'In use on campus', 'Replaced paper signatures for student clearance across every department.', 'Next.js, PostgreSQL',
               [['student'], ['library', 'labs', 'accounts'], ['cleared']], 'cleared'),
-    'jnanashodha': ('Jnanashodha', 'Live', 'Takes doctoral candidates from admission through to thesis evaluation.', 'Maharaja Research Foundation',
+    'jnanashodha': ('Jnanashodha', 'Live', 'Takes doctoral candidates from admission through to thesis evaluation.', 'React, Tailwind CSS',
                     [['admission'], ['tracking', 'review'], ['thesis']], 'thesis'),
     'petcommunity': ('PetCommunity', 'Vovalyx product', 'Matches pets, connects verified vets and catalogues breeds.', 'Consumer platform',
                      [['owners', 'vets'], ['matching'], ['care', 'breeds']], 'matching'),
@@ -423,196 +351,404 @@ def card(c, slug):
     return v.render()
 
 
-# ───────────────────────────── case studies ─────────────────────────────
-# Each scene is drawn in a 560 x 380 box. Looping scenes fade between phases; without
-# animation the last phase stays on show.
+# ───────────────────────────── the header ─────────────────────────────
 
-def phases(count, seconds, prefix):
-    step = 100 / count
-    css = ''
-    for i in range(count):
-        a, b = i * step, (i + 1) * step
-        stops = f'0%,{max(0, a - 2):.1f}%{{opacity:0}}{a:.1f}%,{b - 2:.1f}%{{opacity:1}}{b:.1f}%,100%{{opacity:0}}' if i else f'0%,{b - 2:.1f}%{{opacity:1}}{b:.1f}%,98%{{opacity:0}}100%{{opacity:1}}'
-        css += f'.{prefix}{i}{{opacity:{int(i == count - 1)};animation:{prefix}{i} {count * seconds}s linear infinite}}@keyframes {prefix}{i}{{{stops}}}'
-    return css
-
-
-def shortest(nodes, roads, start, goal):
-    best, queue = {start: (0, None)}, [(0, start)]
-    while queue:
-        d, a = heapq.heappop(queue)
-        if a == goal:
-            break
-        for b in roads.get(a, ()):
-            step = d + math.dist(nodes[a], nodes[b])
-            if b not in best or step < best[b][0]:
-                best[b] = (step, a)
-                heapq.heappush(queue, (step, b))
-    route, a = [], goal
-    while a is not None:
-        route.append(a)
-        a = best[a][1]
-    return best[goal][0], route[::-1]
-
-
-def shore(angle, q):
-    """Distance from a pool's centre to its uneven edge."""
-    return q * (1 + .11 * math.sin(3 * angle + q) + .06 * math.sin(5 * angle + 2 * q) + .03 * math.sin(9 * angle))
-
-
-def pool_path(x, y, q):
-    pts = [(x + shore(a * math.pi / 24, q) * math.cos(a * math.pi / 24), y + shore(a * math.pi / 24, q) * math.sin(a * math.pi / 24)) for a in range(48)]
-    return 'M' + 'L'.join(f'{a:.0f} {b:.0f}' for a, b in pts) + 'z'
-
-
-def flood_scene(v, c, ox, oy, k):
-    """A small road network. The flood grows in four steps and Dijkstra reroutes after each one."""
-    r = random.Random(12)
-    cols, rows = 11, 7
-    P = {(i, j): (28 + i * 50 + r.uniform(-11, 11), 34 + j * 50 + r.uniform(-10, 10)) for i in range(cols) for j in range(rows)}
-    links = [((i, j), (i + di, j + dj)) for i in range(cols) for j in range(rows) for di, dj in ((1, 0), (0, 1), (1, 1)) if (i + di, j + dj) in P and (di + dj < 2 or r.random() < .22)]
-    links = [e for e in links if r.random() > .07]
-    start, goal, out = (0, 5), (10, 1), []
-    pools = [[], [(250, 210, 62)], [(250, 210, 88), (330, 130, 52)], [(245, 205, 104), (335, 130, 84), (415, 235, 46)]]
-    first = None
-    for n, pool in enumerate(pools):
-        under = lambda px, py: any(math.dist((px, py), (x, y)) < shore(math.atan2(py - y, px - x), q) for x, y, q in pool)
-        wet = lambda a, b: any(under(P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t) for t in (0, .2, .4, .6, .8, 1))
-        open_, cut = [e for e in links if not wet(*e)], [e for e in links if wet(*e)]
-        roads = {}
-        for a, b in open_:
-            roads.setdefault(a, []).append(b)
-            roads.setdefault(b, []).append(a)
-        length, route = shortest(P, roads, start, goal)
-        first = first or length
-        line = lambda es: ''.join(f'M{P[a][0]:.0f} {P[a][1]:.0f}L{P[b][0]:.0f} {P[b][1]:.0f}' for a, b in es)
-        d = 'M' + 'L'.join(f'{P[a][0]:.0f} {P[a][1]:.0f}' for a in route)
-        out.append(f'<g class="fl{n}">' + ''.join(f'<g fill="{c["blue"]}" opacity="{o}">' + ''.join(f'<path d="{pool_path(x, y, q * f)}"/>' for x, y, q in pool) + '</g>' for f, o in ((1, .2), (.8, .13), (.55, .13))) + f'<path d="{line(open_)}" stroke="{c["dim"]}" stroke-width="1.6" opacity=".75"/><path d="{line(cut)}" stroke="{c["blue"]}" stroke-width="1.4" stroke-dasharray="2 6" opacity=".8"/>'
-                   f'<path d="{d}" stroke="{c["warm"]}" stroke-width="9" opacity=".22" fill="none" stroke-linejoin="round"/><path d="{d}" stroke="{c["warm"]}" stroke-width="3.6" fill="none" stroke-linejoin="round"/>'
-                   f'<path class="f" d="{d}" stroke="{c["bg"]}" stroke-width="1.6" fill="none"/></g>')
-        out.append((n, len(cut), length / first))
-    v.add(f'<g transform="translate({ox} {oy}) scale({k})">', *[o for o in out if isinstance(o, str)])
-    for a, name in ((start, 'start'), (goal, 'shelter')):
-        x, y = P[a]
-        v.add(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="9" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="4"/>')
-    for n, cut, ratio in (o for o in out if not isinstance(o, str)):
-        v.add(f'<g class="fl{n}">')
-        v.text(20, 372, 'All roads open' if not cut else f'{cut} roads cut', 17, c['ink'], 'mono')
-        v.text(540, 372, 'shortest route' if ratio < 1.001 else f'rerouted, {100 * (ratio - 1):.0f}% longer', 17, c['warm'], 'mono', 'end')
-        v.add('</g>')
-    v.add('</g>')
-    return phases(4, 3.2, 'fl')
+def hero(c, mobile=False):
+    """Random points become a name. Every curve is one point's path through a real diffusion sampler."""
+    spec = NAME['phone' if mobile else 'wide']
+    v = Canvas(480 if mobile else 1000, 620 if mobile else 580, 'Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build. '
+               f'Animation: {len(spec["paths"]):,} points of random noise are denoised into the name.')
+    v.panel(c)
+    W_, H_ = v.width, v.height
+    groups = [''] * 8
+    for i, p in enumerate(spec['paths']):
+        d = f'M{p[0][0]} {p[0][1]}' + 'l' + ' '.join(f'{b[0] - a[0]} {b[1] - a[1]}' for a, b in zip(p, p[1:]))
+        groups[i % 8] += f'<path d="{d}" pathLength="100"/>'
+    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
+          f'<linearGradient id="fd" x2="0" y2="1"><stop stop-color="{c["bg"]}" stop-opacity="0"/><stop offset=".6" stop-color="{c["bg"]}" stop-opacity=".9"/><stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
+          f'<g clip-path="url(#k)"><ellipse cx="{W_ / 2}" cy="{spec["y"] - spec["size"] * .3:.0f}" rx="{W_ * .5}" ry="{H_ * .42:.0f}" fill="url(#gl)"/>'
+          f'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="q" stroke="{c["blue"]}" stroke-width=".8" stroke-opacity="{.2 if c["bg"] < "#8" else .26}">'
+          + ''.join(f'<g id="q{i}">{g}</g>' for i, g in enumerate(groups)) + '</g></g>')
+    fade = 400 if not mobile else 330
+    v.add(f'<rect y="{fade}" width="{W_}" height="{H_ - fade}" fill="url(#fd)"/><g class="nm">')
+    v.text(spec['x'], spec['y'], 'Bhavish S', spec['size'], c['ink'], 'bold')
+    dot = 4.2 if not mobile else 3
+    v.add('</g><g fill="none" stroke-linecap="round">')
+    # The same curves again, drawn as one round dot each that travels from noise to name.
+    for i, g in enumerate(groups):
+        v.add(f'<g class="dt" style="animation-delay:{i * .09:.2f}s" stroke="{c["warm"] if i == 3 else c["blue"]}" stroke-width="{dot}">{g}</g>')
+    v.add('</g></g>')
+    # 13 seconds: gather, hold the solid name, scatter.
+    v.css = ('.dt{stroke-dasharray:0 200;stroke-dashoffset:-99.6;opacity:0;animation:dt 13s infinite backwards}'
+             '@keyframes dt{0%{stroke-dashoffset:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.15,1)}34%{stroke-dashoffset:-99.6;opacity:1}40%{opacity:0}89%{stroke-dashoffset:-99.6;opacity:0}91%{stroke-dashoffset:-99.6;opacity:1;animation-timing-function:cubic-bezier(.6,0,.6,1)}100%{stroke-dashoffset:0;opacity:1}}'
+             '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
+    count = f'{len(spec["paths"]):,}'
+    if mobile:
+        v.text(30, 420, 'AI and software engineer', 29, c['blue'], 'bold')
+        v.wrap(30, 460, 'I build intelligent software, and I secure what I build.', 21, c['soft'], 420, 29)
+        v.wrap(30, 550, f'{count} points of random noise, denoised into a name by a real diffusion sampler', 14.5, c['dim'], 420, 21, 'mono')
+        return v.render()
+    v.text(66, 452, 'AI and software engineer', 36, c['blue'], 'bold')
+    v.text(67, 490, 'I build intelligent software, and I secure what I build.', 21, c['soft'])
+    v.add(f'<path d="M66 520H934" stroke="{c["line"]}"/>')
+    v.text(66, 548, f'{count} points of random noise, denoised into a name', 14, c['soft'], 'mono')
+    v.text(934, 548, 'real diffusion sampler', 14, c['dim'], 'mono', 'end')
+    return v.render()
 
 
-def leaf_scene(v, c, ox, oy, k):
-    """A leaf, scanned cell by cell; warmer cells are where the lesions are."""
-    r = random.Random(3)
-    outline_ = 'M58 206C84 96 214 26 336 52C424 70 480 128 520 176C470 236 420 322 306 338C180 352 84 306 58 206z'
-    veins = 'M20 214Q60 208 100 204Q300 186 520 176'
-    small = ''
-    for i in range(1, 9):
-        x, y = 62 + i * 46, 208 - i * 3.6
-        for side in (-1, 1):
-            reach = side * 168
-            tip = (x + 104, y + reach)
-            veins += f'M{x} {y:.0f}Q{x + 26} {y + reach * .42:.0f} {tip[0]} {tip[1]:.0f}'
-            for t in (.16, .3, .44, .58):
-                u = 1 - t
-                vx, vy = u * u * x + 2 * u * t * (x + 26) + t * t * tip[0], u * u * y + 2 * u * t * (y + reach * .42) + t * t * tip[1]
-                small += f'M{vx:.0f} {vy:.0f}q{16} {side * 1} {27} {side * 9}M{vx:.0f} {vy:.0f}q-9 {side * 9} -10 {side * 22}'
-    spots = [(212, 138, 24), (330, 232, 30), (392, 150, 17)]
-    v.add(f'<g transform="translate({ox} {oy}) scale({k})"><clipPath id="lf"><path d="{outline_}"/></clipPath><path d="{outline_}" fill="{c["deep"]}" fill-opacity=".55" stroke="{c["blue"]}" stroke-width="2.4"/><path d="M20 214Q40 210 62 207" stroke="{c["blue"]}" stroke-width="5" stroke-linecap="round" fill="none"/><g clip-path="url(#lf)" fill="none" stroke="{c["blue"]}"><path d="{small}" stroke-width="1" opacity=".35"/><path d="{veins}" stroke-width="1.8" opacity=".7"/></g>')
-    for x, y, q in spots:
-        pts = [(x + q * r.uniform(.75, 1.15) * math.cos(a * .628), y + q * r.uniform(.75, 1.1) * math.sin(a * .628)) for a in range(10)]
-        v.add(f'<path d="M{"L".join(f"{a:.0f} {b:.0f}" for a, b in pts)}z" fill="{c["warm"]}" stroke="{c["warm"]}" stroke-width="12" stroke-linejoin="round" opacity=".42"/><path d="M{"L".join(f"{x + (a - x) * .55:.0f} {y + (b - y) * .55:.0f}" for a, b in pts)}z" fill="{c["bg"]}" stroke="{c["bg"]}" stroke-width="6" stroke-linejoin="round" opacity=".5"/>')
-    size, cells = 22, ''
-    for gx in range(20):
-        for gy in range(14):
-            x, y = 58 + gx * size, 42 + gy * size
-            heat = max(math.exp(-((x + 11 - sx) ** 2 + (y + 11 - sy) ** 2) / (1.3 * q * q)) for sx, sy, q in spots)
-            if heat > .1:
-                cells += f'<rect class="ce" style="animation-delay:{gx * .11:.2f}s" x="{x + 1}" y="{y + 1}" width="{size - 2}" height="{size - 2}" rx="3" fill="{c["warm"]}" opacity="{.12 + .7 * heat:.2f}"/>'
-    v.add(f'<g clip-path="url(#lf)">{cells}</g><g class="sc"><path d="M58 26V356" stroke="{c["ink"]}" stroke-width="2"/><path d="M58 26V356" stroke="{c["blue"]}" stroke-width="16" opacity=".18"/></g>')
-    for i, (x, y, q) in enumerate(spots):
-        b = q * 1.55
-        v.add(f'<path d="M{x - b:.0f} {y - b + 11:.0f}v-11h11M{x + b - 11:.0f} {y - b:.0f}h11v11M{x + b:.0f} {y + b - 11:.0f}v11h-11M{x - b + 11:.0f} {y + b:.0f}h-11v-11" fill="none" stroke="{c["ink"]}" stroke-width="2.4"/>')
-    v.text(20, 372, 'scan', 17, c['soft'], 'mono')
-    v.text(280, 372, 'locate', 17, c['soft'], 'mono', 'middle')
-    v.text(540, 372, 'diagnose', 17, c['warm'], 'mono', 'end')
-    v.add('</g>')
-    return ('.sc{animation:sc 5s cubic-bezier(.4,0,.6,1) infinite alternate}@keyframes sc{to{transform:translateX(446px)}}'
-            '.ce{animation:ce 5s ease-in-out infinite alternate}@keyframes ce{0%{opacity:.1}}')
+def chapter(c, number, heading, line, mobile=False):
+    """A numbered divider with interfering waves; every chapter has its own frequencies."""
+    W_, H_ = (480, 104) if mobile else (1000, 128)
+    v = Canvas(W_, H_, f'Chapter {number}. {heading}. {line}')
+    left, mid, k = (318, 34, .5) if mobile else (520, H_ / 2, 1)
+    a, b = 1.2 + number * .37, 2.9 + (number * 1.7) % 2.3
+    v.add(f'<linearGradient id="w"><stop stop-color="{c["blue"]}" stop-opacity="0"/><stop offset=".55" stop-color="{c["blue"]}"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity=".25"/></linearGradient>')
+    for i in range(18):
+        pts = []
+        for n in range(25):
+            t = n / 24
+            swell = math.sin(math.pi * min(1, t * 1.05)) ** 1.4
+            y = mid + k * swell * (math.sin(t * a * math.pi * 2 + i * .13) * 24 + math.sin(t * b * math.pi + i * .24) * (i - 8.5) * 2.7)
+            pts.append((left + t * (W_ - left - 6), y))
+        d = f'M{pts[0][0]:.0f} {pts[0][1]:.1f}' + ''.join(f'L{x:.0f} {y:.1f}' for x, y in pts[1:])
+        v.add(f'<path d="{d}" fill="none" stroke="url(#w)" stroke-width="1.1" opacity=".5"/>' + (f'<path class="s" style="animation-delay:{i * .21:.2f}s" d="{d}" pathLength="100" fill="none" stroke="{c["warm"] if i == 9 else c["blue"]}" stroke-width="2.2" stroke-linecap="round"/>' if i % 3 == 0 else ''))
+    v.css = '.s{stroke-dasharray:5 195;stroke-dashoffset:5;animation:s 4.2s linear infinite backwards}@keyframes s{to{stroke-dashoffset:-100}}'
+    size = 58 if mobile else 78
+    v.text(2, H_ - (30 if mobile else 32), f'0{number}', size, c['blue'], 'bold')
+    x = 88 if mobile else 122
+    v.text(x, H_ - (54 if mobile else 64), heading, 25 if mobile else 35, c['ink'], 'bold')
+    v.text(x + 1, H_ - (30 if mobile else 34), line, 14.5 if mobile else 18, c['soft'])
+    v.add(f'<path d="M0 {H_ - 1}H{W_}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    return v.render()
 
 
-def claim_scene(v, c, ox, oy, k):
-    """Fields read from a document, checked against policy one by one."""
-    v.add(f'<g transform="translate({ox} {oy}) scale({k})">')
-    for i in (2, 1, 0):
-        v.add(f'<rect x="{26 + i * 12}" y="{36 - i * 11}" width="214" height="306" rx="9" fill="{c["panel"]}" stroke="{c["line"]}" stroke-width="1.6"/>')
-    v.add(f'<rect x="46" y="58" width="92" height="11" rx="3" fill="{c["soft"]}"/><circle cx="212" cy="66" r="13" fill="none" stroke="{c["line"]}" stroke-width="3"/>')
-    fields = [('policy number', 92, 116, True), ('incident date', 146, 84, True), ('hospital bill', 200, 132, True), ('amount claimed', 276, 104, False)]
-    for y in (112, 124, 166, 178, 222, 234, 246, 298, 310):
-        v.add(f'<path d="M46 {y}H{180 + (y * 37) % 42}" stroke="{c["line"]}" stroke-width="5" stroke-linecap="round"/>')
-    for i, (name, y, w, good) in enumerate(fields):
-        tone, ty = c['blue'] if good else c['warm'], 40 + i * 78
-        d = f'M{46 + w} {y + 6}C{270} {y + 6} {262} {ty + 29} 306 {ty + 29}'
-        v.add(f'<rect x="42" y="{y - 5}" width="{w + 4}" height="20" rx="4" fill="{tone}" fill-opacity=".22" stroke="{tone}" stroke-width="1.6"/><path d="M50 {y + 5}h{w - 14}" stroke="{tone}" stroke-width="5" stroke-linecap="round"/>'
-              f'<path d="{d}" fill="none" stroke="{c["line"]}" stroke-width="2"/><path class="f" d="{d}" fill="none" stroke="{tone}" stroke-width="2"/>'
-              f'<rect x="306" y="{ty}" width="234" height="58" rx="10" fill="{c["bg"]}" stroke="{tone}" stroke-width="{1.4 if good else 2.4}"/>')
-        v.text(322, ty + 25, name, 17, c['ink'], 'mono')
-        v.text(322, ty + 46, 'checks out' if good else 'needs a human', 15, c['soft'] if good else c['warm'])
-        mark = f'M506 {ty + 30}l7 7 12-15' if good else f'M516 {ty + 18}v14M516 {ty + 40}v1'
-        v.add(f'<path class="{"" if good else "p"}" d="{mark}" fill="none" stroke="{tone}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>')
-    v.text(20, 372, 'read', 17, c['soft'], 'mono')
-    v.text(280, 372, 'extract', 17, c['soft'], 'mono', 'middle')
-    v.text(540, 372, 'triage', 17, c['warm'], 'mono', 'end')
-    v.add('</g>')
-    return ''
+CHAPTERS = [
+    ('Who I am', 'Engineer, founder-side operator, student'),
+    ('The route so far', 'From a first commit to a national final'),
+    ('AI systems', 'Three problems, opened up layer by layer'),
+    ('Products in use', 'Shipped with Vovalyx, for real people'),
+    ('How I build', 'Security sits inside the pipeline'),
+    ('Toolkit', 'What I reach for, and where it is used'),
+    ('Live activity', 'Redrawn from GitHub every six hours'),
+    ('Recognition', 'Credentials you can check'),
+]
+
+FACTS = [
+    ('Role', 'AI and software engineer', ''),
+    ('Company', 'CFO, CRO and Security Lead', 'Vovalyx, custom software studio'),
+    ('Degree', 'B.E. Computer Science', 'MIT Mysore, 2023 to 2027'),
+    ('Focus', 'Applied AI, full-stack, security', 'From model to hardened deployment'),
+    ('Based in', 'Mysore, India', 'Open to roles and collaboration'),
+]
 
 
-CASES = {
-    'route': (flood_scene, 'When a flood cuts the road, find the next one.',
-              'Turns satellite road data into a graph, predicts which links a flood will take out, and keeps recalculating a safe way through.',
-              'A road network where a flood spreads in four steps and the evacuation route is recalculated each time'),
-    'leafcure': (leaf_scene, 'Photograph a leaf. Get a diagnosis.',
-                 'A farmer photographs a leaf. A vision model finds the diseased tissue, names the problem and suggests a treatment.',
-                 'A leaf being scanned, with the diseased areas highlighted'),
-    'claim': (claim_scene, 'Reads the paperwork so people can judge.',
-              'Pulls the facts out of insurance documents, checks each one against the policy, and sends only the doubtful ones to a person.',
-              'A claim document with four fields extracted; three check out and one is flagged for a person'),
+def whoami(c, mobile=False):
+    title = 'About Bhavish S. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d in FACTS)
+    boards = sample_game()
+    art, css, _ = network(c, boards, *((24, 16, 432, 290, 70) if mobile else (520, 36, 460, 410, 150)))
+    v = Canvas(480, 760, title, css) if mobile else Canvas(1000, 520, title, css)
+    v.panel(c)
+    if not mobile:
+        v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".18"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="745" cy="240" rx="250" ry="235" fill="url(#gl)"/>')
+    v.add(art)
+    v.text(*((240, 336) if mobile else (745, 482)), f'A working network: {NET["parameters"]:,} trained parameters', 15, c['soft'], 'sans', 'middle')
+    y, x = (386, 28) if mobile else (68, 46)
+    for i, (label, main_, sub) in enumerate(FACTS):
+        if i:
+            v.add(f'<path d="M{x} {y - 32}H{452 if mobile else 480}" stroke="{c["line"]}"/>')
+        v.text(x, y, label, 15.5, c['warm'])
+        v.text(x + 104, y, main_, 20.5, c['ink'], 'bold')
+        if sub:
+            v.text(x + 104, y + 25, sub, 16, c['soft'])
+        y += (62 if not sub else 88) + (6 if not mobile else -4)
+    return v.render()
+
+
+# ───────────────────────────── systems, taken apart ─────────────────────────────
+
+def plate(c, kind, seed):
+    """The surface of one layer, drawn flat in a 200 x 200 square."""
+    r, out = random.Random(seed), ''
+    if kind == 'pixels':
+        for i in range(12):
+            for j in range(12):
+                level = .5 + .5 * math.sin(i * .55 + seed) * math.cos(j * .5 + i * .2)
+                out += f'<rect x="{10 + i * 15}" y="{10 + j * 15}" width="13.6" height="13.6" fill="{c["blue"]}" opacity="{max(.06, min(.95, level * .75 + r.uniform(-.14, .14))):.2f}"/>'
+    elif kind == 'matrix':
+        for i in range(12):
+            for j in range(i + 1):
+                if i == j or r.random() < .34:
+                    tone = c['ink'] if i == j else c['blue']
+                    for a, b in {(i, j), (j, i)}:
+                        out += f'<circle cx="{17 + a * 15}" cy="{17 + b * 15}" r="{4.6 if i == j else 5.4}" fill="{tone}" opacity="{.5 if i == j else .95}"/>'
+    elif kind == 'heat':
+        spots = [(r.uniform(40, 160), r.uniform(40, 160), r.uniform(26, 44)) for _ in range(3)]
+        for i in range(12):
+            for j in range(12):
+                x, y = 17 + i * 15, 17 + j * 15
+                heat = max(math.exp(-((x - a) ** 2 + (y - b) ** 2) / (q * q)) for a, b, q in spots)
+                out += f'<rect class="p" style="animation-delay:{(i + j) * .07:.2f}s" x="{x - 6.8}" y="{y - 6.8}" width="13.6" height="13.6" rx="2" fill="{c["warm"] if heat > .35 else c["blue"]}" opacity="{max(.13, heat):.2f}"/>'
+    elif kind == 'text':
+        for i in range(10):
+            x = 16
+            while x < 170:
+                w = r.choice((14, 22, 30, 44))
+                w = min(w, 184 - x)
+                hot = r.random() < .16
+                out += f'<rect x="{x}" y="{18 + i * 17}" width="{w}" height="8" rx="3" fill="{c["warm"] if hot else c["blue"]}" opacity="{.95 if hot else .5}"/>'
+                x += w + 7
+    elif kind == 'features':
+        for a in range(3):
+            for b in range(3):
+                f, g = r.uniform(.4, 1.5), r.uniform(.4, 1.5)
+                for i in range(5):
+                    for j in range(5):
+                        out += f'<rect x="{12 + a * 60 + i * 11}" y="{12 + b * 60 + j * 11}" width="10" height="10" fill="{c["blue"]}" opacity="{.12 + .8 * abs(math.sin(i * f + a) * math.cos(j * g + b)):.2f}"/>'
+    elif kind == 'bars':
+        for i in range(8):
+            h = 150 * (1 if i == 5 else r.uniform(.12, .5))
+            out += f'<rect x="{17 + i * 21.5}" y="{182 - h:.0f}" width="15" height="{h:.0f}" rx="3" fill="{c["warm"] if i == 5 else c["blue"]}" opacity="{1 if i == 5 else .7}"/>'
+    elif kind == 'answer':
+        out = f'<circle cx="100" cy="100" r="76" fill="none" stroke="{c["warm"]}" stroke-width="2" opacity=".5"/><circle class="p" cx="100" cy="100" r="58" fill="{c["warm"]}" opacity=".25"/><circle cx="100" cy="100" r="40" fill="{c["warm"]}"/><path d="M90 110L110 116L98 74" fill="none" stroke="{c["bg"]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
+    return out
+
+
+# Layers run from what goes in (bottom of the stack) to what comes out (top).
+SYSTEMS = {
+    'route': ('Satellites see the roads. This finds the ones that survive.',
+              'Built for the ISRO Bharatiya Antariksh Hackathon 2026, where it reached the final. It treats a road network as a graph, scores how exposed each link is to flooding, and recalculates evacuation routes as links fail.',
+              [('Satellite imagery', 'Raw road and terrain data', 'pixels'), ('Road graph', 'Junctions and links as a matrix', 'matrix'), ('Flood exposure', 'Risk scored link by link', 'heat'), ('Evacuation plan', 'The safest path still open', 'answer')]),
+    'leafcure': ('A photo goes in. A treatment plan comes out.',
+                 'Plant disease costs farmers harvests because diagnosis comes late. LeafCure runs a photo through a vision model, identifies the disease and recommends what to do about it.',
+                 [('Photo', 'Taken in the field', 'pixels'), ('Feature maps', 'Texture, colour and edges', 'features'), ('Diagnosis', 'Each disease gets a probability', 'bars'), ('Treatment', 'What to do next', 'answer')]),
+    'claim': ('It reads the paperwork, so people can make the call.',
+              'Insurance claims arrive as stacks of documents. Claim_Ai extracts the facts with OCR, checks them against the policy and surfaces what looks wrong, so reviewers spend their time on judgement and not on reading.',
+              [('Documents', 'Forms, bills and reports', 'text'), ('Extracted facts', 'Read by OCR and structured', 'matrix'), ('Anomaly check', 'Compared with the policy', 'heat'), ('Triage', 'Ready for a decision', 'answer')]),
 }
 
 
-def case(c, slug, mobile=False):
+def system(c, slug, mobile=False):
+    """An exploded view: the layers of a system lifted apart, with data rising through them."""
     name, status, _, built, *_ = PROJECTS[slug]
-    scene, head, about, alt = CASES[slug]
-    title = f'{name}. {status}. {head} {about} Built with {built}. Illustration: {alt}.'
-    v = Canvas(480, 640, title) if mobile else Canvas(1000, 430, title)
+    head, about, layers = SYSTEMS[slug]
+    title = f'{name}. {status}. {head} {about} Built with {built}. Layers: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in layers) + '.'
+    v = Canvas(480, 900, title) if mobile else Canvas(1000, 560, title)
     v.panel(c)
-    x, y, w = (28, 0, 424) if mobile else (404, 0, 0)
-    if mobile:
-        v.add(f'<path d="M1.5 330V17A15.5 15.5 0 0 1 17 1.5H463A15.5 15.5 0 0 1 478.5 17V330z" fill="{c["panel"]}"/><path d="M1 330H479" stroke="{c["line"]}" stroke-width="1.5"/>')
-        v.css = scene(v, c, 16, 14, .8)
-        tx, ty, tw = 28, 378, 424
-    else:
-        v.add(f'<path d="M398 1.5H983A15.5 15.5 0 0 1 998.5 17V413A15.5 15.5 0 0 1 983 428.5H398z" fill="{c["panel"]}"/><path d="M398 1V429" stroke="{c["line"]}" stroke-width="1.5"/>')
-        v.css = scene(v, c, 420, 24, 1)
-        tx, ty, tw = 40, 74, 326
-    v.text(tx, ty, name, 34 if not mobile else 32, c['ink'], 'bold')
-    v.text(tx + 1, ty + 28, status, 17, c['warm'])
-    end = v.wrap(tx, ty + (76 if not mobile else 66), head, 22, c['ink'], tw, 29, 'bold')
-    v.wrap(tx, end + 8, about, 17.5, c['soft'], tw, 26)
-    v.text(tx, 612 if mobile else 392, built, 14.5, c['soft'], 'mono')
-    ax, ay = (440, 372) if mobile else (356, 66)
-    v.add(f'<path d="M{ax - 6} {ay}l14-14m-12 0h12v12" fill="none" stroke="{c["soft"]}" stroke-width="2.2"/>')
+    k, gap = (.84, 82) if mobile else (.98, 103)
+    ax, ay = .866 * k, .46 * k
+    cx, top = (160, 40) if mobile else (608, 40)
+    half = 200 * ay
+    v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="{cx}" cy="{top + half + gap * 1.5:.0f}" rx="{230 * k:.0f}" ry="{250 * k:.0f}" fill="url(#gl)"/>')
+    at = lambda level: top + (3 - level) * gap
+    for level, (label, sub, kind) in enumerate(layers):
+        y, last = at(level), level == 3
+        tone = c['warm'] if last else c['blue']
+        if level:  # signals rising from the layer below
+            for n, (a, b) in enumerate(((.18, .18), (.5, .5), (.82, .82), (.18, .82), (.82, .18), (.35, .6), (.65, .35))):
+                px, py = cx + (a - b) * 200 * ax, (a + b) * 200 * ay
+                v.add(f'<path d="M{px:.0f} {at(level - 1) + py:.0f}V{y + py:.0f}" stroke="{c["blue"]}" stroke-width="1" opacity=".35"/><path class="u" style="animation-delay:{(n * .37 + level * .3) % 1.8:.2f}s" d="M{px:.0f} {at(level - 1) + py:.0f}V{y + py:.0f}" pathLength="100" stroke="{tone}" stroke-width="3" stroke-linecap="round"/>')
+        corner = lambda a, b: f'{cx + (a - b) * 200 * ax:.1f} {y + (a + b) * 200 * ay:.1f}'
+        v.add(f'<g class="fl" style="animation-delay:{-level * .9:.1f}s"><path d="M{corner(0, 1)}L{corner(1, 1)}L{corner(1, 0)}v7L{cx} {y + 2 * half + 7:.1f}L{cx - 200 * ax:.1f} {y + half + 7:.1f}z" fill="{tone}" opacity=".5"/>'
+              f'<path d="M{corner(0, 0)}L{corner(1, 0)}L{corner(1, 1)}L{corner(0, 1)}z" fill="{c["panel"]}" fill-opacity=".93" stroke="{tone}" stroke-width="1.6" stroke-linejoin="round"/>'
+              f'<g transform="matrix({ax:.3f} {ay:.3f} {-ax:.3f} {ay:.3f} {cx} {y})">{plate(c, kind, level + len(slug))}</g></g>')
+        lx, ly = cx + 200 * ax, y + half
+        tx = lx + (22 if mobile else 44)
+        v.add(f'<path d="M{lx + 5:.0f} {ly:.0f}H{tx - 8:.0f}" stroke="{tone}" stroke-width="1.4"/>')
+        v.text(tx, ly + 1, label, 15 if mobile else 18, c['warm'] if last else c['ink'], 'bold')
+        v.wrap(tx, ly + (20 if mobile else 23), sub, 12.5 if mobile else 14.5, c['soft'], 130 if mobile else 146, 16 if mobile else 19)
+    v.css = ('.u{stroke-dasharray:9 191;stroke-dashoffset:9;animation:u 1.8s linear infinite backwards}@keyframes u{to{stroke-dashoffset:-100}}'
+             '.fl{animation:fl 5s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-5px)}}')
+    tx, ty, tw = (28, 520, 424) if mobile else (40, 78, 336)
+    v.text(tx, ty, name, 34, c['ink'], 'bold')
+    v.text(tx + 1, ty + 29, status, 17, c['warm'])
+    end = v.wrap(tx, ty + 76, head, 23, c['ink'], tw, 30, 'bold')
+    v.wrap(tx, end + 10, about, 17, c['soft'], tw, 25.5)
+    v.text(tx, v.height - 34, built, 14.5, c['blue'], 'mono')
+    x, y = (438, ty - 8) if mobile else (356, 70)
+    v.add(f'<path d="M{x - 6} {y}l14-14m-12 0h12v12" fill="none" stroke="{c["soft"]}" stroke-width="2.2"/>')
     return v.render()
+
+
+# ───────────────────────────── shipped products ─────────────────────────────
+
+SHIPPED = {
+    'uniconv': ('Universal file converter', 'Converts, extracts and cleans files in the browser, with AI watermark removal, PDF table extraction and AES-256 encryption.', 'React, Supabase, AI tools'),
+    'acadops': ('Academic operations', 'Governance-first ERP for a campus: ten access roles, separation of duties and an audit log that cannot be edited.', 'Next.js, Express, PostgreSQL'),
+    'placepro': ('Campus placements', 'Three portals, for admins, students and companies, with placement drives scheduled automatically.', 'Next.js, NestJS, Neon Postgres'),
+    'nodue': ('Student clearance', 'Replaced paper signatures at MIT Mysore with a six-stage clearance flow and online fee payment.', 'Next.js, PostgreSQL, HDFC gateway'),
+    'jnanashodha': ('Doctoral research', 'Takes Ph.D. candidates from an eight-stage application through to thesis, with a dashboard for each of five roles.', 'React, Tailwind CSS'),
+    'petcommunity': ('Pet platform', 'One home for pet parents: matchmaking, a verified vet network and an encyclopedia of breeds.', 'A Vovalyx product'),
+}
+
+
+def product(c, slug):
+    """A real screenshot, floating in perspective above the layers that hold it up."""
+    kind, about, built = SHIPPED[slug]
+    name = PROJECTS[slug][0]
+    v = Canvas(560, 560, f'{name}. {kind}. {about} {built}.')
+    v.panel(c)
+    shot = base64.b64encode((Path(__file__).with_name('shots') / f'{slug}.jpg').read_bytes()).decode()
+    v.add(f'<clipPath id="k"><path d="M1.5 316V17A15.5 15.5 0 0 1 17 1.5H543A15.5 15.5 0 0 1 558.5 17V316z"/></clipPath><clipPath id="r"><rect y="-40" width="640" height="492" rx="16"/></clipPath>'
+          f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".34"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
+          f'<g clip-path="url(#k)"><path d="M0 0H560V320H0z" fill="{c["panel"]}"/><ellipse cx="280" cy="170" rx="290" ry="190" fill="url(#gl)"/>')
+    tilt = lambda dx, dy: f'matrix(.62 -.13 .2 .47 {40 + dx} {92 + dy})'
+    for n in (2, 1):
+        v.add(f'<g class="fl" style="animation-delay:{-n * .7:.1f}s"><rect transform="{tilt(-n * 13, n * 21)}" width="640" height="490" rx="16" fill="{c["bg"]}" fill-opacity=".7" stroke="{c["blue"]}" stroke-width="2" opacity="{.75 - n * .2:.2f}"/></g>')
+    v.add(f'<g class="fl"><g transform="{tilt(0, 0)}"><rect y="6" x="-6" width="652" height="496" rx="18" fill="#000" opacity=".28"/><rect width="640" height="490" rx="16" fill="{c["bg"]}"/>'
+          f'<circle cx="22" cy="19" r="6" fill="{c["dim"]}"/><circle cx="42" cy="19" r="6" fill="{c["dim"]}"/><circle cx="62" cy="19" r="6" fill="{c["dim"]}"/><rect x="190" y="9" width="260" height="20" rx="10" fill="{c["line"]}"/>'
+          f'<g transform="translate(0 38)" clip-path="url(#r)"><image width="640" height="480" href="data:image/jpeg;base64,{shot}"/></g><rect width="640" height="490" rx="16" fill="none" stroke="{c["blue"]}" stroke-width="2.4"/></g></g></g><path d="M1 316H559" stroke="{c["line"]}" stroke-width="1.5"/>')
+    v.css = '.fl{animation:fl 6s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(4px)}to{transform:translateY(-6px)}}'
+    v.text(32, 368, name, 32, c['ink'], 'bold')
+    v.text(33, 396, kind, 17.5, c['warm'])
+    v.wrap(32, 432, about, 18.5, c['soft'], 498, 26)
+    v.text(32, 532, built, 15, c['blue'], 'mono')
+    v.add(f'<path d="M508 362l16-16m-14 0h14v14" fill="none" stroke="{c["soft"]}" stroke-width="2.4"/>')
+    return v.render()
+
+
+def studio(c, mobile=False):
+    services = [('Web apps', 'Built around the workflow'), ('ERP systems', 'For campuses and companies'), ('Mobile apps', 'One product, every screen'), ('Automation', 'Less copying, fewer errors')]
+    v = Canvas(480, 540, 'Vovalyx, a custom software studio. Visit vovalyx.in') if mobile else Canvas(1000, 400, 'Vovalyx, a custom software studio. Visit vovalyx.in')
+    v.panel(c)
+    W_, H_ = v.width, v.height
+    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><g clip-path="url(#k)" fill="none" stroke="{c["blue"]}">')
+    # Falling chevrons, for the initial.
+    ox, arm, first, gap = (404, 62, -60, 20) if mobile else (748, 190, -160, 22)
+    for i in range(10 if mobile else 16):
+        y = first + i * gap
+        near = i / (9 if mobile else 15)
+        v.add(f'<path class="vv" style="animation-delay:{i * .13:.2f}s" d="M{ox - arm} {y - arm * .1:.0f}L{ox} {y + arm * .55 * (.6 + near * .4):.0f}L{ox + arm} {y - arm * .1:.0f}" stroke-width="{1 + near * 2.4:.1f}" stroke-linejoin="round" opacity="{.1 + near * .75:.2f}" stroke="{c["warm"] if near == 1 else c["blue"]}"/>')
+    v.add('</g>')
+    v.css = '.vv{animation:vv 2.6s ease-in-out infinite alternate}@keyframes vv{from{opacity:.3}}'
+    m = 28 if mobile else 46
+    v.text(m, 100 if mobile else 106, 'Vovalyx', 58 if mobile else 74, c['ink'], 'bold')
+    v.text(m + 2, 140 if mobile else 148, 'Engineer your vision.', 23, c['blue'], 'bold')
+    v.wrap(m + 2, 182, 'A custom software studio. I look after its finances, its growth and the security of everything it ships.', 18, c['soft'], 424 if mobile else 470, 26)
+    for i, (a, b) in enumerate(services):
+        x, y = (m + (i % 2) * 218, 312 + (i // 2) * 74) if mobile else (m + i * 232, 336)
+        v.add(f'<path d="M{x} {y - 22}h26" stroke="{c["warm"]}" stroke-width="3"/>')
+        v.text(x, y + 4, a, 18, c['ink'], 'bold')
+        v.text(x, y + 26, b, 14, c['soft'])
+    if mobile:
+        v.add(f'<rect x="28" y="456" width="180" height="46" rx="10" fill="{c["blue"]}"/>')
+        v.text(118, 485, 'Visit vovalyx.in', 17, c['bg'], 'bold', 'middle')
+    else:
+        v.text(m + 2, 258, 'vovalyx.in', 18, c['blue'], 'bold')
+        v.add(f'<path d="M{m + 100} 257l13-13m-11 0h11v11" fill="none" stroke="{c["blue"]}" stroke-width="2.2"/>')
+    return v.render()
+
+
+# ───────────────────────────── how I build ─────────────────────────────
+
+GATES = [('Push', 'Small, focused changes', 0), ('Static scan', 'Lint, SAST, secrets', 1), ('Build', 'A clean container', 0), ('Live scan', 'DAST and image CVEs', 1), ('Staging', 'Checked by a person', 0), ('Production', 'Logged and monitored', 0)]
+RULES = [('Recon first, code second', 'Understand the system and the people in it before changing either.'), ('Test everything, trust nothing', 'Every input is hostile until something proves it is not.'),
+         ('Clear beats clever', 'Code gets read far more often than it gets written.'), ('Security is not a phase', 'It is reviewed before the merge, not after the incident.')]
+
+
+def pipeline(c, mobile=False):
+    title = 'How I build. Pipeline: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in GATES) + '. Findings at either scan reject the build. Principles: ' + ' '.join(f'{a}. {b}' for a, b in RULES)
+    v = Canvas(480, 1010, title) if mobile else Canvas(1000, 500, title)
+    v.panel(c)
+    pts = [(62, 62 + i * 88) for i in range(6)] if mobile else [(92 + i * 163, 110) for i in range(6)]
+    a, b = pts[0], pts[-1]
+    main_ = f'M{a[0]} {a[1]}L{b[0]} {b[1]}'
+    v.add(f'<path d="{main_}" stroke="{c["line"]}" stroke-width="3"/>')
+    for n in range(4):
+        v.add(f'<path class="go" style="animation-delay:{n * 1.5:.1f}s" d="{main_}" pathLength="100" stroke="{c["blue"]}" stroke-width="7" stroke-linecap="round"/>')
+    for i, (x, y) in enumerate(pts):
+        name, sub, gate = GATES[i]
+        last = i == 5
+        if gate:  # the reject path
+            d = f'M{x} {y}H{x + 330}' if mobile else f'M{x} {y}V{y + 122}'
+            d = f'M{x} {y}q0 46 40 46H{x + 330}' if mobile else d
+            v.add(f'<path d="{d}" fill="none" stroke="{c["warm"]}" stroke-width="1.6" stroke-dasharray="3 6"/><path class="no" style="animation-delay:{i * .9:.1f}s" d="{d}" fill="none" pathLength="100" stroke="{c["warm"]}" stroke-width="7" stroke-linecap="round"/>')
+            v.text(*((x + 338, y + 51) if mobile else (x + 14, y + 118)), 'rejected', 14.5, c['warm'], 'mono')
+        r = 21
+        if gate:
+            v.add(f'<path d="M{x} {y - 26}l22 8v16q0 18-22 28q-22-10-22-28v-16z" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="2.4" stroke-linejoin="round"/><path d="M{x - 9} {y}l6 7 12-14" fill="none" stroke="{c["warm"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+        else:
+            v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"] if last else c["bg"]}" stroke="{c["blue"]}" stroke-width="2.4"/><circle cx="{x}" cy="{y}" r="6" fill="{c["bg"] if last else c["blue"]}"/>')
+        if mobile:
+            v.text(x + 44, y - 2, name, 19, c['ink'], 'bold')
+            v.text(x + 44, y + 20, sub, 15, c['soft'])
+        else:
+            v.text(x, y - 50, name, 18, c['ink'], 'bold', 'middle')
+            v.add(f'<rect x="{x - v.measure(sub, 14) / 2 - 5:.0f}" y="{y + 38}" width="{v.measure(sub, 14) + 10:.0f}" height="22" fill="{c["bg"]}"/>')
+            v.text(x, y + 54, sub, 14, c['soft'], 'sans', 'middle')
+    v.css = ('.go{stroke-dasharray:0 200;stroke-dashoffset:0;opacity:0;animation:go 6s linear infinite}@keyframes go{0%{opacity:1}100%{stroke-dashoffset:-100;opacity:1}}'
+             '.no{stroke-dasharray:0 200;opacity:0;animation:no 5.4s ease-in infinite}@keyframes no{0%{stroke-dashoffset:0;opacity:0}10%{opacity:1}45%{stroke-dashoffset:-100;opacity:1}55%,100%{stroke-dashoffset:-100;opacity:0}}')
+    y0 = 604 if mobile else 268
+    v.add(f'<path d="M{28 if mobile else 46} {y0}H{452 if mobile else 954}" stroke="{c["line"]}"/>')
+    for i, (head, text) in enumerate(RULES):
+        x, y = (28, y0 + 46 + i * 90) if mobile else (46 + (i % 2) * 476, y0 + 52 + (i // 2) * 98)
+        v.text(x, y, str(i + 1), 30, c['blue'], 'bold')
+        v.text(x + 40, y - 4, head, 20, c['ink'], 'bold')
+        v.wrap(x + 40, y + 22, text, 16.5, c['soft'], 384, 23)
+    return v.render()
+
+
+# ───────────────────────────── toolkit ─────────────────────────────
+
+TOOLKIT = [
+    ('Intelligence', [('Python', 'python'), ('TensorFlow', None), ('AI APIs', None), ('NetworkX', None), ('GeoPandas', None)]),
+    ('Languages', [('TypeScript', 'typescript'), ('JavaScript', 'javascript'), ('Go', 'go'), ('Bash', 'bash')]),
+    ('Applications', [('React', 'react'), ('Next.js', 'next-js'), ('Express', 'express'), ('Node.js', None), ('Tailwind CSS', 'tailwind'), ('Vite', 'vite')]),
+    ('Platform', [('PostgreSQL', 'postgresql'), ('Supabase', 'supabase'), ('Firebase', 'firebase'), ('Docker', 'docker'), ('Linux', 'linux'), ('Git', 'git'), ('GitHub Actions', 'github-actions'), ('Vercel', 'vercel')]),
+    ('Security', [('Burp Suite', 'burp-suite'), ('Metasploit', 'metasploit'), ('Wireshark', 'wireshark'), ('Nmap', 'nmap'), ('Splunk', 'splunk'), ('ELK', None), ('Kali Linux', 'kalilinux')]),
+]
+
+
+def logo(slug, theme):
+    s = (ROOT / 'assets' / 'badges' / f'{slug}.{theme}.svg').read_text(encoding='utf-8')
+    return re.search(r'<g transform="translate[^>]*>(.*?)</g>', s, re.S)[1]
+
+
+def stack(c, mobile=False):
+    theme = 'dark' if c is THEMES['dark'] else 'light'
+    title = 'Toolkit. ' + ' '.join(f'{k}: {", ".join(n for n, _ in t)}.' for k, t in TOOLKIT)
+    W_, m = (480, 28) if mobile else (1000, 46)
+    body, y = [], 34 if mobile else 30
+    v = Canvas(W_, 100, title)
+    for row, (group, tools) in enumerate(TOOLKIT):
+        x0 = m if mobile else 212
+        if row:
+            v.add(f'<path d="M{m} {y - 14}H{W_ - m}" stroke="{c["line"]}"/>')
+        v.text(m, y + (14 if mobile else 32), group, 19, c['ink'], 'bold')
+        y += 32 if mobile else 6
+        x = x0
+        for name, slug in tools:
+            w = v.measure(name, 16) + 58
+            if x + w > W_ - m:
+                x, y = x0, y + 50
+            v.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="42" rx="9" fill="{c["panel"]}" stroke="{c["line"]}" stroke-width="1.4"/>')
+            if slug:
+                v.add(f'<g transform="translate({x + 13:.1f} {y + 11}) scale(.84)">{logo(slug, theme)}</g>')
+            else:  # libraries without a logo on file get a small network mark
+                v.add(f'<g transform="translate({x + 20:.1f} {y + 21})" fill="{c["blue"]}"><path d="M-5-6L6 0L-5 6" fill="none" stroke="{c["blue"]}" stroke-width="1.6"/><circle cx="-5" cy="-6" r="3"/><circle cx="6" r="3"/><circle cx="-5" cy="6" r="3"/></g>')
+            v.text(x + 43, y + 27, name, 16, c['ink'])
+            x += w + 9
+        y += 42 + 30
+    v.height = y - 12
+    body, v.body = v.body, []
+    v.panel(c)
+    v.body += body
+    return v.render()
+
+
+# ───────────────────────────── recognition ─────────────────────────────
+
+AWARDS = [
+    ('Finalist', 'ISRO Bharatiya Antariksh Hackathon 2026', 'National final with Route Resilience, a satellite road network platform.', 'M-26 14Q0 -34 26 -30Q30 -4 -14 26zM4 -8a6 6 0 1 0 .1 0M-26 14l-10 2 12-16M-14 26l-2 10 16-12M-30 30l-8 8'),
+    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted. Ref. MITM/2026/128.', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
+    ('Certified', 'Google Cybersecurity Professional', 'Completed 11 February 2026 on Coursera. Credential I4I0BFTGQ6G2.', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
+]
 
 
 # ───────────────────────────── the map ─────────────────────────────
 
 def connections(c, mobile=False):
     """Every tool on the left, every project on the right, joined where one uses the other."""
-    skip = {'petcommunity', 'jnanashodha'}  # their stack is not listed
+    skip = {'petcommunity'}  # its stack is not listed
     uses = {slug: PROJECTS[slug][3].split(', ') for slug in PROJECTS if slug not in skip}
     order, seen = list(uses), {}
     for i, slug in enumerate(order):
@@ -657,21 +793,14 @@ def connections(c, mobile=False):
 
 # ───────────────────────────── recognition and close ─────────────────────────────
 
-AWARDS = [
-    ('Finalist', 'ISRO Bharatiya Antariksh Hackathon 2026', 'With Route Resilience', 'M-26 14Q0 -34 26 -30Q30 -4 -14 26zM4 -8a6 6 0 1 0 .1 0M-26 14l-10 2 12-16M-14 26l-2 10 16-12M-30 30l-8 8'),
-    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, for ERP platforms the campus adopted', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
-    ('Certified', 'Google Cybersecurity Professional', 'February 2026, credential I4I0BFTGQ6G2', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
-]
-
-
 def recognition(c, mobile=False):
     title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}.' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 516, title) if mobile else Canvas(1000, 292, title)
+    v = Canvas(480, 562, title) if mobile else Canvas(1000, 292, title)
     v.panel(c)
     for i, (kind, head, text, icon) in enumerate(AWARDS):
         if mobile:
-            y = 24 + i * 164
-            v.add(f'<path d="M28 {y + 150}H452" stroke="{c["line"]}"/>' if i < 2 else '', f'<g transform="translate(66 {y + 58}) scale(.9)"><circle r="56" fill="{c["deep"]}" opacity=".4"/><path d="{icon}" fill="none" stroke="{c["blue"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>')
+            y = 24 + i * 182
+            v.add(f'<path d="M28 {y + 166}H452" stroke="{c["line"]}"/>' if i < 2 else '', f'<g transform="translate(66 {y + 58}) scale(.9)"><circle r="56" fill="{c["deep"]}" opacity=".4"/><path d="{icon}" fill="none" stroke="{c["blue"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>')
             v.text(136, y + 26, kind, 17, c['warm'])
             end = v.wrap(136, y + 52, head, 20, c['ink'], 318, 25, 'bold')
             v.wrap(136, end + 2, text, 16, c['soft'], 318, 21)
@@ -724,11 +853,14 @@ def live(numbers, languages, weeks):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('journey', journey), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
-        files.update({f'project-{slug}.{theme}.svg': card(c, slug) for slug in PROJECTS if slug not in CASES})
-        for slug in CASES:
-            files[f'case-{slug}.{theme}.svg'], files[f'case-{slug}-mobile.{theme}.svg'] = case(c, slug), case(c, slug, True)
+        for n, (heading, line) in enumerate(CHAPTERS, 1):
+            files[f'chapter-{n}.{theme}.svg'], files[f'chapter-{n}-mobile.{theme}.svg'] = chapter(c, n, heading, line), chapter(c, n, heading, line, True)
+        for slug in SYSTEMS:
+            files[f'system-{slug}.{theme}.svg'], files[f'system-{slug}-mobile.{theme}.svg'] = system(c, slug), system(c, slug, True)
+        files.update({f'product-{slug}.{theme}.svg': product(c, slug) for slug in SHIPPED})
+        files.update({f'project-{slug}.{theme}.svg': card(c, slug) for slug in PROJECTS if slug not in SYSTEMS and slug not in SHIPPED})
     write(OUT, files)
     print(f'Drew {len(files)} panels.')
 
