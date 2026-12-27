@@ -11,6 +11,7 @@ on:
       - tools/profile_art.py
       - tools/network.json
       - tools/diffusion.json
+      - tools/logos.json
       - tools/type.json
       - .github/workflows/profile-cards.yml
 
