@@ -7,7 +7,11 @@
   <img src="./assets/profile/hero.light.svg" width="100%" alt="Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build." />
 </picture></a>
 
-**[Portfolio](https://iambhavishs.vercel.app/)** &nbsp;·&nbsp; **[Résumé](https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf)** &nbsp;·&nbsp; **[LinkedIn](https://www.linkedin.com/in/bhavish-s-/)** &nbsp;·&nbsp; **[Email](mailto:x.bhavish.s@gmail.com)** &nbsp;·&nbsp; **[Vovalyx](https://vovalyx.in/)**
+<a href="https://iambhavishs.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-portfolio.dark.svg" /><img src="./assets/profile/link-portfolio.light.svg" width="156" alt="Portfolio" /></picture></a>
+<a href="https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-resume.dark.svg" /><img src="./assets/profile/link-resume.light.svg" width="156" alt="Résumé" /></picture></a>
+<a href="https://www.linkedin.com/in/bhavish-s-/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-linkedin.dark.svg" /><img src="./assets/profile/link-linkedin.light.svg" width="156" alt="LinkedIn" /></picture></a>
+<a href="mailto:x.bhavish.s@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-email.dark.svg" /><img src="./assets/profile/link-email.light.svg" width="156" alt="Email" /></picture></a>
+<a href="https://vovalyx.in/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-vovalyx.dark.svg" /><img src="./assets/profile/link-vovalyx.light.svg" width="156" alt="Vovalyx" /></picture></a>
 
 </div>
 
@@ -209,6 +213,13 @@ Every line below joins a tool to a project that uses it. The map walks through t
 </picture>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-year-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/activity-year-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/activity-year.dark.svg" />
+  <img src="./assets/profile/activity-year.light.svg" width="100%" alt="The last twelve months as a ring with one bar per day, refreshed every six hours" />
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/contributions.dark.svg" />
   <img src="./assets/contributions.light.svg" width="100%" alt="3D GitHub contribution history and streaks" />
 </picture>
@@ -252,7 +263,7 @@ Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in 
 
 - **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
-- **The numbers stay current.** GitHub Actions redraws the activity panel every six hours.
+- **The numbers stay current.** GitHub Actions redraws the activity chart and the year ring every six hours.
 - **The layer views are illustrations.** They show how each AI system is organised, not its live output.
 
 </details>

@@ -525,7 +525,8 @@ def activity_panel(data):
         (f'{len(sizes)}', 'languages'),
     ]
     weeks = [(dt.date.fromisoformat(w['contributionDays'][0]['date']), sum(d['contributionCount'] for d in w['contributionDays'])) for w in calendar['weeks']]
-    return profile_art.live(numbers, languages, weeks)
+    days = [(dt.date.fromisoformat(d['date']), d['contributionCount']) for w in calendar['weeks'] for d in w['contributionDays']]
+    return profile_art.live(numbers, languages, weeks, days)
 
 
 def render(data):
