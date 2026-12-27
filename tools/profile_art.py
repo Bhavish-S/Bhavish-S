@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'profile'
 KIT = json.loads(Path(__file__).with_name('type.json').read_text(encoding='utf-8'))
 NET = json.loads(Path(__file__).with_name('network.json').read_text(encoding='utf-8'))
+LOGOS = json.loads(Path(__file__).with_name('logos.json').read_text(encoding='utf-8'))
 NAME = json.loads(Path(__file__).with_name('diffusion.json').read_text(encoding='utf-8'))
 
 THEMES = {
@@ -404,7 +405,7 @@ def journey(c, mobile=False):
     v.css = '.go{stroke-dasharray:0 200;opacity:0;animation:go 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes go{0%{stroke-dashoffset:0;opacity:0}8%{opacity:1}80%{stroke-dashoffset:-99.5;opacity:1}92%,100%{stroke-dashoffset:-99.5;opacity:0}}'
     if not mobile:
         v.text(46, 72, 'Every year, one level up', 30, c['ink'], 'bold')
-        v.text(47, 100, 'From a first commit to software in daily use', 18, c['soft'])
+        v.text(47, 100, 'What each one added, 2022 to 2026', 18, c['soft'])
     for i, (year, head, text) in enumerate(STEPS):
         tone = c['warm'] if i == 4 else c['blue']
         if mobile:
@@ -546,7 +547,8 @@ def card(c, slug):
 # ───────────────────────────── the header ─────────────────────────────
 
 # 13 seconds: gather, hold the solid name, scatter.
-DIFFUSE = ('.dt{stroke-dasharray:0 200;stroke-dashoffset:-99.6;opacity:0;animation:dt 13s infinite backwards}'
+DIFFUSE = ('.st{stroke-dasharray:6 194;stroke-dashoffset:6;animation:st 3.9s cubic-bezier(.4,0,.7,1) infinite backwards}@keyframes st{to{stroke-dashoffset:-100}}'
+           '.dt{stroke-dasharray:0 200;stroke-dashoffset:-99.6;opacity:0;animation:dt 13s infinite backwards}'
            '@keyframes dt{0%{stroke-dashoffset:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.15,1)}34%{stroke-dashoffset:-99.6;opacity:1}40%{opacity:0}89%{stroke-dashoffset:-99.6;opacity:0}91%{stroke-dashoffset:-99.6;opacity:1;animation-timing-function:cubic-bezier(.6,0,.6,1)}100%{stroke-dashoffset:0;opacity:1}}'
            '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
 
@@ -729,7 +731,7 @@ def system(c, slug, mobile=False):
     v.panel(c)
     k, gap = (.84, 82) if mobile else (.98, 103)
     ax, ay = .866 * k, .46 * k
-    cx, top = (160, 40) if mobile else (608, 40)
+    cx, top = (160, 40) if mobile else (214 if slug == 'leafcure' else 608, 40)
     half = 200 * ay
     v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="{cx}" cy="{top + half + gap * 1.5:.0f}" rx="{230 * k:.0f}" ry="{250 * k:.0f}" fill="url(#gl)"/>')
     at = lambda level: top + (3 - level) * gap
@@ -751,13 +753,13 @@ def system(c, slug, mobile=False):
         v.wrap(tx, ly + (20 if mobile else 23), sub, 12.5 if mobile else 14.5, c['soft'], 130 if mobile else 146, 16 if mobile else 19)
     v.css = ('.u{stroke-dasharray:9 191;stroke-dashoffset:9;animation:u 1.8s linear infinite backwards}@keyframes u{to{stroke-dashoffset:-100}}'
              '.fl{animation:fl 5s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-5px)}}')
-    tx, ty, tw = (28, 520, 424) if mobile else (40, 78, 336)
+    tx, ty, tw = (28, 520, 424) if mobile else (626 if slug == 'leafcure' else 40, 78, 336)
     v.text(tx, ty, name, 34, c['ink'], 'bold')
     v.text(tx + 1, ty + 29, status, 17, c['warm'])
     end = v.wrap(tx, ty + 76, head, 23, c['ink'], tw, 30, 'bold')
     v.wrap(tx, end + 10, about, 17, c['soft'], tw, 25.5)
     v.text(tx, v.height - 34, built, 14.5, c['blue'], 'mono')
-    x, y = (438, ty - 8) if mobile else (356, 70)
+    x, y = (438, ty - 8) if mobile else (tx + 316, 70)
     v.add(f'<path d="M{x - 6} {y}l14-14m-12 0h12v12" fill="none" stroke="{c["soft"]}" stroke-width="2.2"/>')
     return v.render()
 
@@ -883,15 +885,18 @@ def pipeline(c, mobile=False):
 # ───────────────────────────── toolkit ─────────────────────────────
 
 TOOLKIT = [
-    ('Intelligence', [('Python', 'python'), ('TensorFlow', None), ('AI APIs', None), ('NetworkX', None), ('GeoPandas', None)]),
+    ('Intelligence', [('Python', 'python'), ('TensorFlow', 'tensorflow'), ('AI APIs', None), ('NetworkX', None), ('GeoPandas', 'geopandas')]),
     ('Languages', [('TypeScript', 'typescript'), ('JavaScript', 'javascript'), ('Go', 'go'), ('Bash', 'bash')]),
-    ('Applications', [('React', 'react'), ('Next.js', 'next-js'), ('Express', 'express'), ('Node.js', None), ('Tailwind CSS', 'tailwind'), ('Vite', 'vite')]),
+    ('Applications', [('React', 'react'), ('Next.js', 'next-js'), ('Express', 'express'), ('Node.js', 'node-js'), ('Tailwind CSS', 'tailwind'), ('Vite', 'vite')]),
     ('Platform', [('PostgreSQL', 'postgresql'), ('Supabase', 'supabase'), ('Firebase', 'firebase'), ('Docker', 'docker'), ('Linux', 'linux'), ('Git', 'git'), ('GitHub Actions', 'github-actions'), ('Vercel', 'vercel')]),
-    ('Security', [('Burp Suite', 'burp-suite'), ('Metasploit', 'metasploit'), ('Wireshark', 'wireshark'), ('Nmap', 'nmap'), ('Splunk', 'splunk'), ('ELK', None), ('Kali Linux', 'kalilinux')]),
+    ('Security', [('Burp Suite', 'burp-suite'), ('Metasploit', 'metasploit'), ('Wireshark', 'wireshark'), ('Nmap', 'nmap'), ('Splunk', 'splunk'), ('ELK', 'elk'), ('Kali Linux', 'kalilinux')]),
 ]
 
 
 def logo(slug, theme):
+    if slug in LOGOS:
+        d, dark, light = LOGOS[slug]
+        return f'<path d="{d}" fill="{dark if theme == "dark" else light}"/>'
     s = (ROOT / 'assets' / 'badges' / f'{slug}.{theme}.svg').read_text(encoding='utf-8')
     return re.search(r'<g transform="translate[^>]*>(.*?)</g>', s, re.S)[1]
 
@@ -1079,12 +1084,12 @@ def rosette(c, kind):
 
 def recognition(c, mobile=False):
     title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 746, title) if mobile else Canvas(1000, 470, title)
+    v = Canvas(480, 746, title) if mobile else Canvas(1000, 400, title)
     v.panel(c)
     for i, (kind, head, text, icon) in enumerate(AWARDS):
         x, y, w = (28, 20 + i * 364, 424) if mobile else (70 + i * 460, 26, 400)
         if i:
-            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 30} 36V434" stroke="{c["line"]}"/>')
+            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 30} 36V364" stroke="{c["line"]}"/>')
         mid = x + w / 2
         v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i + 1)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
         v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
@@ -1108,6 +1113,8 @@ def gather(v, c, spec, faint):
         d = f'M{p[0][0]} {p[0][1]}' + 'l' + ' '.join(f'{b[0] - a[0]} {b[1] - a[1]}' for a, b in zip(p, p[1:]))
         groups[i % 8] += f'<path d="{d}" pathLength="100"/>'
     v.add(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="{c["blue"]}" stroke-width=".8" stroke-opacity="{faint}">{"".join(groups)}</g>')
+    streams = [g for g in ''.join(groups).split('<path')[1::29]]
+    v.add('<g fill="none" stroke-linecap="round" stroke-width="2.2">', *(f'<path class="st" style="animation-delay:{(i * 7 % 26) * .15:.2f}s" stroke="{c["warm"] if i % 6 == 0 else c["blue"]}"{g}' for i, g in enumerate(streams)), '</g>')
     return groups
 
 
