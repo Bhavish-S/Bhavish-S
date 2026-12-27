@@ -8,7 +8,8 @@ on:
     branches: [main]
     paths:
       - tools/refresh_stats.py
-      - tools/design_profile.py
+      - tools/identity.py
+      - tools/identity.json
       - .github/workflows/profile-cards.yml
 
 permissions:

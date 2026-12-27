@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render the README's live telemetry cards from the GitHub GraphQL API.
 
-Writes six self-contained SVGs to assets/stats/ (contributions, overview and
-languages, each in a dark and a light variant). The cards use only system fonts
+Writes self-contained SVGs to assets/stats/: the contributions, overview and
+languages cards, plus the fingerprint and activity strip drawn by identity.py,
+each in a dark and a light variant. The cards use only system fonts
 and inline CSS so they render inside GitHub's sandboxed <img> tags.
 
 API failures exit non-zero before anything is written, so the last good cards stay.
@@ -16,6 +17,8 @@ import os
 import urllib.request
 from html import escape
 from pathlib import Path
+
+import identity
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'stats'
@@ -505,8 +508,31 @@ def languages_card(data, c):
     return frame(c, height, 'LANGUAGES', 'PUBLIC SOURCE REPOSITORIES · LIVE', body, 'Languages', desc)
 
 
+def identity_cards(data):
+    calendar = data['contributionsCollection']['contributionCalendar']
+    today = data['generatedAt'][:10]
+    days = sorted((d for d in days_of(calendar) if d['date'] <= today), key=lambda d: d['date'], reverse=True)
+    counts = [d['contributionCount'] for d in days]
+    sizes = {}
+    for repo in data['publicRepositories']:
+        for edge in repo['languages']['edges']:
+            sizes[edge['node']['name']] = sizes.get(edge['node']['name'], 0) + edge['size']
+    total = sum(sizes.values()) or 1
+    ranked = sorted(((name, size / total) for name, size in sizes.items()), key=lambda kv: kv[1], reverse=True)
+    languages = ranked[:4]
+    if len(ranked) > 4:
+        languages.append(('Other', sum(share for _, share in ranked[4:])))
+    facts = [
+        (f"{calendar['totalContributions']:,}", 'contributions'),
+        (f'{sum(1 for n in counts if n):,}', 'active days'),
+        (f"{data['pullRequests']['totalCount']:,}", 'PRs merged, ever'),
+        (f'{len(sizes)}', 'languages'),
+    ]
+    return identity.live(counts, calendar['totalContributions'], facts, languages)
+
+
 def render(data):
-    out = {}
+    out = identity_cards(data)
     for theme, c in THEMES.items():
         out[f'contributions.{theme}.svg'] = contributions_card(data, c)
         out[f'overview.{theme}.svg'] = overview_card(data, c)
