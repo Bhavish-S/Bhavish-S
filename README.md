@@ -33,6 +33,8 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <img src="./assets/profile/whoami.light.svg" width="100%" alt="About Bhavish S: AI and software engineer; CFO, CRO and Security Lead at Vovalyx; B.E. Computer Science at MIT Mysore; based in Mysore, India" />
 </picture>
 
+<br/>
+
 - **Leadership at [Vovalyx](https://vovalyx.in/).** As CFO, CRO and Security Lead, I look after finances, growth, risk and the security of what we deliver.
 - **AI and engineering.** Computer vision, document understanding and graph models, built into complete products and not left in notebooks.
 - **Security, both sides.** SIEM log analysis, SOC triage, automated penetration testing and zero-trust access control.
@@ -53,6 +55,8 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/journey.dark.svg" />
   <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, recognition" />
 </picture>
+
+<br/>
 
 - **2022, first commit.** Linux systems, Python automation and low-level networking.
 - **2023, B.E. at MIT Mysore.** Formal computer science, alongside offensive security research and SIEM design.
@@ -193,6 +197,8 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
   <img src="./assets/profile/stack.light.svg" width="100%" alt="Toolkit, grouped into intelligence, languages, applications, platform and security" />
 </picture>
+
+<br/>
 
 Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
 

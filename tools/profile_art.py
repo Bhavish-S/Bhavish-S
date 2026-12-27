@@ -757,7 +757,7 @@ def system(c, slug, mobile=False):
     v.text(tx, ty, name, 34, c['ink'], 'bold')
     v.text(tx + 1, ty + 29, status, 17, c['warm'])
     end = v.wrap(tx, ty + 76, head, 23, c['ink'], tw, 30, 'bold')
-    v.wrap(tx, end + 10, about, 17, c['soft'], tw, 25.5)
+    v.wrap(tx, end + 12, about, 17 if mobile else 19, c['soft'], tw, 25.5 if mobile else 29)
     v.text(tx, v.height - 34, built, 14.5, c['blue'], 'mono')
     x, y = (438, ty - 8) if mobile else (tx + 316, 70)
     v.add(f'<path d="M{x - 6} {y}l14-14m-12 0h12v12" fill="none" stroke="{c["soft"]}" stroke-width="2.2"/>')
@@ -840,39 +840,89 @@ RULES = [('Recon first, code second', 'Understand the system and the people in i
          ('Clear beats clever', 'Code gets read far more often than it gets written.'), ('Security is not a phase', 'It is reviewed before the merge, not after the incident.')]
 
 
+def assembly_line(v, c):
+    """The pipeline as a conveyor: packages pass under six gates, and bad ones are dropped at the scans."""
+    blue, warm, front, back = c['blue'], c['warm'], 252, 216  # the belt's near and far edges
+    dx, seconds, start, end = 40, 12.5, 24, 962
+    speed = (end - start) / seconds
+    v.add(f'<linearGradient id="bt" x2="0" y2="1"><stop stop-color="{blue}" stop-opacity=".1"/><stop offset="1" stop-color="{blue}" stop-opacity=".28"/></linearGradient><radialGradient id="gl"><stop stop-color="{blue}" stop-opacity=".2"/><stop offset="1" stop-color="{blue}" stop-opacity="0"/></radialGradient>'
+          f'<ellipse cx="500" cy="210" rx="500" ry="150" fill="url(#gl)"/><path d="M22 {front}H938L978 {back}H62z" fill="{c["panel"]}"/><path d="M22 {front}H938L978 {back}H62z" fill="url(#bt)" stroke="{blue}" stroke-width="1.4"/>'
+          f'<path d="M22 {front}H938V{front + 12}H22z" fill="{c["deep"]}" stroke="{blue}" stroke-width="1.2"/><path d="M938 {front}L978 {back}v12L938 {front + 12}z" fill="{c["deep"]}" opacity=".7" stroke="{blue}" stroke-width="1.2"/>')
+    v.add(f'<clipPath id="be"><path d="M22 {front}H938L978 {back}H62z"/></clipPath><g clip-path="url(#be)"><path class="ro" d="{"".join(f"M{x} {front}l{dx} {back - front}" for x in range(-40, 1000, 26))}" stroke="{blue}" stroke-width="1.2" opacity=".4"/></g>')
+
+    def box(tone):
+        return (f'<path d="M-15-26H13V2H-15z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="{tone}"/><path d="M-15-26l12-11H25L13-26z" fill="#fff" opacity=".45"/><path d="M13-26L25-37V-9L13 2z" fill="{tone}"/><path d="M13-26L25-37V-9L13 2z" fill="#000" opacity=".32"/>'
+                f'<path d="M-6-17l-4 5 4 5M4-17l4 5-4 5" fill="none" stroke="{c["bg"]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    stations = [92 + i * 163 for i in range(6)]
+    for x in stations:  # far posts go behind the packages
+        gate = GATES[stations.index(x)][2]
+        v.add(f'<path d="M{x + 18} {back + 1}V{back - 98}" stroke="{warm if gate else blue}" stroke-width="5" stroke-linecap="round" opacity=".65"/>')
+    level = 239
+    for x in (stations[1], stations[3]):  # reject bins
+        v.add(f'<path d="M{x + 50} 352l10-13h52l-10 13z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/>')
+    for n in range(5):
+        v.add(f'<g class="ok" style="animation-delay:{-n * seconds / 5:.2f}s" transform="translate({start + (n * 5 + 2) * 36} {level})">{box(blue)}</g>')
+    css = f'.ro{{animation:ro {26 / speed:.3f}s linear infinite}}@keyframes ro{{to{{transform:translateX(26px)}}}}.ok{{animation:ok {seconds}s linear infinite}}@keyframes ok{{0%{{transform:translate({start}px,{level}px);opacity:0}}3%,95%{{opacity:1}}100%{{transform:translate({end}px,{level}px);opacity:0}}}}'
+    for n, i in enumerate((1, 3)):
+        drop = stations[i] + 81
+        t = 100 * (drop - start) / (end - start)
+        scan = 100 * (stations[i] - start) / (end - start)
+        css += (f'.no{n}{{animation:no{n} {seconds}s linear {(n * 2 + .5) * seconds / 5 - seconds:.2f}s infinite}}@keyframes no{n}{{0%{{transform:translate({start}px,{level}px);opacity:0}}3%{{opacity:1}}{t:.1f}%{{transform:translate({drop}px,{level}px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}}{t + 6:.1f}%{{transform:translate({drop}px,346px);opacity:1}}{t + 10:.1f}%,100%{{transform:translate({drop}px,346px);opacity:0}}}}'
+                f'.nw{n}{{animation:nw{n} {seconds}s linear {(n * 2 + .5) * seconds / 5 - seconds:.2f}s infinite}}@keyframes nw{n}{{0%,{scan:.1f}%{{opacity:0}}{scan + 1:.1f}%,100%{{opacity:1}}}}')
+        v.add(f'<g class="no{n}" opacity="0">{box(blue)}<g class="nw{n}">{box(warm)}</g></g>')
+    for i, x in enumerate(stations):
+        name, sub, gate = GATES[i]
+        tone = warm if gate else blue
+        near, far, top = x - 22, x + 18, front - 98
+        v.add(f'<path class="{"p" if gate else ""}" d="M{near} {front}V{top}L{far} {top - 36}V{back}z" fill="{tone}" opacity="{.3 if gate else .1}"/><path d="M{near} {front + 6}V{top}L{far} {top - 36}" fill="none" stroke="{tone}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+        if gate:
+            v.add(f'<path class="la" style="animation-delay:{i * .4:.1f}s" d="M{near} {top + 6}L{far} {top - 30}" stroke="{warm}" stroke-width="3" stroke-linecap="round"/>')
+        v.text(x, 92, name, 18.5, warm if gate else c['ink'], 'bold', 'middle')
+        v.text(x, 290, sub, 14, c['soft'], 'sans', 'middle')
+        if gate:
+            v.add(f'<path d="M{x + 50} 352h52v24h-52z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x + 102} 352l10-13v24l-10 13z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/>')
+            v.text(x + 122, 370, 'rejected', 14, warm, 'mono')
+    v.css = css + '.la{animation:la 1.3s ease-in-out infinite alternate}@keyframes la{to{transform:translateY(88px)}}'
+    v.text(46, 46, 'Nothing reaches production unchecked', 24, c['ink'], 'bold')
+
+
 def pipeline(c, mobile=False):
     title = 'How I build. Pipeline: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in GATES) + '. Findings at either scan reject the build. Principles: ' + ' '.join(f'{a}. {b}' for a, b in RULES)
-    v = Canvas(480, 1010, title) if mobile else Canvas(1000, 500, title)
+    v = Canvas(480, 1010, title) if mobile else Canvas(1000, 644, title)
     v.panel(c)
-    pts = [(62, 62 + i * 88) for i in range(6)] if mobile else [(92 + i * 163, 110) for i in range(6)]
-    a, b = pts[0], pts[-1]
-    main_ = f'M{a[0]} {a[1]}L{b[0]} {b[1]}'
-    v.add(f'<path d="{main_}" stroke="{c["line"]}" stroke-width="3"/>')
-    for n in range(4):
-        v.add(f'<path class="go" style="animation-delay:{n * 1.5:.1f}s" d="{main_}" pathLength="100" stroke="{c["blue"]}" stroke-width="7" stroke-linecap="round"/>')
-    for i, (x, y) in enumerate(pts):
-        name, sub, gate = GATES[i]
-        last = i == 5
-        if gate:  # the reject path
-            d = f'M{x} {y}H{x + 330}' if mobile else f'M{x} {y}V{y + 122}'
-            d = f'M{x} {y}q0 46 40 46H{x + 330}' if mobile else d
-            v.add(f'<path d="{d}" fill="none" stroke="{c["warm"]}" stroke-width="1.6" stroke-dasharray="3 6"/><path class="no" style="animation-delay:{i * .9:.1f}s" d="{d}" fill="none" pathLength="100" stroke="{c["warm"]}" stroke-width="7" stroke-linecap="round"/>')
-            v.text(*((x + 338, y + 51) if mobile else (x + 14, y + 118)), 'rejected', 14.5, c['warm'], 'mono')
-        r = 21
-        if gate:
-            v.add(f'<path d="M{x} {y - 26}l22 8v16q0 18-22 28q-22-10-22-28v-16z" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="2.4" stroke-linejoin="round"/><path d="M{x - 9} {y}l6 7 12-14" fill="none" stroke="{c["warm"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
-        else:
-            v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"] if last else c["bg"]}" stroke="{c["blue"]}" stroke-width="2.4"/><circle cx="{x}" cy="{y}" r="6" fill="{c["bg"] if last else c["blue"]}"/>')
-        if mobile:
-            v.text(x + 44, y - 2, name, 19, c['ink'], 'bold')
-            v.text(x + 44, y + 20, sub, 15, c['soft'])
-        else:
-            v.text(x, y - 50, name, 18, c['ink'], 'bold', 'middle')
-            v.add(f'<rect x="{x - v.measure(sub, 14) / 2 - 5:.0f}" y="{y + 38}" width="{v.measure(sub, 14) + 10:.0f}" height="22" fill="{c["bg"]}"/>')
-            v.text(x, y + 54, sub, 14, c['soft'], 'sans', 'middle')
-    v.css = ('.go{stroke-dasharray:0 200;stroke-dashoffset:0;opacity:0;animation:go 6s linear infinite}@keyframes go{0%{opacity:1}100%{stroke-dashoffset:-100;opacity:1}}'
-             '.no{stroke-dasharray:0 200;opacity:0;animation:no 5.4s ease-in infinite}@keyframes no{0%{stroke-dashoffset:0;opacity:0}10%{opacity:1}45%{stroke-dashoffset:-100;opacity:1}55%,100%{stroke-dashoffset:-100;opacity:0}}')
-    y0 = 604 if mobile else 268
+    if mobile:
+        pts = [(62, 62 + i * 88) for i in range(6)] if mobile else [(92 + i * 163, 110) for i in range(6)]
+        a, b = pts[0], pts[-1]
+        main_ = f'M{a[0]} {a[1]}L{b[0]} {b[1]}'
+        v.add(f'<path d="{main_}" stroke="{c["line"]}" stroke-width="3"/>')
+        for n in range(4):
+            v.add(f'<path class="go" style="animation-delay:{n * 1.5:.1f}s" d="{main_}" pathLength="100" stroke="{c["blue"]}" stroke-width="7" stroke-linecap="round"/>')
+        for i, (x, y) in enumerate(pts):
+            name, sub, gate = GATES[i]
+            last = i == 5
+            if gate:  # the reject path
+                d = f'M{x} {y}H{x + 330}' if mobile else f'M{x} {y}V{y + 122}'
+                d = f'M{x} {y}q0 46 40 46H{x + 330}' if mobile else d
+                v.add(f'<path d="{d}" fill="none" stroke="{c["warm"]}" stroke-width="1.6" stroke-dasharray="3 6"/><path class="no" style="animation-delay:{i * .9:.1f}s" d="{d}" fill="none" pathLength="100" stroke="{c["warm"]}" stroke-width="7" stroke-linecap="round"/>')
+                v.text(*((x + 338, y + 51) if mobile else (x + 14, y + 118)), 'rejected', 14.5, c['warm'], 'mono')
+            r = 21
+            if gate:
+                v.add(f'<path d="M{x} {y - 26}l22 8v16q0 18-22 28q-22-10-22-28v-16z" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="2.4" stroke-linejoin="round"/><path d="M{x - 9} {y}l6 7 12-14" fill="none" stroke="{c["warm"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+            else:
+                v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"] if last else c["bg"]}" stroke="{c["blue"]}" stroke-width="2.4"/><circle cx="{x}" cy="{y}" r="6" fill="{c["bg"] if last else c["blue"]}"/>')
+            if mobile:
+                v.text(x + 44, y - 2, name, 19, c['ink'], 'bold')
+                v.text(x + 44, y + 20, sub, 15, c['soft'])
+            else:
+                v.text(x, y - 50, name, 18, c['ink'], 'bold', 'middle')
+                v.add(f'<rect x="{x - v.measure(sub, 14) / 2 - 5:.0f}" y="{y + 38}" width="{v.measure(sub, 14) + 10:.0f}" height="22" fill="{c["bg"]}"/>')
+                v.text(x, y + 54, sub, 14, c['soft'], 'sans', 'middle')
+        v.css = ('.go{stroke-dasharray:0 200;stroke-dashoffset:0;opacity:0;animation:go 6s linear infinite}@keyframes go{0%{opacity:1}100%{stroke-dashoffset:-100;opacity:1}}'
+                 '.no{stroke-dasharray:0 200;opacity:0;animation:no 5.4s ease-in infinite}@keyframes no{0%{stroke-dashoffset:0;opacity:0}10%{opacity:1}45%{stroke-dashoffset:-100;opacity:1}55%,100%{stroke-dashoffset:-100;opacity:0}}')
+    else:
+        assembly_line(v, c)
+    y0 = 604 if mobile else 412
     v.add(f'<path d="M{28 if mobile else 46} {y0}H{452 if mobile else 954}" stroke="{c["line"]}"/>')
     for i, (head, text) in enumerate(RULES):
         x, y = (28, y0 + 46 + i * 90) if mobile else (46 + (i % 2) * 476, y0 + 52 + (i // 2) * 98)
