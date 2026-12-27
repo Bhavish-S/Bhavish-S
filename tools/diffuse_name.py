@@ -4,10 +4,13 @@ The data distribution is a dense set of points inside the letters. For a finite 
 the ideal denoiser has a closed form (a softmax-weighted average of the data), so no training is
 needed: this is the exact score that a neural diffusion model would try to learn.
 
-Needs numpy and Pillow:  python3 tools/diffuse_name.py
+Needs numpy and Pillow:  python3 tools/diffuse_name.py [YYYY-MM-DD]
 """
+import datetime as dt
 import json
 import re
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -76,17 +79,31 @@ def sample(data, count, centre, scale, rng, steps=90, keep=9):
     return out
 
 
+RUNS = {  # text, x, baseline, size, canvas, particles, centre and spread of the noise
+    'wide': ('Bhavish S', 52, 298, 190, 1000, 580, 1500, (500, 262), (235, 125)),
+    'phone': ('Bhavish S', 26, 236, 91, 480, 560, 620, (240, 210), (118, 100)),
+    'end-wide': ('Let’s build', 203, 214, 122, 1000, 460, 900, (500, 180), (235, 95)),
+    'end-phone': ('Let’s build', 46, 200, 80, 480, 430, 420, (240, 170), (118, 85)),
+}
+
+
+def run(name, seed):
+    text, x, y, size, width, height, count, centre, scale = RUNS[name]
+    rng = np.random.default_rng([seed, list(RUNS).index(name)])
+    inside = letters(text, x, y, size, width, height)
+    data = inside[rng.choice(len(inside), 4200, replace=False)]
+    return dict(x=x, y=y, size=size, paths=sample(data, count, np.array(centre), np.array(scale), rng))
+
+
 def main():
-    rng, result = np.random.default_rng(7), {}
-    for name, (x, y, size, width, height, count, centre, scale) in {
-        'wide': (52, 298, 190, 1000, 580, 1500, (500, 262), (235, 125)),
-        'phone': (26, 236, 91, 480, 560, 620, (240, 210), (118, 100)),
-    }.items():
-        inside = letters('Bhavish S', x, y, size, width, height)
-        data = inside[rng.choice(len(inside), 4200, replace=False)]
-        result[name] = dict(x=x, y=y, size=size, paths=sample(data, count, np.array(centre), np.array(scale), rng))
+    # The ISO week is the seed, so every week has its own noise and its own artwork.
+    year, week, _ = (dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone.utc).date()).isocalendar()
+    with ProcessPoolExecutor() as pool:
+        jobs = {name: pool.submit(run, name, year * 100 + week) for name in RUNS}
+        result = {name: job.result() for name, job in jobs.items()}
+    result['edition'] = f'{year}.{week:02d}'
     (HERE / 'diffusion.json').write_text(json.dumps(result, separators=(',', ':')), encoding='utf-8')
-    print({k: len(v['paths']) for k, v in result.items()})
+    print('Edition', result['edition'], {k: len(result[k]['paths']) for k in RUNS})
 
 
 if __name__ == '__main__':

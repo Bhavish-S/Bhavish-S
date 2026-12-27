@@ -545,6 +545,12 @@ def card(c, slug):
 
 # ───────────────────────────── the header ─────────────────────────────
 
+# 13 seconds: gather, hold the solid name, scatter.
+DIFFUSE = ('.dt{stroke-dasharray:0 200;stroke-dashoffset:-99.6;opacity:0;animation:dt 13s infinite backwards}'
+           '@keyframes dt{0%{stroke-dashoffset:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.15,1)}34%{stroke-dashoffset:-99.6;opacity:1}40%{opacity:0}89%{stroke-dashoffset:-99.6;opacity:0}91%{stroke-dashoffset:-99.6;opacity:1;animation-timing-function:cubic-bezier(.6,0,.6,1)}100%{stroke-dashoffset:0;opacity:1}}'
+           '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
+
+
 def hero(c, mobile=False):
     """Random points become a name. Every curve is one point's path through a real diffusion sampler."""
     spec = NAME['phone' if mobile else 'wide']
@@ -552,15 +558,10 @@ def hero(c, mobile=False):
                f'Animation: {len(spec["paths"]):,} points of random noise are denoised into the name.')
     v.panel(c)
     W_, H_ = v.width, v.height
-    groups = [''] * 8
-    for i, p in enumerate(spec['paths']):
-        d = f'M{p[0][0]} {p[0][1]}' + 'l' + ' '.join(f'{b[0] - a[0]} {b[1] - a[1]}' for a, b in zip(p, p[1:]))
-        groups[i % 8] += f'<path d="{d}" pathLength="100"/>'
     v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
           f'<linearGradient id="fd" x2="0" y2="1"><stop stop-color="{c["bg"]}" stop-opacity="0"/><stop offset=".6" stop-color="{c["bg"]}" stop-opacity=".9"/><stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
-          f'<g clip-path="url(#k)"><ellipse cx="{W_ / 2}" cy="{spec["y"] - spec["size"] * .3:.0f}" rx="{W_ * .5}" ry="{H_ * .42:.0f}" fill="url(#gl)"/>'
-          f'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="q" stroke="{c["blue"]}" stroke-width=".8" stroke-opacity="{.2 if c["bg"] < "#8" else .26}">'
-          + ''.join(f'<g id="q{i}">{g}</g>' for i, g in enumerate(groups)) + '</g></g>')
+          f'<g clip-path="url(#k)"><ellipse cx="{W_ / 2}" cy="{spec["y"] - spec["size"] * .3:.0f}" rx="{W_ * .5}" ry="{H_ * .42:.0f}" fill="url(#gl)"/>')
+    groups = gather(v, c, spec, .2 if c['bg'] < '#8' else .26)
     fade = 400 if not mobile else 330
     v.add(f'<rect y="{fade}" width="{W_}" height="{H_ - fade}" fill="url(#fd)"/><g class="nm">')
     v.text(spec['x'], spec['y'], 'Bhavish S', spec['size'], c['ink'], 'bold')
@@ -570,21 +571,18 @@ def hero(c, mobile=False):
     for i, g in enumerate(groups):
         v.add(f'<g class="dt" style="animation-delay:{i * .09:.2f}s" stroke="{c["warm"] if i == 3 else c["blue"]}" stroke-width="{dot}">{g}</g>')
     v.add('</g></g>')
-    # 13 seconds: gather, hold the solid name, scatter.
-    v.css = ('.dt{stroke-dasharray:0 200;stroke-dashoffset:-99.6;opacity:0;animation:dt 13s infinite backwards}'
-             '@keyframes dt{0%{stroke-dashoffset:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.15,1)}34%{stroke-dashoffset:-99.6;opacity:1}40%{opacity:0}89%{stroke-dashoffset:-99.6;opacity:0}91%{stroke-dashoffset:-99.6;opacity:1;animation-timing-function:cubic-bezier(.6,0,.6,1)}100%{stroke-dashoffset:0;opacity:1}}'
-             '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
+    v.css = DIFFUSE
     count = f'{len(spec["paths"]):,}'
     if mobile:
         v.text(30, 420, 'AI and software engineer', 29, c['blue'], 'bold')
         v.wrap(30, 460, 'I build intelligent software, and I secure what I build.', 21, c['soft'], 420, 29)
-        v.wrap(30, 550, f'{count} points of random noise, denoised into a name by a real diffusion sampler', 14.5, c['dim'], 420, 21, 'mono')
+        v.wrap(30, 550, f'{count} points of random noise, denoised into a name. Edition {NAME["edition"]}, redrawn weekly', 14.5, c['dim'], 420, 21, 'mono')
         return v.render()
     v.text(66, 452, 'AI and software engineer', 36, c['blue'], 'bold')
     v.text(67, 490, 'I build intelligent software, and I secure what I build.', 21, c['soft'])
     v.add(f'<path d="M66 520H934" stroke="{c["line"]}"/>')
     v.text(66, 548, f'{count} points of random noise, denoised into a name', 14, c['soft'], 'mono')
-    v.text(934, 548, 'real diffusion sampler', 14, c['dim'], 'mono', 'end')
+    v.text(934, 548, f'edition {NAME["edition"]}, redrawn weekly', 14, c['soft'], 'mono', 'end')
     return v.render()
 
 
@@ -930,6 +928,80 @@ def stack(c, mobile=False):
     return v.render()
 
 
+# ───────────────────────────── the toolkit globe ─────────────────────────────
+
+def globe(c, mobile=False):
+    """Every tool on a turning sphere. Positions are true 3D: a point is projected at 24 moments of one turn."""
+    theme = 'dark' if c is THEMES['dark'] else 'light'
+    tools = [(name, slug) for _, group in TOOLKIT for name, slug in group]
+    order = sorted(range(len(tools)), key=lambda i: (i * 11) % len(tools))  # mix the groups across the surface
+    v = Canvas(480, 730, f'A turning globe of {len(tools)} tools: ' + ', '.join(n for n, _ in tools) + '.') if mobile else Canvas(1000, 600, f'A turning globe of {len(tools)} tools: ' + ', '.join(n for n, _ in tools) + '.')
+    v.panel(c)
+    cx, cy, R = (240, 460, 178) if mobile else (664, 300, 228)
+    tilt, frames, seconds = math.radians(20), 24, 48
+    dark = theme == 'dark'
+    v.add(f'<radialGradient id="gl"><stop offset=".5" stop-color="{c["blue"]}" stop-opacity=".3"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
+          f'<radialGradient id="bd" cx=".36" cy=".3" r=".8"><stop stop-color="{c["blue"]}" stop-opacity="{.34 if dark else .2}"/><stop offset=".55" stop-color="{c["bg"]}" stop-opacity=".72"/><stop offset="1" stop-color="{c["bg"]}" stop-opacity=".88"/></radialGradient>'
+          f'<circle cx="{cx}" cy="{cy}" r="{R * 1.3:.0f}" fill="url(#gl)"/>')
+    # Rings of latitude, split into their far and near halves.
+    far = near = ''
+    for lat in (-60, -40, -20, 0, 20, 40, 60):
+        a = math.radians(lat)
+        rx, ry = R * math.cos(a), R * math.cos(a) * math.sin(tilt)
+        y = cy - R * math.sin(a) * math.cos(tilt)
+        far += f'M{cx - rx:.1f} {y:.1f}A{rx:.1f} {ry:.1f} 0 0 1 {cx + rx:.1f} {y:.1f}'
+        near += f'M{cx + rx:.1f} {y:.1f}A{rx:.1f} {ry:.1f} 0 0 1 {cx - rx:.1f} {y:.1f}'
+    css, back, front = [], [], []
+    lift = R * 1.04
+    for n, i in enumerate(order):
+        name, slug = tools[i]
+        lat = math.asin(.93 - 1.86 * (n + .5) / len(tools))
+        lon = n * 2.39996
+        states = []
+        for f in range(frames + 1):
+            a = lon + math.tau * f / frames
+            x, y, z = math.cos(lat) * math.sin(a), math.sin(lat), math.cos(lat) * math.cos(a)
+            y, z = y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt)
+            states.append((cx + lift * x, cy - lift * y, z))
+        move = lambda s: f'translate({s[0]:.0f}px,{s[1]:.0f}px) scale({(.74 + .32 * s[2]) * (.84 if mobile else 1):.2f})'
+        # The far copy shows only behind the sphere, the near copy only in front of it.
+        fade = lambda s, side: max(0, min(1, .5 + side * s[2] * 5)) * (.38 if side < 0 else .55 + .45 * max(0, s[2]))
+        css.append(f'.g{n}{{animation:g{n} {seconds}s linear infinite}}@keyframes g{n}{{' + ''.join(f'{100 * f / frames:.1f}%{{transform:{move(s)}}}' for f, s in enumerate(states)) + '}')
+        for side, mark, group in ((-1, 'h', back), (1, 'j', front)):
+            steps = [round(fade(s, side), 2) for s in states]
+            css.append(f'.{mark}{n}{{animation:{mark}{n} {seconds}s linear infinite}}@keyframes {mark}{n}{{' + ''.join(f'{100 * f / frames:.1f}%{{opacity:{o}}}' for f, o in enumerate(steps) if f in (0, frames) or not steps[f - 1] == o == steps[f + 1]) + '}')
+            group.append(f'<g class="g{n}" transform="{move(states[0]).replace("px", "")}"><g class="{mark}{n}" opacity="{steps[0]}"><use href="#{"t" if side > 0 else "o"}{n}"/></g></g>')
+        art = f'<g transform="translate(-15 -21) scale(1.25)">{logo(slug, theme)}</g>' if slug else f'<g fill="{c["blue"]}" transform="translate(0 -6) scale(1.5)"><path d="M-5-6L6 0L-5 6" fill="none" stroke="{c["blue"]}" stroke-width="1.6"/><circle cx="-5" cy="-6" r="3"/><circle cx="6" r="3"/><circle cx="-5" cy="6" r="3"/></g>'
+        v.add(f'<defs><g id="o{n}"><circle cy="-6" r="28" fill="{c["panel"]}" stroke="{c["blue"]}" stroke-width="1.5"/>{art}</g><g id="t{n}"><use href="#o{n}"/>')
+        v.text(0, 40, name, 14.5, c['ink'], 'bold', 'middle')
+        v.add('</g></defs>')
+    v.add(f'<path d="{far}" fill="none" stroke="{c["blue"]}" stroke-width="1" opacity=".28"/>', *back,
+          f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#bd)" stroke="{c["blue"]}" stroke-width="1.4" stroke-opacity=".7"/>'
+          f'<path class="sp" d="{near}" fill="none" stroke="{c["blue"]}" stroke-width="1.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".6"/>', *front)
+    v.css = ''.join(css) + '.sp{animation:sp 1.4s linear infinite}@keyframes sp{to{stroke-dashoffset:12}}'
+    x, y = (28, 58) if mobile else (46, 92)
+    v.text(x, y, f'{len(tools)} tools,', 36 if mobile else 44, c['ink'], 'bold')
+    v.text(*((x + v.measure(f'{len(tools)} tools, ', 36, 'bold'), y) if mobile else (x, y + 50)), 'one orbit', 36 if mobile else 44, c['blue'], 'bold')
+    if mobile:
+        v.wrap(x, y + 34, 'From training a model to locking down the server it runs on.', 17.5, c['soft'], 424, 25)
+        x_, y = x, y + 98
+        for k, (group, items) in enumerate(TOOLKIT):
+            label = f'{len(items)} {group.lower()}'
+            w = v.measure(label, 16)
+            if x_ + w > 452:
+                x_, y = x, y + 26
+            v.text(x_, y, label, 16, c['warm'] if k == 0 else c['ink'])
+            x_ += w + 22
+    else:
+        end = v.wrap(x, y + 92, 'From training a model to locking down the server it runs on.', 18, c['soft'], 290, 26)
+        for k, (group, items) in enumerate(TOOLKIT):
+            gy = end + 34 + k * 46
+            v.add(f'<path d="M{x} {gy + 16}H{x + 250}" stroke="{c["line"]}"/>')
+            v.text(x, gy, group, 18, c['ink'])
+            v.text(x + 250, gy, str(len(items)), 20, c['warm'] if k == 0 else c['blue'], 'bold', 'end')
+    return v.render()
+
+
 # ───────────────────────────── recognition ─────────────────────────────
 
 AWARDS = [
@@ -1030,26 +1102,35 @@ def recognition(c, mobile=False):
     return v.render()
 
 
+def gather(v, c, spec, faint):
+    """Draw a diffusion run: faint curves, then one dot per curve travelling from noise to letters."""
+    groups = [''] * 8
+    for i, p in enumerate(spec['paths']):
+        d = f'M{p[0][0]} {p[0][1]}' + 'l' + ' '.join(f'{b[0] - a[0]} {b[1] - a[1]}' for a, b in zip(p, p[1:]))
+        groups[i % 8] += f'<path d="{d}" pathLength="100"/>'
+    v.add(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="{c["blue"]}" stroke-width=".8" stroke-opacity="{faint}">{"".join(groups)}</g>')
+    return groups
+
+
 def closing(c, mobile=False):
-    """Many signals converge on one point: the reply button of the profile."""
-    v = Canvas(480, 300, 'Building something that has to work? Write to me.') if mobile else Canvas(1000, 250, 'Building something that has to work? Write to me.')
+    """The header's bookend: a second diffusion run, this time towards an invitation."""
+    spec = NAME['end-phone' if mobile else 'end-wide']
+    v = Canvas(480, 430, 'Let’s build something that has to work. Write to me.') if mobile else Canvas(1000, 460, 'Let’s build something that has to work. Write to me.')
     v.panel(c)
     W_, H_ = v.width, v.height
-    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><g clip-path="url(#k)" fill="none" stroke="{c["blue"]}">')
-    for i in range(23):
-        y = -30 + i * (H_ + 60) / 22
-        for x0, mid in ((0, .2), (W_, .8)):
-            edge = W_ * (.12 if mobile else .24)
-            end = edge if x0 == 0 else W_ - edge
-            d = f'M{x0} {y:.0f}C{W_ * mid * .5 + x0 * .5:.0f} {y:.0f} {(x0 + end) / 2:.0f} {H_ / 2:.0f} {end:.0f} {H_ / 2:.0f}'
-            v.add(f'<path d="{d}" stroke-width="1.1" opacity=".32"/>' + (f'<path class="s" style="animation-delay:{(i * 7 % 23) * .13:.2f}s" d="{d}" pathLength="100" stroke-width="2.4" stroke-linecap="round"/>' if i % 2 else ''))
-    v.add('</g>')
-    v.css = '.s{stroke-dasharray:7 193;stroke-dashoffset:7;animation:s 3s cubic-bezier(.4,0,.5,1) infinite backwards}@keyframes s{to{stroke-dashoffset:-100}}'
-    size = 27 if mobile else 33
-    v.text(W_ / 2, H_ / 2 - 42, 'Building something', size, c['ink'], 'bold', 'middle')
-    v.text(W_ / 2, H_ / 2 - 42 + size * 1.2, 'that has to work?', size, c['ink'], 'bold', 'middle')
-    v.add(f'<rect x="{W_ / 2 - 84}" y="{H_ / 2 + 24}" width="168" height="48" rx="10" fill="{c["blue"]}"/>')
-    v.text(W_ / 2, H_ / 2 + 55, 'Write to me', 20, c['bg'], 'bold', 'middle')
+    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
+          f'<linearGradient id="fd" x2="0" y2="1"><stop stop-color="{c["bg"]}" stop-opacity="0"/><stop offset=".5" stop-color="{c["bg"]}" stop-opacity=".9"/><stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
+          f'<g clip-path="url(#k)"><ellipse cx="{W_ / 2}" cy="{spec["y"] - 40}" rx="{W_ / 2}" ry="{H_ * .42:.0f}" fill="url(#gl)"/>')
+    groups = gather(v, c, spec, .2 if c['bg'] < '#8' else .26)
+    fade = 268 if not mobile else 246
+    v.add(f'<rect y="{fade}" width="{W_}" height="{H_ - fade}" fill="url(#fd)"/><g class="nm">')
+    v.text(spec['x'], spec['y'], 'Let’s build', spec['size'], c['ink'], 'bold')
+    v.add('</g><g fill="none" stroke-linecap="round">', *(f'<g class="dt" style="animation-delay:{i * .09:.2f}s" stroke="{c["warm"] if i == 3 else c["blue"]}" stroke-width="{3 if mobile else 4}">{g}</g>' for i, g in enumerate(groups)), '</g></g>')
+    v.css = DIFFUSE
+    v.text(W_ / 2, 300 if not mobile else 278, 'something that has to work.', 32 if not mobile else 25, c['blue'], 'bold', 'middle')
+    y = 346 if not mobile else 322
+    v.add(f'<rect x="{W_ / 2 - 96}" y="{y}" width="192" height="54" rx="12" fill="{c["blue"]}"/>')
+    v.text(W_ / 2, y + 35, 'Write to me', 21, c['bg'], 'bold', 'middle')
     return v.render()
 
 
@@ -1071,7 +1152,7 @@ def live(numbers, languages, weeks, days):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('globe', globe), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'chapter-{n}.{theme}.svg'], files[f'chapter-{n}-mobile.{theme}.svg'] = chapter(c, n, heading, line), chapter(c, n, heading, line, True)
