@@ -188,7 +188,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/stack-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
-  <img src="./assets/profile/stack.light.svg" width="100%" alt="Toolkit, grouped into intelligence, languages, applications, platform and security" />
+  <img src="./assets/profile/stack.light.svg" width="100%" alt="My toolkit as a keyboard with 30 keys. Each project presses the tools it uses, like a chord" />
 </picture>
 
 <br/><br/>
@@ -272,6 +272,7 @@ Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in 
 - **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition and none repeats.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
 - **The numbers stay current.** GitHub Actions redraws the activity chart, the year ring, the 3D contribution history and the snake every six hours.
+- **The keyboard plays my projects.** Each one presses the tools it uses, taken from the same list as the project cards.
 - **The layer views are worked examples.** The escape route is a real shortest-path search on a small invented town after its flooded roads are removed. The feature maps are real convolutions of the leaf below them. They explain how each system is organised and are not its live output.
 
 </details>
