@@ -99,6 +99,65 @@ class Canvas:
                 f'<defs>{defs}</defs>{"".join(self.body)}</svg>\n')
 
 
+# ───────────────────────────── the reel ─────────────────────────────
+
+REEL = json.loads(Path(__file__).with_name('reel.json').read_text(encoding='utf-8'))
+ACTS = [
+    ('I train models', 'Computer vision, document understanding and graph models.', 'Neural networks'),
+    ('that find a way out of a flood,', 'The shortest route that is still above water.', 'Route Resilience'),
+    ('that spot disease in a leaf,', 'From one photo to a diagnosis and a treatment.', 'LeafCure'),
+    ('and that read the paperwork.', 'Facts pulled out, checked and flagged for a person.', 'Claim_Ai'),
+    ('I turn ideas into products', 'Web apps and ERP systems, designed to be used.', 'Vovalyx'),
+    ('and I secure what I ship.', 'Scanned before release and monitored after it.', 'Security'),
+]
+
+
+def reel(c, mobile=False):
+    """One swarm of points, six shapes. Each point keeps its identity and moves by optimal transport."""
+    v = Canvas(480, 676, '') if mobile else Canvas(1000, 500, '')
+    v.title = 'What I do, told by one swarm of points that changes shape. ' + ' '.join(f'{a} {b}' for a, b, _ in ACTS)
+    v.panel(c)
+    acts, hold = len(ACTS), 4.2
+    total = acts * hold
+    cx, cy, k = (240, 232, .96) if mobile else (724, 256, 1.08)
+    v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".24"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="{cx}" cy="{cy}" rx="{270 * k:.0f}" ry="{236 * k:.0f}" fill="url(#gl)"/>')
+    r = random.Random(3)
+    groups = [f'<g fill="{c["blue"]}">', f'<g fill="{c["warm"]}">']
+    for n, spots in enumerate(REEL['points']):
+        warm = n >= REEL['blue']
+        at = ';'.join(f'--{"abcdef"[i]}:{x * k:.0f}px,{y * k:.0f}px' for i, (x, y) in enumerate(spots))
+        size = r.choice((2, 2.3, 2.7, 3.1)) * (1.12 if warm else 1)
+        groups[warm] += f'<circle class="q" r="{size:.1f}" opacity="{1 if warm else r.choice((.6, .8, 1))}" style="{at};animation-delay:{-r.random() * .62:.2f}s"/>'
+    v.add(f'<g transform="translate({cx} {cy})">{groups[0]}</g>{groups[1]}</g></g>')
+    # Hold each shape, then travel to the next one.
+    step = 100 / acts
+    frames = ''.join(f'{i * step:.2f}%,{(i + .73) * step:.2f}%{{transform:translate(var(--{"abcdef"[i]}))}}' for i in range(acts))
+    m = 28 if mobile else 46
+    bar, by = ((480 - 2 * m - 5 * 6) / acts, 26) if mobile else ((372 - 5 * 7) / acts, 60)
+    for i in range(acts):
+        x = m + i * (bar + (6 if mobile else 7))
+        v.add(f'<rect x="{x:.1f}" y="{by}" width="{bar:.1f}" height="4" rx="2" fill="{c["line"]}"/><g transform="translate({x:.1f} {by})"><rect class="pg{i}" width="{bar:.1f}" height="4" rx="2" fill="{c["blue"]}"/></g>')
+    for i, (head, line, tag) in enumerate(ACTS):
+        v.add(f'<g class="ac" style="animation-delay:{i * hold - (total if i else 0) - hold * .13:.2f}s" opacity="{int(i == 0)}">')
+        if mobile:
+            v.text(m, 486, tag, 16, c['warm'], 'mono')
+            y = v.wrap(m, 526, head, 34, c['ink'], 424, 40, 'bold')
+            v.wrap(m, y - 4, line, 18, c['soft'], 424, 26)
+        else:
+            rows = len(v.lines(head, 46, 390, 'bold'))
+            y = 262 - (rows - 1) * 27
+            v.text(m, y - 58, tag, 16, c['warm'], 'mono')
+            y = v.wrap(m, y, head, 46, c['ink'], 390, 54, 'bold')
+            v.wrap(m, y - 6, line, 19.5, c['soft'], 360, 29)
+        v.add('</g>')
+    note = f'{len(REEL["points"])} points, moved by optimal transport'
+    v.text(m, v.height - (26 if mobile else 44), note, 14, c['dim'], 'mono')
+    v.css = (f'.q{{transform:translate(var(--a));animation:q {total:.1f}s cubic-bezier(.65,0,.2,1) infinite}}@keyframes q{{{frames}100%{{transform:translate(var(--a))}}}}'
+             f'.ac{{animation:ac {total:.1f}s linear infinite}}@keyframes ac{{0%{{opacity:0;transform:translateY(12px)}}{step * .09:.2f}%,{step * .88:.2f}%{{opacity:1;transform:none}}{step * .97:.2f}%,100%{{opacity:0;transform:translateY(-8px)}}}}'
+             + ''.join(f'.pg{i}{{animation:pg{i} {total:.1f}s linear infinite}}@keyframes pg{i}{{0%,{i * step:.2f}%{{transform:scaleX(0)}}{(i + 1) * step - .01:.2f}%,99.9%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}' for i in range(acts)))
+    return v.render()
+
+
 # ───────────────────────────── the network ─────────────────────────────
 
 LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
@@ -1442,7 +1501,7 @@ def live(numbers, languages, weeks, days):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('reel', reel), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
