@@ -538,7 +538,8 @@ def card(c, slug):
     v.css = scene(v, c, slug)
     v.add(f'</g><path d="M1 188H479" stroke="{c["line"]}" stroke-width="1.5"/>')
     v.text(26, 230, name, 27, c['ink'], 'bold')
-    v.add(f'<path d="M441 222l12-12m-10 0h10v10" fill="none" stroke="{c["soft"]}" stroke-width="2"/>' if 'Private' not in status else '')
+    if 'Private' not in status:
+        button(v, c, 454, 205, 'View code', 14.5, end=True)
     v.text(27, 255, status, 15.5, c['warm'])
     v.wrap(27, 288, about, 17, c['soft'], 428, 24)
     v.text(27, 356, built, 14, c['blue'], 'mono')
@@ -589,6 +590,26 @@ def hero(c, mobile=False):
     return v.render()
 
 
+def button(v, c, x, y, label, size=15, solid=False, end=False):
+    """A labelled button, so it is clear what a click opens. With end, x is the right edge."""
+    w, h = v.measure(label, size, 'bold') + size * 3.1, size * 2.3
+    x -= w if end else 0
+    ink = c['bg'] if solid else c['blue']
+    a = x + w - size * 1.55
+    v.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h * .28:.1f}" fill="{c["blue"] if solid else c["panel"]}" stroke="{c["blue"]}" stroke-width="1.5"/><path d="M{a:.1f} {y + h / 2 + size * .3:.1f}l{size * .6:.1f}-{size * .6:.1f}m-{size * .52:.1f} 0h{size * .52:.1f}v{size * .52:.1f}" fill="none" stroke="{ink}" stroke-width="{size * .13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
+    v.text(x + size * .95, y + h / 2 + size * .35, label, size, ink, 'bold')
+
+
+def jump(c, number, heading):
+    """One tile of the contents."""
+    v = Canvas(200, 76, f'Go to chapter {number}: {heading}')
+    v.add(f'<rect x="1" y="1" width="198" height="74" rx="13" fill="{c["bg"]}" stroke="{c["line"]}" stroke-width="1.6"/>')
+    v.text(17, 30, f'0{number}', 17, c['blue'], 'bold')
+    v.text(17, 56, heading, 18.5, c['ink'], 'bold')
+    v.add(f'<path d="M176 18v14m-6-6l6 6 6-6" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    return v.render()
+
+
 def chapter(c, number, heading, line, mobile=False):
     """A numbered divider with interfering waves; every chapter has its own frequencies."""
     W_, H_ = (480, 104) if mobile else (1000, 128)
@@ -612,6 +633,9 @@ def chapter(c, number, heading, line, mobile=False):
     v.text(x, H_ - (54 if mobile else 64), heading, 25 if mobile else 35, c['ink'], 'bold')
     v.text(x + 1, H_ - (30 if mobile else 34), line, 14.5 if mobile else 18, c['soft'])
     v.add(f'<path d="M0 {H_ - 1}H{W_}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    ux, uy = (462, 80) if mobile else (984, 108)  # the banner links back to the contents
+    v.add(f'<path d="M{ux} {uy + 6}v-13m-6 6l6-6 6 6" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    v.text(ux - 14, uy + 5, 'Contents', 14.5, c['blue'], 'bold', 'end')
     return v.render()
 
 
@@ -804,11 +828,11 @@ def system(c, slug, mobile=False):
     name, status, _, built, *_ = PROJECTS[slug]
     head, about, layers = SYSTEMS[slug]
     title = f'{name}. {status}. {head} {about} Built with {built}. Layers: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in layers) + '.'
-    v = Canvas(480, 900, title) if mobile else Canvas(1000, 560, title)
+    v = Canvas(480, 936, title) if mobile else Canvas(1000, 560, title)
     v.panel(c)
-    k, gap = (.84, 82) if mobile else (.98, 103)
+    k, gap = (.78, 86) if mobile else (.98, 103)
     ax, ay = .866 * k, .46 * k
-    cx, top = (160, 40) if mobile else (214 if slug == 'leafcure' else 608, 40)
+    cx, top = (150, 40) if mobile else (214 if slug == 'leafcure' else 608, 40)
     half = 200 * ay
     v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="{cx}" cy="{top + half + gap * 1.5:.0f}" rx="{230 * k:.0f}" ry="{250 * k:.0f}" fill="url(#gl)"/>')
     at = lambda level: top + (3 - level) * gap
@@ -824,10 +848,10 @@ def system(c, slug, mobile=False):
               f'<path d="M{corner(0, 0)}L{corner(1, 0)}L{corner(1, 1)}L{corner(0, 1)}z" fill="{c["panel"]}" fill-opacity=".93" stroke="{tone}" stroke-width="1.6" stroke-linejoin="round"/>'
               f'<g transform="matrix({ax:.3f} {ay:.3f} {-ax:.3f} {ay:.3f} {cx} {y})">{plate(c, kind, level + len(slug))}</g></g>')
         lx, ly = cx + 200 * ax, y + half
-        tx = lx + (22 if mobile else 44)
+        tx = lx + (20 if mobile else 44)
         v.add(f'<path d="M{lx + 5:.0f} {ly:.0f}H{tx - 8:.0f}" stroke="{tone}" stroke-width="1.4"/>')
-        v.text(tx, ly + 1, label, 15 if mobile else 18, c['warm'] if last else c['ink'], 'bold')
-        v.wrap(tx, ly + (20 if mobile else 23), sub, 12.5 if mobile else 14.5, c['soft'], 130 if mobile else 146, 16 if mobile else 19)
+        v.text(tx, ly + 1, label, 17.5 if mobile else 18, c['warm'] if last else c['ink'], 'bold')
+        v.wrap(tx, ly + (20 if mobile else 23), sub, 15 if mobile else 15.5, c['soft'], 166 if mobile else 150, 18 if mobile else 19)
     v.css = ('.u{stroke-dasharray:9 191;stroke-dashoffset:9;animation:u 1.8s linear infinite backwards}@keyframes u{to{stroke-dashoffset:-100}}'
              '.rt{stroke-dasharray:3 11;animation:rt 1.1s linear infinite}@keyframes rt{to{stroke-dashoffset:-14}}'
              '.fl{animation:fl 5s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-5px)}}')
@@ -837,8 +861,7 @@ def system(c, slug, mobile=False):
     end = v.wrap(tx, ty + 76, head, 23, c['ink'], tw, 30, 'bold')
     v.wrap(tx, end + 12, about, 17 if mobile else 19, c['soft'], tw, 25.5 if mobile else 29)
     v.text(tx, v.height - 34, built, 14.5, c['blue'], 'mono')
-    x, y = (438, ty - 8) if mobile else (tx + 316, 70)
-    v.add(f'<path d="M{x - 6} {y}l14-14m-12 0h12v12" fill="none" stroke="{c["soft"]}" stroke-width="2.2"/>')
+    button(v, c, tx, v.height - (112 if mobile else 118), 'View the code', 17, solid=True)
     return v.render()
 
 
@@ -875,7 +898,7 @@ def product(c, slug):
     v.text(33, 396, kind, 17.5, c['warm'])
     v.wrap(32, 432, about, 18.5, c['soft'], 498, 26)
     v.text(32, 532, built, 15, c['blue'], 'mono')
-    v.add(f'<path d="M508 362l16-16m-14 0h14v14" fill="none" stroke="{c["soft"]}" stroke-width="2.4"/>')
+    button(v, c, 530, 338, 'See product' if slug == 'petcommunity' else 'Open site', 17, end=True)
     return v.render()
 
 
@@ -1056,34 +1079,109 @@ def logo(slug, theme):
 
 
 def stack(c, mobile=False):
-    theme = 'dark' if c is THEMES['dark'] else 'light'
-    title = 'Toolkit. ' + ' '.join(f'{k}: {", ".join(n for n, _ in t)}.' for k, t in TOOLKIT)
-    W_, m = (480, 28) if mobile else (1000, 46)
-    body, y = [], 34 if mobile else 30
+    """The toolkit as a keyboard. Every key is a tool, and each project is a chord: the tools it uses, pressed together."""
+    dark = c is THEMES['dark']
+    theme, blue, warm = 'dark' if dark else 'light', c['blue'], c['warm']
+    names = [n for _, tools in TOOLKIT for n, _ in tools]
+    chords = [(PROJECTS[s][0], [t for t in PROJECTS[s][3].split(', ') if t in names]) for s in PROJECTS]
+    chords = [(name, tools) for name, tools in chords if tools]
+    hold, total = 2.4, len(chords) * 2.4
+    title = f'Toolkit, drawn as a keyboard with {len(names)} keys. ' + ' '.join(f'{k}: {", ".join(n for n, _ in t)}.' for k, t in TOOLKIT) + ' Each project presses the keys it uses.'
+    W_, edge = (480, 16) if mobile else (1000, 34)
+    left, right = edge + (14 if mobile else 26), W_ - edge - (14 if mobile else 26)
     v = Canvas(W_, 100, title)
-    for row, (group, tools) in enumerate(TOOLKIT):
-        x0 = m if mobile else 212
-        if row:
-            v.add(f'<path d="M{m} {y - 14}H{W_ - m}" stroke="{c["line"]}"/>')
-        v.text(m, y + (14 if mobile else 32), group, 19, c['ink'], 'bold')
-        y += 32 if mobile else 6
-        x = x0
-        for name, slug in tools:
-            w = v.measure(name, 16) + 58
-            if x + w > W_ - m:
-                x, y = x0, y + 50
-            v.add(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="42" rx="9" fill="{c["panel"]}" stroke="{c["line"]}" stroke-width="1.4"/>')
-            if slug:
-                v.add(f'<g transform="translate({x + 13:.1f} {y + 11}) scale(.84)">{logo(slug, theme)}</g>')
-            else:  # libraries without a logo on file get a small network mark
-                v.add(f'<g transform="translate({x + 20:.1f} {y + 21})" fill="{c["blue"]}"><path d="M-5-6L6 0L-5 6" fill="none" stroke="{c["blue"]}" stroke-width="1.6"/><circle cx="-5" cy="-6" r="3"/><circle cx="6" r="3"/><circle cx="-5" cy="6" r="3"/></g>')
-            v.text(x + 43, y + 27, name, 16, c['ink'])
-            x += w + 9
-        y += 42 + 30
-    v.height = y - 12
-    body, v.body = v.body, []
+    size, high, deep, gap = (14, 68, 9, 7) if mobile else (13.5, 76, 11, 9)
+    keys, y = [], (188 if mobile else 184)
+    for group, tools in TOOLKIT:
+        natural = [max(high, v.measure(n, size) + 20) for n, _ in tools]
+        if mobile:  # a printed label, then as many rows as the group needs
+            keys.append(('label', group, None, left + 4, y + 14, 0))
+            y += 26
+            count = math.ceil((sum(natural) + gap * (len(tools) - 1)) / (right - left))
+            while True:
+                size_ = math.ceil(len(tools) / count)
+                rows = [range(i, min(i + size_, len(tools))) for i in range(0, len(tools), size_)]
+                if all(sum(natural[i] for i in r) + gap * (len(r) - 1) <= right - left for r in rows):
+                    break
+                count += 1
+        else:
+            rows = [range(len(tools))]
+        for r in rows:
+            x = left
+            if not mobile:
+                keys.append(('group', group, None, x, y, 126))
+                x += 126 + gap
+            spare = (right - x - sum(natural[i] for i in r) - gap * (len(r) - 1)) / len(r)
+            for i in r:
+                keys.append(('tool', *tools[i], x, y, natural[i] + spare))
+                x += natural[i] + spare + gap
+            y += high + deep + gap
+        y += 10 if mobile else 0
+    bottom = y + (4 if mobile else 14)
+    v.height = bottom + 40
     v.panel(c)
-    v.body += body
+    body, wall, well = ('#1A2436', '#0E1523', '#070B13') if dark else ('#E4EAF6', '#B9C6E2', '#CBD6EC')
+    cap, skirt = ('#26334B', '#141D2D') if dark else ('#FFFFFF', '#AEBCDA')
+    v.add(f'<linearGradient id="kb" x2="0" y2="1"><stop stop-color="{body}"/><stop offset="1" stop-color="{wall}"/></linearGradient><linearGradient id="kc" x2="0" y2="1"><stop stop-color="{cap}"/><stop offset="1" stop-color="{cap}" stop-opacity=".82"/></linearGradient>'
+          f'<radialGradient id="gl"><stop stop-color="{blue}" stop-opacity=".28"/><stop offset="1" stop-color="{blue}" stop-opacity="0"/></radialGradient><ellipse cx="{W_ / 2}" cy="{v.height / 2}" rx="{W_ * .56:.0f}" ry="{v.height * .56:.0f}" fill="url(#gl)"/>'
+          f'<rect x="{edge}" y="32" width="{W_ - 2 * edge}" height="{bottom - 20}" rx="24" fill="{wall}" stroke="{blue}" stroke-opacity=".5"/><rect x="{edge}" y="20" width="{W_ - 2 * edge}" height="{bottom - 20}" rx="24" fill="url(#kb)" stroke="{blue}" stroke-opacity=".55" stroke-width="1.4"/>')
+    # the display
+    sx, sy, sw, sh = left, 38, right - left, 118 if mobile else 118
+    glass, lit = ('#05080F', '#F2F6FF') if dark else ('#0E1729', '#F2F6FF')
+    glow, tint = '#FFB454', '#6EA0FF'
+    v.add(f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="14" fill="{glass}" stroke="{blue}" stroke-opacity=".6"/>')
+    v.text(sx + 22, sy + 32, 'Every project is a chord', 15, tint, 'mono')
+    for i, (name, tools) in enumerate(chords):
+        v.add(f'<g class="sp" style="animation-delay:{i * hold - total if i else 0:.1f}s" opacity="{int(i == 0)}">')
+        v.text(sx + 22, sy + 72, name, 30 if mobile else 36, lit, 'bold')
+        v.text(sx + 22, sy + 100, '  +  '.join(tools), 15 if mobile else 16.5, glow, 'mono')
+        if not mobile:
+            v.text(sx + sw - 22, sy + 32, f'{i + 1:02d} / {len(chords)}', 15, tint, 'mono', 'end')
+        v.add('</g>')
+    if not mobile:  # a level meter, one bar per tool
+        for i, n in enumerate(names):
+            v.add(f'<rect class="m{i % 5}" x="{sx + sw - 24 - (len(names) - i) * 9}" y="{sy + 58}" width="5" height="42" rx="2.5" fill="{tint}" opacity=".55"/>')
+    # the keys
+    step = 100 / len(chords)
+    css = [f'.sp{{animation:sp {total:.1f}s linear infinite}}@keyframes sp{{0%,{step - .3:.2f}%{{opacity:1}}{step:.2f}%,99.99%{{opacity:0}}100%{{opacity:1}}}}']
+    if not mobile:
+        css += [f'.m{i}{{transform-box:fill-box;transform-origin:bottom;animation:mt {.7 + i * .17:.2f}s ease-in-out -{i * .3:.1f}s infinite alternate}}' for i in range(5)] + ['@keyframes mt{from{transform:scaleY(.18)}to{transform:scaleY(1)}}']
+    v.add(f'<rect x="{left - 8}" y="{168 if mobile else 174}" width="{right - left + 16}" height="{bottom - (178 if mobile else 184)}" rx="14" fill="{well}"/>')
+    for n, (kind, name, slug, x, y, w) in enumerate(keys):
+        if kind == 'label':
+            v.text(x, y, name, 16, c['soft'], 'bold')
+            continue
+        if kind == 'group':
+            v.add(f'<rect x="{x}" y="{y + 4}" width="{w}" height="{high + deep - 4}" rx="11" fill="{blue}"/><rect x="{x}" y="{y + 4}" width="{w}" height="{high + deep - 4}" rx="11" fill="#000" opacity=".45"/><rect x="{x}" y="{y}" width="{w}" height="{high}" rx="11" fill="{blue}"/><rect x="{x + 5}" y="{y + 4}" width="{w - 10}" height="{high - 10}" rx="8" fill="#fff" opacity=".12"/>')
+            v.text(x + w / 2, y + high / 2 + 5, name, 16, c['bg'], 'bold', 'middle')
+            continue
+        used = [i for i, (_, tools) in enumerate(chords) if name in tools]
+        mid = x + w / 2
+        v.add(f'<rect x="{x:.1f}" y="{y + 4}" width="{w:.1f}" height="{high + deep - 4}" rx="11" fill="{skirt}"/>')
+        if used:
+            v.add(f'<rect class="g{n}" x="{x - 4:.1f}" y="{y + 2}" width="{w + 8:.1f}" height="{high + deep + 2}" rx="14" fill="{warm}" opacity="0"/>')
+        v.add(f'<g class="k{n}"><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{high}" rx="11" fill="{cap}"/><rect x="{x + 5:.1f}" y="{y + 4}" width="{w - 10:.1f}" height="{high - 10}" rx="8" fill="#fff" opacity="{.05 if dark else .6}"/><rect x="{x + .7:.1f}" y="{y + .7}" width="{w - 1.4:.1f}" height="{high - 1.4}" rx="10.4" fill="none" stroke="{blue}" stroke-opacity="{.3 if dark else .45}" stroke-width="1.2"/>')
+        if used:
+            v.add(f'<rect class="g{n}" x="{x + .8:.1f}" y="{y + .8}" width="{w - 1.6:.1f}" height="{high - 1.6}" rx="10" fill="{warm}" fill-opacity=".2" stroke="{warm}" stroke-width="2.4" opacity="0"/>')
+        if slug:
+            v.add(f'<g transform="translate({mid - 13:.1f} {y + 11}) scale(1.08)">{logo(slug, theme)}</g>')
+        else:
+            v.add(f'<g transform="translate({mid:.1f} {y + 24}) scale(1.25)" fill="{blue}"><path d="M-5-6L6 0L-5 6" fill="none" stroke="{blue}" stroke-width="1.6"/><circle cx="-5" cy="-6" r="3"/><circle cx="6" r="3"/><circle cx="-5" cy="6" r="3"/></g>')
+        v.text(mid, y + high - 13, name, size, c['ink'], 'sans', 'middle')
+        v.add('</g>')
+        if used:
+            press, shine = [], []
+            for i in used:
+                a, b = i * step, (i + 1) * step
+                joined, follows = i + 1 in used, i - 1 in used
+                if not follows:
+                    press += [(a, 0), (a + .5, 1)]
+                if not joined:
+                    press += [(b - .9, 1), (b - .3, 0)]
+            if press[0][0] > 0:
+                press.insert(0, (0, 0))
+            css.append(f'.k{n}{{animation:k{n} {total:.1f}s linear infinite}}@keyframes k{n}{{' + ''.join(f'{t:.2f}%{{transform:translateY({7 * on}px)}}' for t, on in press) + f'100%{{transform:none}}}}.g{n}{{animation:g{n} {total:.1f}s linear infinite}}@keyframes g{n}{{' + ''.join(f'{t:.2f}%{{opacity:{on}}}' for t, on in press) + '100%{opacity:0}}')
+    v.css = ''.join(css)
     return v.render()
 
 
@@ -1324,6 +1422,7 @@ def main():
         for name, draw in (('hero', hero), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
+            files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
             files[f'chapter-{n}.{theme}.svg'], files[f'chapter-{n}-mobile.{theme}.svg'] = chapter(c, n, heading, line), chapter(c, n, heading, line, True)
         for slug in SYSTEMS:
             files[f'system-{slug}.{theme}.svg'], files[f'system-{slug}-mobile.{theme}.svg'] = system(c, slug), system(c, slug, True)
