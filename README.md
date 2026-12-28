@@ -17,6 +17,15 @@
 
 </div>
 
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/reel-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/reel-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/reel.dark.svg" />
+  <img src="./assets/profile/reel.light.svg" width="100%" alt="What I do, in six shapes: I train models that find a way out of a flood, that spot disease in a leaf, and that read the paperwork. I turn ideas into products, and I secure what I ship." />
+</picture>
+</p>
+
 <div align="center" id="contents">
 
 <a href="#chapter-1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-1.dark.svg" /><img src="./assets/profile/jump-1.light.svg" width="156" alt="1. Who I am" /></picture></a>
@@ -338,6 +347,7 @@ Every line below joins a tool to a project that uses it. The map walks through t
 Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in your browser.
 
 - **The header is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition and none repeats.
+- **One swarm draws six shapes.** The same 760 points form every picture. [Optimal transport](./tools/shape_reel.py) picks where each one goes next, so the swarm travels the least total squared distance.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
 - **The numbers stay current.** GitHub Actions redraws the activity chart, the year ring, the 3D contribution history and the snake every six hours.
 - **The keyboard plays my projects.** Each one presses the tools it uses, taken from the same list as the project cards.
