@@ -15,14 +15,28 @@
 
 </div>
 
+<div align="center" id="contents">
+
+<a href="#chapter-1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-1.dark.svg" /><img src="./assets/profile/jump-1.light.svg" width="160" alt="1. Who I am" /></picture></a>
+<a href="#chapter-2"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-2.dark.svg" /><img src="./assets/profile/jump-2.light.svg" width="160" alt="2. The route so far" /></picture></a>
+<a href="#chapter-3"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-3.dark.svg" /><img src="./assets/profile/jump-3.light.svg" width="160" alt="3. AI systems" /></picture></a>
+<a href="#chapter-4"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-4.dark.svg" /><img src="./assets/profile/jump-4.light.svg" width="160" alt="4. Products in use" /></picture></a>
+<br/>
+<a href="#chapter-5"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-5.dark.svg" /><img src="./assets/profile/jump-5.light.svg" width="160" alt="5. How I build" /></picture></a>
+<a href="#chapter-6"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-6.dark.svg" /><img src="./assets/profile/jump-6.light.svg" width="160" alt="6. Toolkit" /></picture></a>
+<a href="#chapter-7"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-7.dark.svg" /><img src="./assets/profile/jump-7.light.svg" width="160" alt="7. Live activity" /></picture></a>
+<a href="#chapter-8"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-8.dark.svg" /><img src="./assets/profile/jump-8.light.svg" width="160" alt="8. Recognition" /></picture></a>
+
+</div>
+
 <br/>
 
-<picture>
+<a id="chapter-1" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-1-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1.dark.svg" />
   <img src="./assets/profile/chapter-1.light.svg" width="100%" alt="Chapter 1: Who I am. Engineer, founder-side operator, student." />
-</picture>
+</picture></a>
 
 I'm an AI and software engineer with a security background, studying Computer Science at **Maharaja Institute of Technology, Mysore**. I take messy real-world problems, such as roads that flood, crops that fall sick and campuses that run on paper, and turn them into software people rely on.
 
@@ -42,12 +56,12 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/>
 
-<picture>
+<a id="chapter-2" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-2-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2.dark.svg" />
   <img src="./assets/profile/chapter-2.light.svg" width="100%" alt="Chapter 2: The route so far. From a first commit to software in daily use." />
-</picture>
+</picture></a>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
@@ -58,20 +72,26 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/><br/>
 
+<details>
+<summary><b>Read it year by year</b></summary>
+<br/>
+
 - **2022, first commit.** Linux systems, Python automation and low-level networking.
 - **2023, B.E. at MIT Mysore.** Formal computer science, alongside offensive security research and SIEM design.
 - **2024, security operations.** Automated vulnerability assessment, security logging and hands-on CTF reverse engineering.
 - **2025, Vovalyx.** Joined the leadership and co-developed UniConv, MITM PlacePro, AcadOps ERP and NoDue Portal.
 - **2026, recognition.** Google Cybersecurity Professional certificate and a commendation from the Principal of MIT Mysore.
 
+</details>
+
 <br/>
 
-<picture>
+<a id="chapter-3" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-3-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3.dark.svg" />
   <img src="./assets/profile/chapter-3.light.svg" width="100%" alt="Chapter 3: AI systems. Three problems, opened up layer by layer." />
-</picture>
+</picture></a>
 
 <a href="https://github.com/Bhavish-S/Route_Resilience"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-route-mobile.dark.svg" />
@@ -96,12 +116,12 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/><br/>
 
-<picture>
+<a id="chapter-4" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-4-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4.dark.svg" />
   <img src="./assets/profile/chapter-4.light.svg" width="100%" alt="Chapter 4: Products in use. Shipped with Vovalyx, for real people." />
-</picture>
+</picture></a>
 
 <a href="https://vovalyx.in/"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/studio-mobile.dark.svg" />
@@ -161,12 +181,12 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/>
 
-<picture>
+<a id="chapter-5" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-5-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5.dark.svg" />
   <img src="./assets/profile/chapter-5.light.svg" width="100%" alt="Chapter 5: How I build. Security sits inside the pipeline." />
-</picture>
+</picture></a>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/pipeline-mobile.dark.svg" />
@@ -177,12 +197,12 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/><br/>
 
-<picture>
+<a id="chapter-6" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-6-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6.dark.svg" />
   <img src="./assets/profile/chapter-6.light.svg" width="100%" alt="Chapter 6: Toolkit. What I reach for, and where it is used." />
-</picture>
+</picture></a>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
@@ -204,12 +224,12 @@ Every line below joins a tool to a project that uses it. The map walks through t
 
 <br/><br/>
 
-<picture>
+<a id="chapter-7" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-7-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7.dark.svg" />
   <img src="./assets/profile/chapter-7.light.svg" width="100%" alt="Chapter 7: Live activity. Redrawn from GitHub every six hours." />
-</picture>
+</picture></a>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-mobile.dark.svg" />
@@ -240,12 +260,12 @@ Every line below joins a tool to a project that uses it. The map walks through t
 
 <br/><br/>
 
-<picture>
+<a id="chapter-8" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-8-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8.dark.svg" />
   <img src="./assets/profile/chapter-8.light.svg" width="100%" alt="Chapter 8: Recognition. Credentials you can check." />
-</picture>
+</picture></a>
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/recognition-mobile.dark.svg" />
