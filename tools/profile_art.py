@@ -25,9 +25,9 @@ LOGOS = json.loads(Path(__file__).with_name('logos.json').read_text(encoding='ut
 NAME = json.loads(Path(__file__).with_name('diffusion.json').read_text(encoding='utf-8'))
 
 THEMES = {
-    'dark': dict(bg='#0B1018', panel='#111824', line='#243044', ink='#EEF3FB', soft='#9AA8BD', dim='#5F6E85', blue='#6EA0FF', deep='#23427F', warm='#FFB454',
+    'dark': dict(bg='#0B1018', panel='#111824', line='#243044', ink='#EEF3FB', soft='#9AA8BD', dim='#7F8DA5', blue='#6EA0FF', deep='#23427F', warm='#FFB454',
                  shades=['#6EA0FF', '#4672C9', '#33538F', '#2A3F67', '#223049']),
-    'light': dict(bg='#FAFBFE', panel='#FFFFFF', line='#D5DDEA', ink='#121A28', soft='#516078', dim='#8592A8', blue='#1F56E0', deep='#BFD0F7', warm='#C2610C',
+    'light': dict(bg='#FAFBFE', panel='#FFFFFF', line='#D5DDEA', ink='#121A28', soft='#516078', dim='#64728A', blue='#1F56E0', deep='#BFD0F7', warm='#B4560A',
                   shades=['#1F56E0', '#5D86EA', '#93AEF1', '#BFD0F7', '#DCE5FB']),
 }
 CSS = (
@@ -61,15 +61,33 @@ class Canvas:
             pen += kit['glyphs'][ch][0] + kit['kern'].get(value[i:i + 2], 0)
         self.add(f'<g transform="translate({x:.1f} {y:.1f}) scale({size / 1000:g})" fill="{fill}">{"".join(out)}</g>')
 
-    def wrap(self, x, y, value, size, fill, width, leading, font='sans'):
-        line = ''
-        for word in value.split():
-            if line and self.measure(f'{line} {word}', size, font) > width:
-                self.text(x, y, line, size, fill, font)
-                line, y = '', y + leading
-            line = f'{line} {word}'.strip()
-        self.text(x, y, line, size, fill, font)
-        return y + leading
+    @classmethod
+    def lines(cls, value, size, width, font='sans'):
+        """Break text into lines, evening out short blocks so that no word is left alone."""
+        def fill(limit):
+            rows = ['']
+            for word in value.split():
+                longer = f'{rows[-1]} {word}'.strip()
+                if rows[-1] and cls.measure(longer, size, font) > limit:
+                    rows.append(word)
+                else:
+                    rows[-1] = longer
+            return rows
+        best = fill(width)
+        if len(best) == 1:
+            return best
+        for step in range(1, 40):
+            tighter = fill(width * (1 - step * .012))
+            if len(tighter) != len(best) or len(best) > 3 and ' ' in best[-1]:
+                break
+            best = tighter
+        return best
+
+    def wrap(self, x, y, value, size, fill, width, leading, font='sans', anchor='start'):
+        for line in self.lines(value, size, width, font):
+            self.text(x, y, line, size, fill, font, anchor)
+            y += leading
+        return y
 
     def panel(self, c, radius=16):
         self.add(f'<rect x=".75" y=".75" width="{self.width - 1.5}" height="{self.height - 1.5}" rx="{radius}" fill="{c["bg"]}" stroke="{c["line"]}" stroke-width="1.5"/>')
@@ -312,7 +330,7 @@ def year_ring(days, mobile=False, theme='dark'):
     v.text(cx, cy + 8, f'{total:,}', 50 if not mobile else 42, c['ink'], 'bold', 'middle')
     v.text(cx, cy + 34, 'contributions', 16 if not mobile else 14.5, c['soft'], 'sans', 'middle')
     x, y, w = (28, 530, 424) if mobile else (640, 96, 314)
-    v.text(x, y, 'One bar for every day', 23, c['ink'], 'bold')
+    v.text(x, y, 'One bar for every day', 23 if mobile else 27, c['ink'], 'bold')
     y += 26
     for value, label in facts:
         y += 44
@@ -600,11 +618,24 @@ def button(v, c, x, y, label, size=15, solid=False, end=False):
     v.text(x + size * .95, y + h / 2 + size * .35, label, size, ink, 'bold')
 
 
+def subhead(c, heading, line, mobile=False):
+    """A smaller divider inside a chapter."""
+    W_ = 480 if mobile else 1000
+    v = Canvas(W_, 76, f'{heading}. {line}')
+    v.add(f'<path d="M3 14V58" stroke="{c["warm"]}" stroke-width="5" stroke-linecap="round"/>')
+    v.text(22, 34, heading, 25 if mobile else 28, c['ink'], 'bold')
+    v.text(23, 59, line, 15.5 if mobile else 17, c['soft'])
+    return v.render()
+
+
+EXTRAS = [('All projects', 9), ('This page', 10)]
+
+
 def jump(c, number, heading):
     """One tile of the contents."""
-    v = Canvas(200, 76, f'Go to chapter {number}: {heading}')
+    v = Canvas(200, 76, f'Go to {heading}')
     v.add(f'<rect x="1" y="1" width="198" height="74" rx="13" fill="{c["bg"]}" stroke="{c["line"]}" stroke-width="1.6"/>')
-    v.text(17, 30, f'0{number}', 17, c['blue'], 'bold')
+    v.text(17, 30, f'{number:02d}', 17, c['blue'], 'bold')
     v.text(17, 56, heading, 18.5, c['ink'], 'bold')
     v.add(f'<path d="M176 18v14m-6-6l6 6 6-6" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
     return v.render()
@@ -943,12 +974,7 @@ def studio(c, mobile=False):
         v.add(f'<path d="M{x} {y - 22}h26" stroke="{c["warm"]}" stroke-width="3"/>')
         v.text(x, y + 4, a, 18, c['ink'], 'bold')
         v.text(x, y + 26, b, 14, c['soft'])
-    if mobile:
-        v.add(f'<rect x="28" y="456" width="180" height="46" rx="10" fill="{c["blue"]}"/>')
-        v.text(118, 485, 'Visit vovalyx.in', 17, c['bg'], 'bold', 'middle')
-    else:
-        v.text(m + 2, 258, 'vovalyx.in', 18, c['blue'], 'bold')
-        v.add(f'<path d="M{m + 100} 257l13-13m-11 0h11v11" fill="none" stroke="{c["blue"]}" stroke-width="2.2"/>')
+    button(v, c, m, 456 if mobile else 234, 'Visit vovalyx.in', 17, solid=True)
     return v.render()
 
 
@@ -1003,6 +1029,7 @@ def assembly_line(v, c):
     blue, warm, front, back = c['blue'], c['warm'], 252, 216  # the belt's near and far edges
     dx, seconds, start, end = 40, 12.5, 24, 962
     speed = (end - start) / seconds
+    v.add('<g transform="translate(0 62)">')
     v.add(f'<linearGradient id="bt" x2="0" y2="1"><stop stop-color="{blue}" stop-opacity=".1"/><stop offset="1" stop-color="{blue}" stop-opacity=".28"/></linearGradient><radialGradient id="gl"><stop stop-color="{blue}" stop-opacity=".2"/><stop offset="1" stop-color="{blue}" stop-opacity="0"/></radialGradient>'
           f'<ellipse cx="500" cy="210" rx="500" ry="150" fill="url(#gl)"/><path d="M22 {front}H938L978 {back}H62z" fill="{c["panel"]}"/><path d="M22 {front}H938L978 {back}H62z" fill="url(#bt)" stroke="{blue}" stroke-width="1.4"/>'
           f'<path d="M22 {front}H938V{front + 12}H22z" fill="{c["deep"]}" stroke="{blue}" stroke-width="1.2"/><path d="M938 {front}L978 {back}v12L938 {front + 12}z" fill="{c["deep"]}" opacity=".7" stroke="{blue}" stroke-width="1.2"/>')
@@ -1038,18 +1065,20 @@ def assembly_line(v, c):
             v.add(f'<path d="M{x + 50} 352h52v24h-52z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x + 102} 352l10-13v24l-10 13z" fill="{c["bg"]}" stroke="{warm}" stroke-width="1.6" stroke-linejoin="round"/>')
             v.text(x + 122, 370, 'rejected', 14, warm, 'mono')
     v.css = css + '.la{animation:la 1.3s ease-in-out infinite alternate}@keyframes la{to{transform:translateY(88px)}}'
-    v.text(46, 46, 'Nothing reaches production unchecked', 24, c['ink'], 'bold')
+    v.add('</g>')
+    v.text(46, 72, 'Nothing reaches production unchecked', 30, c['ink'], 'bold')
+    v.text(47, 100, 'Every change passes six gates, and two of them can throw it out', 18, c['soft'])
 
 
 def pipeline(c, mobile=False):
     title = 'How I build. Pipeline: ' + ', '.join(f'{a} ({b.lower()})' for a, b, _ in GATES) + '. Findings at either scan reject the build. Principles: ' + ' '.join(f'{a}. {b}' for a, b in RULES)
-    v = Canvas(480, 1058, title) if mobile else Canvas(1000, 644, title)
+    v = Canvas(480, 1058, title) if mobile else Canvas(1000, 706, title)
     v.panel(c)
     if mobile:
         assembly_column(v, c)
     else:
         assembly_line(v, c)
-    y0 = 652 if mobile else 412
+    y0 = 652 if mobile else 474
     v.add(f'<path d="M{28 if mobile else 46} {y0}H{452 if mobile else 954}" stroke="{c["line"]}"/>')
     for i, (head, text) in enumerate(RULES):
         x, y = (28, y0 + 46 + i * 90) if mobile else (46 + (i % 2) * 476, y0 + 52 + (i // 2) * 98)
@@ -1356,13 +1385,7 @@ def recognition(c, mobile=False):
         v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
         size = 20 if mobile else 19.5
         for value, step, tone, font, lead in ((head, size, c['ink'], 'bold', 26), (text, 15.5, c['soft'], 'sans', 21)):
-            y0 = y + 286 if font == 'bold' else y0 + 4
-            row = ''
-            for word in value.split() + [None]:
-                if word is None or row and v.measure(f'{row} {word}', step, font) > w:
-                    v.text(mid, y0, row, step, tone, font, 'middle')
-                    y0, row = y0 + lead, ''
-                row = f'{row} {word}'.strip()
+            y0 = v.wrap(mid, y + 286 if font == 'bold' else y0 + 4, value, step, tone, w, lead, font, 'middle')
     v.css = '.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
     return v.render()
 
@@ -1424,6 +1447,10 @@ def main():
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
             files[f'chapter-{n}.{theme}.svg'], files[f'chapter-{n}-mobile.{theme}.svg'] = chapter(c, n, heading, line), chapter(c, n, heading, line, True)
+        for heading, n in EXTRAS:
+            files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
+        for m in ('', '-mobile'):
+            files[f'workshop{m}.{theme}.svg'] = subhead(c, 'More from the workshop', 'Side projects, tools and private work', bool(m))
         for slug in SYSTEMS:
             files[f'system-{slug}.{theme}.svg'], files[f'system-{slug}-mobile.{theme}.svg'] = system(c, slug), system(c, slug, True)
         files.update({f'product-{slug}.{theme}.svg': product(c, slug) for slug in SHIPPED})

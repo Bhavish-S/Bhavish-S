@@ -1,11 +1,13 @@
 <div align="center">
 
+<p>
 <a href="https://iambhavishs.vercel.app/"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/hero-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/hero.dark.svg" />
   <img src="./assets/profile/hero.light.svg" width="100%" alt="Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build." />
 </picture></a>
+</p>
 
 <a href="https://iambhavishs.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-portfolio.dark.svg" /><img src="./assets/profile/link-portfolio.light.svg" width="156" alt="Portfolio" /></picture></a>
 <a href="https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/link-resume.dark.svg" /><img src="./assets/profile/link-resume.light.svg" width="156" alt="Résumé" /></picture></a>
@@ -17,37 +19,40 @@
 
 <div align="center" id="contents">
 
-<a href="#chapter-1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-1.dark.svg" /><img src="./assets/profile/jump-1.light.svg" width="160" alt="1. Who I am" /></picture></a>
-<a href="#chapter-2"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-2.dark.svg" /><img src="./assets/profile/jump-2.light.svg" width="160" alt="2. The route so far" /></picture></a>
-<a href="#chapter-3"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-3.dark.svg" /><img src="./assets/profile/jump-3.light.svg" width="160" alt="3. AI systems" /></picture></a>
-<a href="#chapter-4"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-4.dark.svg" /><img src="./assets/profile/jump-4.light.svg" width="160" alt="4. Products in use" /></picture></a>
-<br/>
-<a href="#chapter-5"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-5.dark.svg" /><img src="./assets/profile/jump-5.light.svg" width="160" alt="5. How I build" /></picture></a>
-<a href="#chapter-6"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-6.dark.svg" /><img src="./assets/profile/jump-6.light.svg" width="160" alt="6. Toolkit" /></picture></a>
-<a href="#chapter-7"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-7.dark.svg" /><img src="./assets/profile/jump-7.light.svg" width="160" alt="7. Live activity" /></picture></a>
-<a href="#chapter-8"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-8.dark.svg" /><img src="./assets/profile/jump-8.light.svg" width="160" alt="8. Recognition" /></picture></a>
+<a href="#chapter-1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-1.dark.svg" /><img src="./assets/profile/jump-1.light.svg" width="156" alt="1. Who I am" /></picture></a>
+<a href="#chapter-2"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-2.dark.svg" /><img src="./assets/profile/jump-2.light.svg" width="156" alt="2. The route so far" /></picture></a>
+<a href="#chapter-3"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-3.dark.svg" /><img src="./assets/profile/jump-3.light.svg" width="156" alt="3. AI systems" /></picture></a>
+<a href="#chapter-4"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-4.dark.svg" /><img src="./assets/profile/jump-4.light.svg" width="156" alt="4. Products in use" /></picture></a>
+<a href="#chapter-5"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-5.dark.svg" /><img src="./assets/profile/jump-5.light.svg" width="156" alt="5. How I build" /></picture></a>
+<a href="#chapter-6"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-6.dark.svg" /><img src="./assets/profile/jump-6.light.svg" width="156" alt="6. Toolkit" /></picture></a>
+<a href="#chapter-7"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-7.dark.svg" /><img src="./assets/profile/jump-7.light.svg" width="156" alt="7. Live activity" /></picture></a>
+<a href="#chapter-8"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-8.dark.svg" /><img src="./assets/profile/jump-8.light.svg" width="156" alt="8. Recognition" /></picture></a>
+<a href="#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-9.dark.svg" /><img src="./assets/profile/jump-9.light.svg" width="156" alt="9. All projects" /></picture></a>
+<a href="#about"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-10.dark.svg" /><img src="./assets/profile/jump-10.light.svg" width="156" alt="10. This page" /></picture></a>
 
 </div>
 
 <br/>
 
+<p>
 <a id="chapter-1" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-1-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-1.dark.svg" />
   <img src="./assets/profile/chapter-1.light.svg" width="100%" alt="Chapter 1: Who I am. Engineer, founder-side operator, student." />
 </picture></a>
+</p>
 
 I'm an AI and software engineer with a security background, studying Computer Science at **Maharaja Institute of Technology, Mysore**. I take messy real-world problems, such as roads that flood, crops that fall sick and campuses that run on paper, and turn them into software people rely on.
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/whoami-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/whoami-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/whoami.dark.svg" />
   <img src="./assets/profile/whoami.light.svg" width="100%" alt="About Bhavish S: AI and software engineer; CFO, CRO and Security Lead at Vovalyx; B.E. Computer Science at MIT Mysore; based in Mysore, India" />
 </picture>
-
-<br/><br/>
+</p>
 
 - **Leadership at [Vovalyx](https://vovalyx.in/).** As CFO, CRO and Security Lead, I look after finances, growth, risk and the security of what we deliver.
 - **AI and engineering.** Computer vision, document understanding and graph models, built into complete products and not left in notebooks.
@@ -56,21 +61,23 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/>
 
+<p>
 <a id="chapter-2" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-2-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-2.dark.svg" />
   <img src="./assets/profile/chapter-2.light.svg" width="100%" alt="Chapter 2: The route so far. From a first commit to software in daily use." />
 </picture></a>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/journey-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/journey-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/journey.dark.svg" />
   <img src="./assets/profile/journey.light.svg" width="100%" alt="Timeline from 2022 to 2026: first commit, B.E. Computer Science, security practice, Vovalyx, recognition" />
 </picture>
-
-<br/><br/>
+</p>
 
 <details>
 <summary><b>Read it year by year</b></summary>
@@ -86,49 +93,61 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/>
 
+<p>
 <a id="chapter-3" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-3-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-3.dark.svg" />
   <img src="./assets/profile/chapter-3.light.svg" width="100%" alt="Chapter 3: AI systems. Three problems, opened up layer by layer." />
 </picture></a>
+</p>
 
+<p>
 <a href="https://github.com/Bhavish-S/Route_Resilience"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-route-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/system-route-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-route.dark.svg" />
   <img src="./assets/profile/system-route.light.svg" width="100%" alt="Route Resilience. Satellites see the roads. This finds the ones that survive." />
 </picture></a>
+</p>
 
+<p>
 <a href="https://github.com/Bhavish-S/LeafCure"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-leafcure-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/system-leafcure-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-leafcure.dark.svg" />
   <img src="./assets/profile/system-leafcure.light.svg" width="100%" alt="LeafCure. A photo goes in. A treatment plan comes out." />
 </picture></a>
+</p>
 
+<p>
 <a href="https://github.com/Bhavish-S/Claim_Ai"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/system-claim-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/system-claim-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/system-claim.dark.svg" />
   <img src="./assets/profile/system-claim.light.svg" width="100%" alt="Claim_Ai. It reads the paperwork, so people can make the call." />
 </picture></a>
+</p>
 
-<br/><br/>
+<br/>
 
+<p>
 <a id="chapter-4" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-4-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-4.dark.svg" />
   <img src="./assets/profile/chapter-4.light.svg" width="100%" alt="Chapter 4: Products in use. Shipped with Vovalyx, for real people." />
 </picture></a>
+</p>
 
+<p>
 <a href="https://vovalyx.in/"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/studio-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/studio-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/studio.dark.svg" />
   <img src="./assets/profile/studio.light.svg" width="100%" alt="Vovalyx, a custom software studio building web apps, ERP systems, mobile apps and automation" />
 </picture></a>
+</p>
 
 <div align="center">
 
@@ -141,7 +160,14 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 </div>
 
-**More from the workshop**
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/workshop-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/workshop-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/workshop.dark.svg" />
+  <img src="./assets/profile/workshop.light.svg" width="100%" alt="More from the workshop. Side projects, tools and private work." />
+</picture>
+</p>
 
 <div align="center">
 
@@ -154,7 +180,7 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 </div>
 
-<details>
+<details id="projects">
 <summary><b>Every project in one table</b></summary>
 <br/>
 
@@ -181,109 +207,131 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 <br/>
 
+<p>
 <a id="chapter-5" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-5-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-5.dark.svg" />
   <img src="./assets/profile/chapter-5.light.svg" width="100%" alt="Chapter 5: How I build. Security sits inside the pipeline." />
 </picture></a>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/pipeline-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/pipeline-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/pipeline.dark.svg" />
   <img src="./assets/profile/pipeline.light.svg" width="100%" alt="My delivery pipeline: push, static scan, build, live scan, staging, production, with failed scans rejected; and four working principles" />
 </picture>
+</p>
 
-<br/><br/>
+<br/>
 
+<p>
 <a id="chapter-6" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-6-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-6.dark.svg" />
   <img src="./assets/profile/chapter-6.light.svg" width="100%" alt="Chapter 6: Toolkit. What I reach for, and where it is used." />
 </picture></a>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/stack-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/stack-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/stack.dark.svg" />
   <img src="./assets/profile/stack.light.svg" width="100%" alt="My toolkit as a keyboard with 30 keys. Each project presses the tools it uses, like a chord" />
 </picture>
-
-<br/><br/>
+</p>
 
 Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/map-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/map-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/map.dark.svg" />
   <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
 </picture>
+</p>
 
-<br/><br/>
+<br/>
 
+<p>
 <a id="chapter-7" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-7-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-7.dark.svg" />
   <img src="./assets/profile/chapter-7.light.svg" width="100%" alt="Chapter 7: Live activity. Redrawn from GitHub every six hours." />
 </picture></a>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/activity-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/activity.dark.svg" />
   <img src="./assets/profile/activity.light.svg" width="100%" alt="Live contribution numbers, contributions per week and code by language, refreshed every six hours" />
 </picture>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/activity-year-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/activity-year-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/activity-year.dark.svg" />
   <img src="./assets/profile/activity-year.light.svg" width="100%" alt="The last twelve months as a ring with one bar per day, refreshed every six hours" />
 </picture>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/stats/contributions-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/stats/contributions-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stats/contributions.dark.svg" />
   <img src="./assets/stats/contributions.light.svg" width="100%" alt="Daily contributions as a 3D city, with the current and longest streak" />
 </picture>
+</p>
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake.svg" />
   <img src="https://raw.githubusercontent.com/Bhavish-S/Bhavish-S/output/github-contribution-grid-snake.svg" width="100%" alt="Animated snake eating Bhavish's GitHub contribution graph" />
 </picture>
+</p>
 
-<br/><br/>
+<br/>
 
+<p>
 <a id="chapter-8" href="#contents"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/chapter-8-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/chapter-8.dark.svg" />
   <img src="./assets/profile/chapter-8.light.svg" width="100%" alt="Chapter 8: Recognition. Credentials you can check." />
 </picture></a>
+</p>
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/recognition-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/recognition-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/recognition.dark.svg" />
   <img src="./assets/profile/recognition.light.svg" width="100%" alt="Letter of Appreciation from the Principal of MIT Mysore. Google Cybersecurity Professional certificate, February 2026." />
 </picture>
+</p>
 
-<br/><br/>
-
+<p>
 <a href="mailto:x.bhavish.s@gmail.com"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/closing-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/closing-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/closing.dark.svg" />
   <img src="./assets/profile/closing.light.svg" width="100%" alt="Let’s build something that has to work. Write to me." />
 </picture></a>
+</p>
 
-<details>
+<details id="about">
 <summary><b>How this page works</b></summary>
 <br/>
 
