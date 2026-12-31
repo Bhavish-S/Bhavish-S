@@ -422,9 +422,30 @@ def sample_game():
 
 # ───────────────────────────── panels ─────────────────────────────
 
+# Three hues that stay apart for every common kind of colour blindness, checked pair by pair against each panel.
+# No fourth hue passes with them, so the remaining languages share a neutral "Other".
+SERIES = {'dark': ('#4A7FE8', '#D9771E', '#1E9E8F'), 'light': ('#1F56E0', '#C2570C', '#00907F')}
+SLOTS = {'TypeScript': 0, 'JavaScript': 1, 'Python': 2}
+
+
+def language_colours(names, theme):
+    """A language keeps its colour when its rank changes; a newcomer takes a free one."""
+    free = [k for k in range(3) if k not in {SLOTS.get(n) for n in names}]
+    return [THEMES[theme]['dim'] if n == 'Other' else SERIES[theme][SLOTS[n] if n in SLOTS else free.pop(0)] for n in names]
+
+
+def column(x, base, w, h, fill, extra=''):
+    """A bar that is square on the baseline and rounded at its data end."""
+    r = min(4, w / 2, h)
+    return f'<path d="M{x:.1f} {base}v{r - h:.1f}q0 {-r:.1f} {r:.1f} {-r:.1f}h{w - 2 * r:.1f}q{r:.1f} 0 {r:.1f} {r:.1f}V{base}z" fill="{fill}"{extra}/>'
+
+
 def activity(numbers, languages, weeks, mobile=False, theme='dark'):
     """numbers: [(value, label)] x4; languages: [(name, share)] summing to 1; weeks: [(first day, contributions)]."""
     c = THEMES[theme]
+    top3 = [pair for pair in languages if pair[0] != 'Other'][:3]
+    rest = 1 - sum(share for _, share in top3)
+    languages = top3 + ([('Other', rest)] if top3 and rest > .0005 else [])
     title = (', '.join(f'{v} {k}' for v, k in numbers) + f'. Weekly contributions peak at {max(n for _, n in weeks)}. Code by language: '
              + ', '.join(f'{n} {100 * s:.1f}%' for n, s in languages) + '.')
     width, cols, m = (480, 2, 28) if mobile else (1000, 4, 46)
@@ -434,27 +455,35 @@ def activity(numbers, languages, weeks, mobile=False, theme='dark'):
         x, y = m + (i % cols) * (width - 2 * m) / cols, (74 if mobile else 82) + (i // cols) * 100
         v.text(x, y, value, 48, c['ink'], 'bold')
         v.text(x + 2, y + 27, label, 16, c['soft'])
-    # Weekly contributions, as an area with its peak marked.
-    top, tall = (296, 150) if mobile else (194, 150)
+    # Weekly contributions, one column per week, because nothing is known between two weekly totals.
+    top, tall = (308, 138) if mobile else (206, 138)
     base, peak = top + tall, max(1, max(n for _, n in weeks))
-    v.text(m, top - 34, 'Contributions per week', 16, c['ink'], 'bold')
-    X = lambda i: m + i * (width - 2 * m) / max(1, len(weeks) - 1)
+    v.text(m, top - 46, 'Contributions per week', 16, c['ink'], 'bold')
+    left = m + (34 if mobile else 42)
+    slot = (width - m - left) / len(weeks)
+    bar = slot - (2 if mobile else 4)
+    X = lambda i: left + i * slot
     Y = lambda n: base - tall * n / peak
     tick = next(t for t in (5, 10, 20, 50, 100, 200, 500, 1000, 10 ** 6) if peak / t <= 3.5)
     for n in range(0, peak + 1, tick):
-        v.add(f'<path d="M{m} {Y(n):.1f}H{width - m}" stroke="{c["line"]}" stroke-width="1"/>')
-        if n:
-            v.text(m, Y(n) - 5, str(n), 12.5, c['soft'], 'mono')
-    points = [(X(i), Y(n)) for i, (_, n) in enumerate(weeks)]
-    d = f'M{points[0][0]:.1f} {points[0][1]:.1f}' + ''.join(f'C{(a[0] + b[0]) / 2:.1f} {a[1]:.1f} {(a[0] + b[0]) / 2:.1f} {b[1]:.1f} {b[0]:.1f} {b[1]:.1f}' for a, b in zip(points, points[1:]))
-    v.add(f'<linearGradient id="ar" x2="0" y2="1"><stop stop-color="{c["blue"]}" stop-opacity=".45"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity=".02"/></linearGradient>'
-          f'<path d="{d}L{width - m} {base}H{m}z" fill="url(#ar)"/><path d="{d}" fill="none" stroke="{c["blue"]}" stroke-width="2.6" stroke-linejoin="round"/>')
+        v.add(f'<path d="M{left} {Y(n):.1f}H{width - m}" stroke="{c["line"]}" stroke-width="1"/>')
+        v.text(left - 10, Y(n) + 4.5, str(n), 12.5, c['soft'], 'mono', 'end')
     k = max(range(len(weeks)), key=lambda i: weeks[i][1])
-    px, py = points[k]
-    note = f'{weeks[k][1]} in the week of {weeks[k][0].day} {weeks[k][0]:%b}'
-    end = px > width * .5
-    v.add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5.5" fill="{c["bg"]}" stroke="{c["warm"]}" stroke-width="3"/>')
-    v.text(px + (-14 if end else 14), py + 5, note, 14.5, c['warm'], 'sans', 'end' if end else 'start')
+    for i, (_, n) in enumerate(weeks):
+        if n:
+            now = i == len(weeks) - 1
+            v.add(column(X(i), base, bar, max(2, tall * n / peak), c['warm'] if i == k else c['blue'], ' opacity=".5"' if now and i != k else ''))
+    # A light travels along the year. It is clipped to the columns, so no height ever changes.
+    v.add('<clipPath id="wk">' + ''.join(column(X(i), base, bar, max(2, tall * n / peak), '#fff') for i, (_, n) in enumerate(weeks) if n) + '</clipPath>'
+          f'<linearGradient id="li"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+          f'<g clip-path="url(#wk)"><rect class="li" x="{left - 130}" y="{top}" width="130" height="{tall}" fill="url(#li)"/></g>')
+    v.css += f'.li{{animation:li 7s ease-in-out infinite}}@keyframes li{{0%,10%{{transform:none}}80%,100%{{transform:translateX({width - m - left + 140:.0f}px)}}}}'
+    note = f'{weeks[k][1]} in the week of {weeks[k][0].day} {weeks[k][0]:%B}'
+    px, half = X(k) + bar / 2, v.measure(note, 14.5) / 2
+    v.text(min(max(px, left + half), width - m - half), Y(weeks[k][1]) - 10, note, 14.5, c['ink'], 'sans', 'middle')
+    if k != len(weeks) - 1 and weeks[-1][1]:
+        v.text(width - m, top - 46, 'This week so far', 14, c['soft'], 'sans', 'end')
+        v.add(f'<rect x="{width - m - v.measure("This week so far", 14) - 18:.1f}" y="{top - 57}" width="11" height="11" rx="2.5" fill="{c["blue"]}" opacity=".5"/>')
     last, shown = None, -99
     for i, (day, _) in enumerate(weeks):
         if day.month != last and X(i) - shown > (62 if mobile else 50) and X(i) < width - m - 20:
@@ -465,8 +494,9 @@ def activity(numbers, languages, weeks, mobile=False, theme='dark'):
     v.text(m, y, 'Code by language', 16, c['ink'], 'bold')
     y += 16
     x, span = m, width - 2 * m - 4 * (len(languages) - 1)
+    tones = language_colours([n for n, _ in languages], theme)
     for i, (_, share) in enumerate(languages):
-        v.add(f'<rect x="{x:.1f}" y="{y}" width="{span * share:.1f}" height="14" rx="3" fill="{c["shades"][i]}"/>')
+        v.add(f'<rect x="{x:.1f}" y="{y}" width="{span * share:.1f}" height="14" rx="3" fill="{tones[i]}"/>')
         x += span * share + 4
     x, row = m, 0
     for i, (name, share) in enumerate(languages):
@@ -475,7 +505,7 @@ def activity(numbers, languages, weeks, mobile=False, theme='dark'):
         if x + w > width - m:
             x, row = m, row + 1
         ly = y + 44 + row * 28
-        v.add(f'<rect x="{x:.1f}" y="{ly - 11}" width="11" height="11" rx="2.5" fill="{c["shades"][i]}"/>')
+        v.add(f'<rect x="{x:.1f}" y="{ly - 11}" width="11" height="11" rx="2.5" fill="{tones[i]}"/>')
         v.text(x + 20, ly, label, 15.5, c['soft'])
         x += w + 28
     return v.render()
@@ -497,7 +527,7 @@ def year_ring(days, mobile=False, theme='dark'):
     top = week.index(max(week))
     facts = [(str(best[1]), f'on the busiest day, {best[0].day} {best[0]:%B}'), (str(months[month]), f'in the busiest month, {next(d for d, _ in days if (d.year, d.month) == month):%B}'), (f'{100 * week[top] / max(1, total):.0f}%', f'of it lands on a {("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[top]}')]
     title = f'A year as a ring, one bar per day. {total:,} contributions. ' + ' '.join(f'{a} {b}.' for a, b in facts)
-    v = Canvas(480, 884, title) if mobile else Canvas(1000, 600, title)
+    v = Canvas(480, 952, title) if mobile else Canvas(1000, 600, title)
     v.panel(c)
     cx, cy, inner, reach = (240, 246, 104, 92) if mobile else (306, 300, 134, 122)
     v.add(f'<radialGradient id="gl"><stop offset=".3" stop-color="{c["blue"]}" stop-opacity=".22"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><circle cx="{cx}" cy="{cy}" r="{inner + reach + 26}" fill="url(#gl)"/>')
@@ -514,7 +544,7 @@ def year_ring(days, mobile=False, theme='dark'):
             continue
         f = math.sqrt(n / peak)
         bar = f'M{at(a, inner)}L{at(a, inner + 5 + (reach - 5) * f)}'
-        if n >= sorted((m for _, m in days), reverse=True)[min(4, len(days) - 1)]:
+        if day == best[0]:
             hot += bar
         else:
             bands[min(3, int(f * 4))] += bar
@@ -540,17 +570,22 @@ def year_ring(days, mobile=False, theme='dark'):
     y += 26
     for value, label in facts:
         y += 44
-        v.text(x, y, value, 36, c['blue'], 'bold')
+        v.text(x, y, value, 36, c['ink'], 'bold')
         v.text(x + 92, y - 3, label, 16.5, c['soft'])
         y += 8
-    y += 128 if not mobile else 116
-    step, tall = w / 7, 74
+    y += 48
+    v.text(x, y, 'By day of the week', 16, c['ink'], 'bold')
+    y += 114
+    step, tall, bar = w / 7, 74, 24
     for k, n in enumerate(week):
         h = max(2, tall * n / max(1, max(week)))
-        v.add(f'<rect x="{x + k * step:.1f}" y="{y - h:.1f}" width="{step - 9:.1f}" height="{h:.1f}" rx="4" fill="{c["warm"] if k == top else c["blue"]}" opacity="{1 if k == top else .75}"/>')
-        v.text(x + k * step + (step - 9) / 2, y + 20, names[k], 13, c['soft'], 'mono', 'middle')
-    if not mobile:
-        v.text(x, y + 56, 'Bar length uses a square-root scale.', 13, c['dim'] if theme == 'dark' else c['soft'])
+        at_x = x + k * step
+        v.add(column(at_x, y, bar, h, c['warm'] if k == top else c['blue']))
+        if k == top:
+            v.text(at_x + bar / 2, y - h - 8, str(n), 14.5, c['ink'], 'bold', 'middle')
+        v.text(at_x + bar / 2, y + 20, names[k], 13, c['soft'], 'mono', 'middle')
+    v.add(f'<path d="M{x} {y}H{x + 6 * step + bar:.1f}" stroke="{c["line"]}" stroke-width="1"/>')
+    v.text(x, y + 52, 'On the ring, length is the square root of the count.', 14, c['soft'])
     v.css = '.ha{animation:ha 24s linear infinite}@keyframes ha{to{transform:rotate(360deg)}}.b{animation:b 4s ease-in-out infinite alternate}@keyframes b{from{opacity:.4}}'
     return v.render()
 
@@ -1440,16 +1475,16 @@ def city(weeks, current, longest, updated, mobile=False, theme='dark'):
     figures = [(str(current), 'day streak now' if current != 1 else 'day streak, just begun'), (str(longest), 'days, longest streak'), (f'{average:.1f}', 'per active day')]
     if mobile:
         v.text(28, 50, 'The city so far', 25, c['ink'], 'bold')
-        v.text(28, 77, 'One tower per day, last six months', 16, c['soft'])
+        v.text(28, 77, 'Last six months. Height is a square root.', 16, c['soft'])
         for i, (value, label) in enumerate(figures):
-            v.text(28 + i * 148, 128, value, 32, c['warm'] if i == 0 else c['blue'], 'bold')
+            v.text(28 + i * 148, 128, value, 32, c['ink'], 'bold')
             v.wrap(28 + i * 148, 151, label, 15, c['soft'], 128, 19)
         ux, uy, vx, vy, ox, oy, tall = 12.4, 5.2, -9, 7.2, 107, 266, 92
     else:
         v.text(46, 72, 'The city so far', 30, c['ink'], 'bold')
-        v.text(47, 100, 'One tower per day, and height is the work done', 18, c['soft'])
+        v.text(47, 100, 'One tower per day. Height is the square root of the count.', 18, c['soft'])
         for i, (value, label) in enumerate(figures):
-            v.text(47 + i * 176, 164, value, 40, c['warm'] if i == 0 else c['blue'], 'bold')
+            v.text(47 + i * 176, 164, value, 40, c['ink'], 'bold')
             v.text(47 + i * 176, 190, label, 16, c['soft'])
         ux, uy, vx, vy, ox, oy, tall = 14.6, 3.9, -8, 6.6, 126, 238, 118
 
@@ -1492,7 +1527,7 @@ def city(weeks, current, longest, updated, mobile=False, theme='dark'):
         tops = [at(w + .5, d + .5, 4 + (tall - 4) * math.sqrt(count / top_n)) for w, d, _, count, _ in days if count]
         rest = min(b for a, b in tops if abs(a - middle) < half + 16) - 36
         v.add(f'<path d="M{x:.1f} {y - 4:.1f}V{rest + 8:.1f}" stroke="{c["warm"]}" stroke-width="1.5"/><circle class="p" cx="{x:.1f}" cy="{y - 4:.1f}" r="3.5" fill="{c["warm"]}"/>')
-        v.text(middle, rest, label, 17, c['warm'], 'bold', 'middle')
+        v.text(middle, rest, label, 17, c['ink'], 'bold', 'middle')
     x, y = (28, 532) if mobile else (47, 506)
     v.text(x, y, 'Less', 14, c['soft'])
     for i, colour in enumerate(levels):
