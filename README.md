@@ -26,6 +26,100 @@
 </picture>
 </p>
 
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/visitors-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/visitors-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/visitors.dark.svg" />
+  <img src="./assets/profile/visitors.light.svg" width="100%" alt="Who’s reading? Pick a door. The page opens the part made for you." />
+</picture>
+</p>
+
+<details>
+<summary><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/door-hiring-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/door-hiring-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/door-hiring.dark.svg" />
+  <img src="./assets/profile/door-hiring.light.svg" width="94%" alt="I’m hiring. Open the 30-second brief." />
+</picture></summary>
+<br/>
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/brief-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/brief-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/brief.dark.svg" />
+  <img src="./assets/profile/brief.light.svg" width="100%" alt="A boarding pass from idea to production: Bhavish S, AI and software engineer, B.E. Computer Science 2023 to 2027, Mysore, India, open to roles and collaboration" />
+</picture>
+</p>
+
+- **[Read the résumé](https://iambhavishs.vercel.app/assets/Bhavish_S_Resume.pdf)** for the full history.
+- **[Connect on LinkedIn](https://www.linkedin.com/in/bhavish-s-/)** if you prefer to talk there.
+- **[Email me about a role](mailto:x.bhavish.s@gmail.com?subject=A%20role%20for%20you&body=Hi%20Bhavish%2C%0A%0AThe%20role%3A%0A%0AThe%20team%3A%0A%0AWhat%20caught%20my%20eye%3A%0A)** with the first lines already written.
+
+<br/>
+
+</details>
+
+<details>
+<summary><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/door-code-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/door-code-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/door-code.dark.svg" />
+  <img src="./assets/profile/door-code.light.svg" width="94%" alt="I write code. See how the projects and this page work." />
+</picture></summary>
+<br/>
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/blueprint-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/blueprint-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/blueprint.dark.svg" />
+  <img src="./assets/profile/blueprint.light.svg" width="100%" alt="Blueprint of this page: GitHub API, then Python, then SVG, then README, with diffusion, a neural network and optimal transport worked out ahead of time" />
+</picture>
+</p>
+
+| Start reading here | What is interesting about it |
+| :-- | :-- |
+| **[shape_reel.py](./tools/shape_reel.py)** | Matches 760 points between six shapes with an exact optimal transport solver. |
+| **[diffuse_name.py](./tools/diffuse_name.py)** | Samples a diffusion process with an exact denoiser, so no model is needed. |
+| **[train_network.py](./tools/train_network.py)** | Trains the small network drawn in chapter 1, using only numpy. |
+| **[Route_Resilience](https://github.com/Bhavish-S/Route_Resilience)** | Treats roads as a graph and looks for routes that survive a flood. |
+| **[LeafCure](https://github.com/Bhavish-S/LeafCure)** | Goes from a photo of a leaf to a diagnosis and a treatment. |
+| **[Claim_Ai](https://github.com/Bhavish-S/Claim_Ai)** | Reads insurance documents and flags what breaks policy. |
+
+<br/>
+
+</details>
+
+<details>
+<summary><picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/door-build-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/door-build-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/door-build.dark.svg" />
+  <img src="./assets/profile/door-build.light.svg" width="94%" alt="I need something built. See what I can make and how to start." />
+</picture></summary>
+<br/>
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/start-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/start-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/start.dark.svg" />
+  <img src="./assets/profile/start.light.svg" width="100%" alt="From a problem to a product in four steps: tell me the problem, agree on the first version, watch it being built, put it to work" />
+</picture>
+</p>
+
+- **[Start with an email](mailto:x.bhavish.s@gmail.com?subject=Something%20I%20need%20built&body=Hi%20Bhavish%2C%0A%0AThe%20problem%3A%0A%0AWho%20has%20it%3A%0A%0AWhat%20they%20do%20today%3A%0A%0AWhen%20it%20is%20needed%3A%0A)**. The questions I would ask are already in it.
+- **[See products in use](#chapter-4)** further down this page.
+- **[Visit Vovalyx](https://vovalyx.in/)**, the studio I work with.
+
+<br/>
+
+</details>
+
+<br/>
+
 <div align="center" id="contents">
 
 <a href="#chapter-1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/profile/jump-1.dark.svg" /><img src="./assets/profile/jump-1.light.svg" width="156" alt="1. Who I am" /></picture></a>
@@ -254,7 +348,9 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 </picture>
 </p>
 
-Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
+<details>
+<summary><b>See every tool and project on one map</b></summary>
+<br/>
 
 <p>
 <picture>
@@ -264,6 +360,8 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
 </picture>
 </p>
+
+</details>
 
 <br/>
 

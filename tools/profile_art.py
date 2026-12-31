@@ -158,6 +158,153 @@ def reel(c, mobile=False):
     return v.render()
 
 
+# ───────────────────────────── three doors ─────────────────────────────
+
+DOORS = {
+    'hiring': ('I’m hiring', 'The 30-second brief, then my CV', 'M-17-9H17V15H-17zM-7-9V-15H7V-9M-17 1H17'),
+    'code': ('I write code', 'How the projects and this page work', 'M-8-12L-20 1L-8 14M8-12L20 1L8 14'),
+    'build': ('I need something built', 'What I can make, and how to start', 'M0-17L16-8V10L0 19L-16 10V-8zM-16-8L0 1L16-8M0 1V19'),
+}
+
+
+def door(c, slug, mobile=False):
+    """A door left ajar. The light falls across the text, and a click opens what is behind it."""
+    head, line, icon = DOORS[slug]
+    dark = c is THEMES['dark']
+    v = Canvas(480, 156, '') if mobile else Canvas(1000, 196, '')
+    v.title = f'{head}. {line}. Click to open.'
+    W_, H_ = v.width, v.height
+    v.panel(c)
+    k, ox = (.8, 16) if mobile else (1, 48)
+    tone = c['warm']
+    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><linearGradient id="be"><stop stop-color="{tone}" stop-opacity="{.5 if dark else .38}"/><stop offset=".45" stop-color="{tone}" stop-opacity=".1"/><stop offset="1" stop-color="{tone}" stop-opacity="0"/></linearGradient>'
+          f'<linearGradient id="in" x2="0" y2="1"><stop stop-color="{"#FFE2B0" if dark else "#FFD9A0"}"/><stop offset="1" stop-color="{tone}"/></linearGradient><g clip-path="url(#k)">')
+    floor = 172 * k
+    v.add(f'<path d="M0 {floor:.0f}H{W_}" stroke="{c["line"]}" stroke-width="1.5"/><g transform="translate({ox} 0) scale({k})">'
+          f'<path class="be" d="M112 22L{560 if mobile else 900} -40V260L112 172z" fill="url(#be)"/><path class="be" d="M40 172H112L300 206H60z" fill="{tone}" opacity=".3"/>'
+          f'<path d="M34 16H118V172H34z" fill="{c["line"]}"/><path d="M40 22H112V172H40z" fill="url(#in)"/><path transform="translate(76 104) scale(1.15)" d="{icon}" fill="none" stroke="{"#5A3206" if dark else "#6B2F00"}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+          f'<g class="lf"><path d="M40 22L-10 6V190L40 172z" fill="{c["panel"]}" stroke="{c["blue"]}" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 35L0 26V88L31 90zM31 104L0 104V168L31 160z" fill="{c["blue"]}" opacity=".18" stroke="{c["blue"]}" stroke-width="1.2"/><circle cx="-3" cy="97" r="3.4" fill="{tone}"/></g>')
+    r = random.Random(len(slug))
+    for i in range(16):
+        v.add(f'<circle class="du" style="animation-delay:{-r.random() * 7:.1f}s" cx="{r.uniform(118, 168):.0f}" cy="{r.uniform(40, 160):.0f}" r="{r.uniform(1, 2.2):.1f}" fill="{tone}"/>')
+    v.add('</g></g>')
+    v.css = ('.lf{transform-origin:40px 97px;animation:lf 5s ease-in-out infinite alternate}@keyframes lf{from{transform:scaleX(1)}to{transform:scaleX(.62)}}'
+             '.be{animation:be 5s ease-in-out infinite alternate}@keyframes be{from{opacity:.55}to{opacity:1}}'
+             '.du{animation:du 7s linear infinite}@keyframes du{0%{transform:translate(-4px,10px);opacity:0}40%{opacity:.8}100%{transform:translate(16px,-26px);opacity:0}}')
+    if mobile:
+        v.wrap(134, 62 if v.measure(head, 25, 'bold') > 290 else 74, head, 25, c['ink'], 290, 29, 'bold')
+        y = 116 if v.measure(head, 25, 'bold') > 290 else 104
+        v.text(134, y, line, 15.5, c['ink'])
+        v.add(f'<path d="M446 24l7 7 7-7" fill="none" stroke="{c["blue"]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')
+    else:
+        v.text(236, 96, head, 36, c['ink'], 'bold')
+        v.text(237, 128, line, 19, c['ink'])
+        v.add(f'<rect x="828" y="76" width="126" height="44" rx="12" fill="{c["blue"]}"/><path d="M922 95l6 6 6-6" fill="none" stroke="{c["bg"]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
+        v.text(850, 104.5, 'Open it', 18, c['bg'], 'bold')
+    return v.render()
+
+
+def brief(c, mobile=False):
+    """Behind the first door: a boarding pass."""
+    v = Canvas(480, 800, '') if mobile else Canvas(1000, 486, '')
+    fields = [('Passenger', 'Bhavish S'), ('Role', 'AI and software engineer'), ('Studying', 'B.E. Computer Science, 2023 to 2027'), ('Based in', 'Mysore, India'), ('Boarding', 'Open to roles and collaboration')]
+    carry = [('AI', 'Route Resilience, LeafCure and Claim_Ai'), ('Software', 'ERP and web products with Vovalyx'), ('Security', 'Scans in the pipeline, SIEM and pentest tools')]
+    v.title = 'A boarding pass from idea to production. ' + ' '.join(f'{a}: {b}.' for a, b in fields + carry)
+    W_, H_, blue = v.width, v.height, c['blue']
+    cut = 452 if mobile else 620
+    v.panel(c)
+    if mobile:
+        v.add(f'<path d="M1 17A16 16 0 0 1 17 1H463A16 16 0 0 1 479 17V112H1z" fill="{blue}"/><path d="M20 {cut}H460" stroke="{c["line"]}" stroke-width="2.4" stroke-dasharray="2 9" stroke-linecap="round"/>')
+    else:
+        v.add(f'<path d="M1 17A16 16 0 0 1 17 1H983A16 16 0 0 1 999 17V104H1z" fill="{blue}"/><path d="M{cut} 122V{H_ - 18}" stroke="{c["line"]}" stroke-width="2.4" stroke-dasharray="2 9" stroke-linecap="round"/>')
+    m, y = (28, 70) if mobile else (46, 66)
+    size = 28 if mobile else 36
+    v.text(m, y, 'Idea', size, c['bg'], 'bold')
+    a, end = m + v.measure('Idea', size, 'bold') + 18, (W_ - m) if mobile else 560
+    b = end - v.measure('Production', size, 'bold') - 18
+    v.add(f'<path d="M{a:.0f} {y - 10}H{b:.0f}" stroke="{c["bg"]}" stroke-width="2.4" stroke-dasharray="1 8" stroke-linecap="round"/><g class="pl"><path transform="translate({a:.0f} {y - 10})" d="M-9-8L13 0L-9 8L-4 0z" fill="{c["bg"]}"/></g>')
+    v.text(end, y, 'Production', size, c['bg'], 'bold', 'end')
+    if not mobile:
+        v.text(W_ - m, y - 3, 'The 30-second brief', 18, c['bg'], 'bold', 'end')
+    y = 146 if mobile else 142
+    for i, (label, value) in enumerate(fields):
+        v.text(m, y, label, 14.5, c['warm'])
+        v.text(m, y + 25, value, 21 if mobile else 23, c['ink'], 'bold')
+        y += 61 if mobile else 66
+    x, y = (28, cut + 44) if mobile else (cut + 36, 142)
+    v.text(x, y, 'What I bring on board', 14.5, c['warm'])
+    y += 32
+    for label, value in carry:
+        v.text(x, y, label, 21, c['ink'], 'bold')
+        y = v.wrap(x, y + 24, value, 16.5, c['soft'], 420 if mobile else 300, 23) + 18
+    r, bx, by = random.Random(11), x, H_ - (56 if mobile else 62)  # a decorative code
+    while bx < x + (200 if mobile else 298):
+        w = r.choice((2, 2, 3, 5))
+        v.add(f'<path d="M{bx} {by}h{w}v30h-{w}z" fill="{c["ink"]}" opacity=".75"/>')
+        bx += w + r.choice((2, 3, 4))
+    v.css = f'.pl{{animation:pl 5s ease-in-out infinite}}@keyframes pl{{0%,8%{{transform:none}}80%,100%{{transform:translateX({b - a - 6:.0f}px)}}}}'
+    return v.render()
+
+
+def blueprint(c, mobile=False):
+    """Behind the second door: how the page is made."""
+    v = Canvas(480, 700, '') if mobile else Canvas(1000, 430, '')
+    steps = [('GitHub API', 'Contributions, languages', 'every 6 hours'), ('Python', 'Standard library only', 'profile_art.py'), ('SVG', 'Type drawn as outlines', 'CSS motion'), ('README', 'Dark, light and phone', 'no scripts')]
+    maths = [('Diffusion', 'the header'), ('Neural network', 'chapter 1'), ('Optimal transport', 'the six shapes')]
+    v.title = 'How this page is made. ' + ' Then '.join(f'{a}: {b.lower()}, {d}.' for a, b, d in steps) + ' Worked out ahead with numpy and scipy: ' + ', '.join(f'{a} for {b}' for a, b in maths) + '.'
+    v.panel(c)
+    W_, H_, blue = v.width, v.height, c['blue']
+    v.add(f'<path d="{"".join(f"M{x} 2V{H_ - 2}" for x in range(20, W_, 20))}{"".join(f"M2 {y}H{W_ - 2}" for y in range(20, H_, 20))}" stroke="{blue}" stroke-width=".7" opacity=".13"/>')
+    m = 28 if mobile else 46
+    v.text(m, 56 if mobile else 64, 'How this page is made', 26 if mobile else 30, c['ink'], 'bold')
+    v.text(m + 1, 82 if mobile else 92, 'It draws itself, then redraws itself', 17, c['soft'])
+    def box(x, y, w, h, tone):
+        v.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{c["bg"]}" stroke="{tone}" stroke-width="1.8"/>' + ''.join(f'<path d="M{a - 5} {b}h10M{a} {b - 5}v10" stroke="{tone}" stroke-width="1.2"/>' for a in (x, x + w) for b in (y, y + h)))
+    for i, (head, a, b) in enumerate(steps):
+        x, y, w = (28, 116 + i * 94, 424) if mobile else (46 + i * 236, 130, 200)
+        h = 70 if mobile else 116
+        if i:
+            d = f'M{240} {y - 24}V{y}' if mobile else f'M{x - 36} {y + 58}H{x}'
+            v.add(f'<path d="{d}" stroke="{blue}" stroke-width="2" opacity=".5"/><path class="fl" style="animation-delay:{i * .3:.1f}s" d="{d}" pathLength="100" stroke="{c["warm"]}" stroke-width="5" stroke-linecap="round"/>')
+        box(x, y, w, h, blue)
+        v.text(x + 18, y + (30 if mobile else 38), head, 21, c['ink'], 'bold')
+        v.text(x + 18, y + (54 if mobile else 66), a, 15, c['soft'])
+        v.text(*((x + w - 18, y + 30) if mobile else (x + 18, y + 94)), b, 13, blue, 'mono', 'end' if mobile else 'start')
+    y = 516 if mobile else 302
+    v.text(m, y, 'Worked out ahead of time, with numpy and scipy', 15.5, c['warm'])
+    for i, (a, b) in enumerate(maths):
+        x, yy, w = (28, y + 18 + i * 50, 424) if mobile else (46 + i * 308, y + 20, 292)
+        box(x, yy, w, 38 if mobile else 64, c['warm'])
+        v.text(x + 18, yy + (25 if mobile else 28), a, 17.5, c['ink'], 'bold')
+        v.text(*((x + w - 18, yy + 25) if mobile else (x + 18, yy + 50)), b, 15, c['soft'], 'sans', 'end' if mobile else 'start')
+    v.css = '.fl{stroke-dasharray:0 200;animation:fl 1.5s linear infinite}@keyframes fl{to{stroke-dashoffset:-100}}'
+    return v.render()
+
+
+def start(c, mobile=False):
+    """Behind the third door: a path from problem to product."""
+    v = Canvas(480, 600, '') if mobile else Canvas(1000, 400, '')
+    steps = [('Tell me the problem', 'Who has it, and what it costs them today.'), ('Agree on the first version', 'The smallest thing that is already useful.'), ('Watch it being built', 'Working software early, scanned as it grows.'), ('Put it to work', 'Launched, monitored and improved with use.')]
+    v.title = 'How to start. ' + ' '.join(f'{i}. {a}: {b}' for i, (a, b) in enumerate(steps, 1))
+    v.panel(c)
+    m = 28 if mobile else 46
+    v.text(m, 60 if mobile else 70, 'From a problem to a product', 26 if mobile else 30, c['ink'], 'bold')
+    v.text(m + 1, 86 if mobile else 98, 'Web apps, ERP systems, mobile apps and automation', 17 if mobile else 18, c['soft'])
+    at = [(58, 152 + i * 124) for i in range(4)] if mobile else [(82 + i * 236, 244 - i * 26) for i in range(4)]
+    curve = f'M{at[0][0]} {at[0][1]}' + ''.join(f'C{(a[0] + b[0]) / 2} {a[1]} {(a[0] + b[0]) / 2} {b[1]} {b[0]} {b[1]}' if not mobile else f'L{b[0]} {b[1]}' for a, b in zip(at, at[1:]))
+    v.add(f'<path d="{curve}" fill="none" stroke="{c["line"]}" stroke-width="5" stroke-linecap="round"/><path class="go" d="{curve}" pathLength="100" fill="none" stroke="{c["blue"]}" stroke-width="5" stroke-linecap="round"/>')
+    for i, ((x, y), (head, text)) in enumerate(zip(at, steps)):
+        last = i == 3
+        tone = c['warm'] if last else c['blue']
+        v.add(f'<circle class="p" cx="{x}" cy="{y}" r="34" fill="{tone}" opacity=".16"/><circle cx="{x}" cy="{y}" r="25" fill="{tone if last else c["bg"]}" stroke="{tone}" stroke-width="3"/>')
+        v.text(x, y + 8.5, str(i + 1), 24, c['bg'] if last else tone, 'bold', 'middle')
+        tx, ty = (x + 50, y - 6) if mobile else (x - 34, y + 66)
+        yy = v.wrap(tx, ty, head, 20 if mobile else 19, c['ink'], 340 if mobile else 200, 24, 'bold')
+        v.wrap(tx, yy + 1, text, 16, c['soft'], 340 if mobile else 196, 22)
+    v.css = '.go{stroke-dasharray:100 100;stroke-dashoffset:100;animation:go 6s ease-in-out infinite}@keyframes go{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}'
+    return v.render()
+
+
 # ───────────────────────────── the network ─────────────────────────────
 
 LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
@@ -1358,9 +1505,9 @@ def city(weeks, current, longest, updated, mobile=False, theme='dark'):
 
 # ───────────────────────────── recognition ─────────────────────────────
 
-AWARDS = [
-    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted. Ref. MITM/2026/128.', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
-    ('Certified', 'Google Cybersecurity Professional', 'Completed 11 February 2026 on Coursera. Credential I4I0BFTGQ6G2.', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
+AWARDS = [  # kind, title, detail, reference, icon
+    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted.', 'MITM/2026/128', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
+    ('Certified', 'Google Cybersecurity Professional', 'Completed on Coursera, 11 February 2026.', 'I4I0BFTGQ6G2', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
 ]
 
 
@@ -1432,20 +1579,41 @@ def rosette(c, kind):
 
 
 def recognition(c, mobile=False):
-    title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 746, title) if mobile else Canvas(1000, 400, title)
+    """Two foil cards. The engraving is a family of curves, and light runs across it as the card tilts."""
+    dark = c is THEMES['dark']
+    v = Canvas(480, 676, '') if mobile else Canvas(1000, 392, '')
+    v.title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d} Reference {e}.' for a, b, d, e, _ in AWARDS)
     v.panel(c)
-    for i, (kind, head, text, icon) in enumerate(AWARDS):
-        x, y, w = (28, 20 + i * 364, 424) if mobile else (70 + i * 460, 26, 400)
-        if i:
-            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 30} 36V364" stroke="{c["line"]}"/>')
-        mid = x + w / 2
-        v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i + 1)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
-        v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
-        size = 20 if mobile else 19.5
-        for value, step, tone, font, lead in ((head, size, c['ink'], 'bold', 26), (text, 15.5, c['soft'], 'sans', 21)):
-            y0 = v.wrap(mid, y + 286 if font == 'bold' else y0 + 4, value, step, tone, w, lead, font, 'middle')
-    v.css = '.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
+    w, h = (424, 296) if mobile else (440, 312)
+    base, edge = (('#16274B', '#0A1326'), '#3E66B4') if dark else (('#FFFFFF', '#DCE6FC'), '#7E9FEA')
+    foil = ('#6EA0FF', '#7FE3E0', '#B79BFF', '#FFB454') if dark else ('#1F56E0', '#0FA3B5', '#7A52E8', '#D9771E')
+    v.add(f'<linearGradient id="cb" x2=".7" y2="1"><stop stop-color="{base[0]}"/><stop offset="1" stop-color="{base[1]}"/></linearGradient>'
+          f'<linearGradient id="fo" gradientUnits="userSpaceOnUse" x2="{w}" y2="{h}">' + ''.join(f'<stop offset="{i / 4:.2f}" stop-color="{foil[i % 4]}"/>' for i in range(5)) + '</linearGradient>'
+          '<linearGradient id="sh"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+          f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".26"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><clipPath id="cc"><rect width="{w}" height="{h}" rx="20"/></clipPath>'
+          f'<mask id="ms" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}"><rect class="sw" x="-260" y="-60" width="240" height="{h + 120}" fill="url(#sh)" transform="skewX(-18)"/></mask>')
+    for i, (kind, head, text, ref, icon) in enumerate(AWARDS):
+        x, y = (28, 28 + i * 324) if mobile else (40 + i * 480, 40)
+        lines = ''
+        for n in range(15):  # interfering waves, engraved across the whole card
+            pts = [(q * w / 36, h * .5 + (n - 7) * 15 + math.sin(q / (4.6 + i * 1.5) + n * .33) * 30 + math.cos(q / 9 - n * .2) * 22) for q in range(37)]
+            lines += 'M' + 'L'.join(f'{a:.0f} {b:.0f}' for a, b in pts)
+        sx, sy = w - 92, 98
+        seal = rosette(c, i + 1)
+        v.add(f'<g transform="translate({x} {y})"><ellipse cx="{w / 2}" cy="{h - 6}" rx="{w * .5:.0f}" ry="34" fill="url(#gl)"/><g class="ca" style="animation-delay:{-i * 2.4}s"><rect width="{w}" height="{h}" rx="20" fill="url(#cb)"/><g clip-path="url(#cc)">'
+              f'<path d="{lines}" fill="none" stroke="url(#fo)" stroke-width="1.1" opacity="{.34 if dark else .4}"/><g mask="url(#ms)"><path d="{lines}" fill="none" stroke="url(#fo)" stroke-width="2.2"/><rect width="{w}" height="{h}" fill="{"#fff" if dark else foil[0]}" opacity=".1"/></g></g>'
+              f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="19" fill="none" stroke="{edge}" stroke-width="1.6"/>'
+              f'<g transform="translate({sx} {sy}) scale(.72)">{seal}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
+        # a quiet backing keeps the words clear of the engraving
+        v.add(f'<path d="M1 {h - 142}H{w - 1}V{h - 20}A19 19 0 0 1 {w - 20} {h - 1}H20A19 19 0 0 1 1 {h - 20}z" fill="{base[1]}" opacity=".86"/><path d="M1 {h - 142}H{w - 1}" stroke="{edge}" stroke-width="1.2" opacity=".7"/>')
+        v.text(26, 44, kind, 18, c['warm'], 'bold')
+        v.text(26, h - 108, head, 21.5, c['ink'], 'bold')
+        end = v.wrap(26, h - 82, text, 16, c['soft'] if dark else c['ink'], w - 52, 21)
+        v.text(26, h - 20, ref, 15, c['blue'], 'mono')
+        v.add('</g></g>')
+    v.css = ('.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
+             f'.sw{{animation:sw 4.8s ease-in-out infinite alternate}}@keyframes sw{{from{{transform:skewX(-18deg) translateX(60px)}}to{{transform:skewX(-18deg) translateX({w + 300}px)}}}}'
+             f'.ca{{transform-origin:{w / 2}px {h / 2}px;animation:ca 4.8s ease-in-out infinite alternate}}@keyframes ca{{from{{transform:skewY(-.9deg) scaleX(.985)}}to{{transform:skewY(.9deg) scaleX(.985)}}}}')
     return v.render()
 
 
@@ -1501,7 +1669,7 @@ def live(numbers, languages, weeks, days):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('reel', reel), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('reel', reel), ('brief', brief), ('blueprint', blueprint), ('start', start), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
@@ -1509,6 +1677,8 @@ def main():
         for heading, n in EXTRAS:
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
         for m in ('', '-mobile'):
+            files[f'visitors{m}.{theme}.svg'] = subhead(c, 'Who’s reading?', 'Pick a door. The page opens the part made for you.', bool(m))
+            files.update({f'door-{slug}{m}.{theme}.svg': door(c, slug, bool(m)) for slug in DOORS})
             files[f'workshop{m}.{theme}.svg'] = subhead(c, 'More from the workshop', 'Side projects, tools and private work', bool(m))
         for slug in SYSTEMS:
             files[f'system-{slug}.{theme}.svg'], files[f'system-{slug}-mobile.{theme}.svg'] = system(c, slug), system(c, slug, True)
