@@ -1505,9 +1505,9 @@ def city(weeks, current, longest, updated, mobile=False, theme='dark'):
 
 # ───────────────────────────── recognition ─────────────────────────────
 
-AWARDS = [
-    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted. Ref. MITM/2026/128.', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
-    ('Certified', 'Google Cybersecurity Professional', 'Completed 11 February 2026 on Coursera. Credential I4I0BFTGQ6G2.', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
+AWARDS = [  # kind, title, detail, reference, icon
+    ('Commended', 'Letter of Appreciation, MIT Mysore', 'From the Principal, Dr. Murali S., for ERP platforms the campus adopted.', 'MITM/2026/128', 'M-24 -30H12L24 -18V30H-24zM12 -30V-18H24M-12 -6H12M-12 6H12M-12 18H2'),
+    ('Certified', 'Google Cybersecurity Professional', 'Completed on Coursera, 11 February 2026.', 'I4I0BFTGQ6G2', 'M0 -34L28 -24V0Q28 24 0 36Q-28 24 -28 0V-24zM-12 0L-3 10L14 -10'),
 ]
 
 
@@ -1579,20 +1579,41 @@ def rosette(c, kind):
 
 
 def recognition(c, mobile=False):
-    title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d}' for a, b, d, _ in AWARDS)
-    v = Canvas(480, 746, title) if mobile else Canvas(1000, 400, title)
+    """Two foil cards. The engraving is a family of curves, and light runs across it as the card tilts."""
+    dark = c is THEMES['dark']
+    v = Canvas(480, 676, '') if mobile else Canvas(1000, 392, '')
+    v.title = 'Recognition. ' + ' '.join(f'{a}: {b}. {d} Reference {e}.' for a, b, d, e, _ in AWARDS)
     v.panel(c)
-    for i, (kind, head, text, icon) in enumerate(AWARDS):
-        x, y, w = (28, 20 + i * 364, 424) if mobile else (70 + i * 460, 26, 400)
-        if i:
-            v.add(f'<path d="M28 {y - 6}H452" stroke="{c["line"]}"/>' if mobile else f'<path d="M{x - 30} 36V364" stroke="{c["line"]}"/>')
-        mid = x + w / 2
-        v.add(f'<g transform="translate({mid} {y + 116})">{rosette(c, i + 1)}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
-        v.text(mid, y + 256, kind, 18, c['warm'], 'sans', 'middle')
-        size = 20 if mobile else 19.5
-        for value, step, tone, font, lead in ((head, size, c['ink'], 'bold', 26), (text, 15.5, c['soft'], 'sans', 21)):
-            y0 = v.wrap(mid, y + 286 if font == 'bold' else y0 + 4, value, step, tone, w, lead, font, 'middle')
-    v.css = '.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
+    w, h = (424, 296) if mobile else (440, 312)
+    base, edge = (('#16274B', '#0A1326'), '#3E66B4') if dark else (('#FFFFFF', '#DCE6FC'), '#7E9FEA')
+    foil = ('#6EA0FF', '#7FE3E0', '#B79BFF', '#FFB454') if dark else ('#1F56E0', '#0FA3B5', '#7A52E8', '#D9771E')
+    v.add(f'<linearGradient id="cb" x2=".7" y2="1"><stop stop-color="{base[0]}"/><stop offset="1" stop-color="{base[1]}"/></linearGradient>'
+          f'<linearGradient id="fo" gradientUnits="userSpaceOnUse" x2="{w}" y2="{h}">' + ''.join(f'<stop offset="{i / 4:.2f}" stop-color="{foil[i % 4]}"/>' for i in range(5)) + '</linearGradient>'
+          '<linearGradient id="sh"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+          f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".26"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><clipPath id="cc"><rect width="{w}" height="{h}" rx="20"/></clipPath>'
+          f'<mask id="ms" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}"><rect class="sw" x="-260" y="-60" width="240" height="{h + 120}" fill="url(#sh)" transform="skewX(-18)"/></mask>')
+    for i, (kind, head, text, ref, icon) in enumerate(AWARDS):
+        x, y = (28, 28 + i * 324) if mobile else (40 + i * 480, 40)
+        lines = ''
+        for n in range(15):  # interfering waves, engraved across the whole card
+            pts = [(q * w / 36, h * .5 + (n - 7) * 15 + math.sin(q / (4.6 + i * 1.5) + n * .33) * 30 + math.cos(q / 9 - n * .2) * 22) for q in range(37)]
+            lines += 'M' + 'L'.join(f'{a:.0f} {b:.0f}' for a, b in pts)
+        sx, sy = w - 92, 98
+        seal = rosette(c, i + 1)
+        v.add(f'<g transform="translate({x} {y})"><ellipse cx="{w / 2}" cy="{h - 6}" rx="{w * .5:.0f}" ry="34" fill="url(#gl)"/><g class="ca" style="animation-delay:{-i * 2.4}s"><rect width="{w}" height="{h}" rx="20" fill="url(#cb)"/><g clip-path="url(#cc)">'
+              f'<path d="{lines}" fill="none" stroke="url(#fo)" stroke-width="1.1" opacity="{.34 if dark else .4}"/><g mask="url(#ms)"><path d="{lines}" fill="none" stroke="url(#fo)" stroke-width="2.2"/><rect width="{w}" height="{h}" fill="{"#fff" if dark else foil[0]}" opacity=".1"/></g></g>'
+              f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="19" fill="none" stroke="{edge}" stroke-width="1.6"/>'
+              f'<g transform="translate({sx} {sy}) scale(.72)">{seal}<path d="{icon}" fill="none" stroke="{c["ink"]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="scale(.78)"/></g>')
+        # a quiet backing keeps the words clear of the engraving
+        v.add(f'<path d="M1 {h - 142}H{w - 1}V{h - 20}A19 19 0 0 1 {w - 20} {h - 1}H20A19 19 0 0 1 1 {h - 20}z" fill="{base[1]}" opacity=".86"/><path d="M1 {h - 142}H{w - 1}" stroke="{edge}" stroke-width="1.2" opacity=".7"/>')
+        v.text(26, 44, kind, 18, c['warm'], 'bold')
+        v.text(26, h - 108, head, 21.5, c['ink'], 'bold')
+        end = v.wrap(26, h - 82, text, 16, c['soft'] if dark else c['ink'], w - 52, 21)
+        v.text(26, h - 20, ref, 15, c['blue'], 'mono')
+        v.add('</g></g>')
+    v.css = ('.tu{animation:tu 60s linear infinite}.tv{animation:tu 45s linear infinite reverse}@keyframes tu{to{transform:rotate(360deg)}}'
+             f'.sw{{animation:sw 4.8s ease-in-out infinite alternate}}@keyframes sw{{from{{transform:skewX(-18deg) translateX(60px)}}to{{transform:skewX(-18deg) translateX({w + 300}px)}}}}'
+             f'.ca{{transform-origin:{w / 2}px {h / 2}px;animation:ca 4.8s ease-in-out infinite alternate}}@keyframes ca{{from{{transform:skewY(-.9deg) scaleX(.985)}}to{{transform:skewY(.9deg) scaleX(.985)}}}}')
     return v.render()
 
 

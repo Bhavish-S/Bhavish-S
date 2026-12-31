@@ -348,7 +348,9 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 </picture>
 </p>
 
-Every line below joins a tool to a project that uses it. The map walks through the projects one at a time.
+<details>
+<summary><b>See every tool and project on one map</b></summary>
+<br/>
 
 <p>
 <picture>
@@ -358,6 +360,8 @@ Every line below joins a tool to a project that uses it. The map walks through t
   <img src="./assets/profile/map.light.svg" width="100%" alt="A map joining each tool to the projects that use it" />
 </picture>
 </p>
+
+</details>
 
 <br/>
 
