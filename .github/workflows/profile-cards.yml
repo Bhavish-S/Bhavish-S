@@ -12,7 +12,7 @@ on:
       - tools/network.json
       - tools/diffusion.json
       - tools/logos.json
-      - tools/reel.json
+      - tools/letters.json
       - tools/type.json
       - .github/workflows/profile-cards.yml
 

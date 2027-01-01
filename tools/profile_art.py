@@ -100,86 +100,29 @@ class Canvas:
                 f'<defs>{defs}</defs>{"".join(self.body)}</svg>\n')
 
 
-# ───────────────────────────── the reel ─────────────────────────────
-
-REEL = json.loads(Path(__file__).with_name('reel.json').read_text(encoding='utf-8'))
-ACTS = [
-    ('I train models', 'Computer vision, document understanding and graph models.', 'Neural networks'),
-    ('that find a way out of a flood,', 'The shortest route that is still above water.', 'Route Resilience'),
-    ('that spot disease in a leaf,', 'From one photo to a diagnosis and a treatment.', 'LeafCure'),
-    ('and that read the paperwork.', 'Facts pulled out, checked and flagged for a person.', 'Claim_Ai'),
-    ('I turn ideas into products', 'Web apps and ERP systems, designed to be used.', 'Vovalyx'),
-    ('and I secure what I ship.', 'Scanned before release and monitored after it.', 'Security'),
-]
-
-
-def reel(c, mobile=False):
-    """One swarm of points, six shapes. Each point keeps its identity and moves by optimal transport."""
-    v = Canvas(480, 676, '') if mobile else Canvas(1000, 500, '')
-    v.title = 'What I do, told by one swarm of points that changes shape. ' + ' '.join(f'{a} {b}' for a, b, _ in ACTS)
-    v.panel(c)
-    acts, hold = len(ACTS), 4.2
-    total = acts * hold
-    cx, cy, k = (240, 232, .96) if mobile else (724, 256, 1.08)
-    v.add(f'<radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".24"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient><ellipse cx="{cx}" cy="{cy}" rx="{270 * k:.0f}" ry="{236 * k:.0f}" fill="url(#gl)"/>')
-    r = random.Random(3)
-    groups = [f'<g fill="{c["blue"]}">', f'<g fill="{c["warm"]}">']
-    for n, spots in enumerate(REEL['points']):
-        warm = n >= REEL['blue']
-        at = ';'.join(f'--{"abcdef"[i]}:{x * k:.0f}px,{y * k:.0f}px' for i, (x, y) in enumerate(spots))
-        size = r.choice((2, 2.3, 2.7, 3.1)) * (1.12 if warm else 1)
-        groups[warm] += f'<circle class="q" r="{size:.1f}" opacity="{1 if warm else r.choice((.6, .8, 1))}" style="{at};animation-delay:{-r.random() * .62:.2f}s"/>'
-    v.add(f'<g transform="translate({cx} {cy})">{groups[0]}</g>{groups[1]}</g></g>')
-    # Hold each shape, then travel to the next one.
-    step = 100 / acts
-    frames = ''.join(f'{i * step:.2f}%,{(i + .73) * step:.2f}%{{transform:translate(var(--{"abcdef"[i]}))}}' for i in range(acts))
-    m = 28 if mobile else 46
-    bar, by = ((480 - 2 * m - 5 * 6) / acts, 26) if mobile else ((372 - 5 * 7) / acts, 60)
-    for i in range(acts):
-        x = m + i * (bar + (6 if mobile else 7))
-        v.add(f'<rect x="{x:.1f}" y="{by}" width="{bar:.1f}" height="4" rx="2" fill="{c["line"]}"/><g transform="translate({x:.1f} {by})"><rect class="pg{i}" width="{bar:.1f}" height="4" rx="2" fill="{c["blue"]}"/></g>')
-    for i, (head, line, tag) in enumerate(ACTS):
-        v.add(f'<g class="ac" style="animation-delay:{i * hold - (total if i else 0) - hold * .13:.2f}s" opacity="{int(i == 0)}">')
-        if mobile:
-            v.text(m, 486, tag, 16, c['warm'], 'mono')
-            y = v.wrap(m, 526, head, 34, c['ink'], 424, 40, 'bold')
-            v.wrap(m, y - 4, line, 18, c['soft'], 424, 26)
-        else:
-            rows = len(v.lines(head, 46, 390, 'bold'))
-            y = 262 - (rows - 1) * 27
-            v.text(m, y - 58, tag, 16, c['warm'], 'mono')
-            y = v.wrap(m, y, head, 46, c['ink'], 390, 54, 'bold')
-            v.wrap(m, y - 6, line, 19.5, c['soft'], 360, 29)
-        v.add('</g>')
-    note = f'{len(REEL["points"])} points, moved by optimal transport'
-    v.text(m, v.height - (26 if mobile else 44), note, 14, c['dim'], 'mono')
-    v.css = (f'.q{{transform:translate(var(--a));animation:q {total:.1f}s cubic-bezier(.65,0,.2,1) infinite}}@keyframes q{{{frames}100%{{transform:translate(var(--a))}}}}'
-             f'.ac{{animation:ac {total:.1f}s linear infinite}}@keyframes ac{{0%{{opacity:0;transform:translateY(12px)}}{step * .09:.2f}%,{step * .88:.2f}%{{opacity:1;transform:none}}{step * .97:.2f}%,100%{{opacity:0;transform:translateY(-8px)}}}}'
-             + ''.join(f'.pg{i}{{animation:pg{i} {total:.1f}s linear infinite}}@keyframes pg{i}{{0%,{i * step:.2f}%{{transform:scaleX(0)}}{(i + 1) * step - .01:.2f}%,99.9%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}' for i in range(acts)))
-    return v.render()
-
-
 # ───────────────────────────── three ways in ─────────────────────────────
 
 DOORS = {
-    'hiring': ('I’m hiring', 'The 30-second brief, then my CV'),
-    'code': ('I write code', 'How the projects and this page work'),
-    'build': ('I need something built', 'What I can make, and how to start'),
+    'hiring': ('I’m hiring', 'The 30-second brief, then my CV', 'case'),
+    'code': ('I write code', 'How the projects and this page work', 'page'),
+    'build': ('I need something built', 'What I can make, and how to start', 'build'),
 }
 
 
 def door(c, slug, mobile=False):
     """One row that opens when clicked. A light runs along its rule towards the arrow."""
-    head, line = DOORS[slug]
+    head, line, icon = DOORS[slug]
     v = Canvas(480, 104, f'{head}. {line}. Click to open.') if mobile else Canvas(1000, 124, f'{head}. {line}. Click to open.')
     W_, H_ = v.width, v.height
-    v.text(0, 46 if mobile else 56, head, 28 if mobile else 40, c['ink'], 'bold')
-    v.text(0, 75 if mobile else 91, line, 17.5 if mobile else 20, c['soft'])
+    sign(v, icon, 2, 28 if mobile else 30, 42 if mobile else 60, c, -list(DOORS).index(slug) * 1.5)
+    left = 64 if mobile else 96
+    v.text(left, 46 if mobile else 56, head, 27 if mobile else 40, c['ink'], 'bold')
+    v.text(left, 75 if mobile else 91, line, 17.5 if mobile else 20, c['soft'])
     r = 20 if mobile else 26
     x, y = W_ - r - 2, H_ / 2 - 2
     v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"]}"/><path class="nu" d="M{x} {y - r * .36:.1f}v{r * .7:.1f}m{-r * .32:.1f} {-r * .32:.1f}l{r * .32:.1f} {r * .32:.1f} {r * .32:.1f} {-r * .32:.1f}" fill="none" stroke="{c["bg"]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
           f'<path d="M0 {H_ - 1.5}H{W_}" stroke="{c["line"]}" stroke-width="2"/><path class="ru" style="animation-delay:{list(DOORS).index(slug) * .5}s" d="M0 {H_ - 1.5}H{W_}" pathLength="100" stroke="{c["blue"]}" stroke-width="2.5" stroke-linecap="round"/>')
-    v.css = '.ru{stroke-dasharray:16 200;stroke-dashoffset:17;animation:ru 6s ease-in-out infinite backwards}@keyframes ru{0%{stroke-dashoffset:17}55%,100%{stroke-dashoffset:-101}}.nu{animation:nu 6s ease-in-out infinite}@keyframes nu{0%,50%,74%,100%{transform:none}62%{transform:translateY(5px)}}'
+    v.css += '.ru{stroke-dasharray:16 200;stroke-dashoffset:17;animation:ru 6s ease-in-out infinite backwards}@keyframes ru{0%{stroke-dashoffset:17}55%,100%{stroke-dashoffset:-101}}.nu{animation:nu 6s ease-in-out infinite}@keyframes nu{0%,50%,74%,100%{transform:none}62%{transform:translateY(5px)}}'
     return v.render()
 
 
@@ -229,8 +172,8 @@ def blueprint(c, mobile=False):
     """Behind the second door: how the page is made."""
     v = Canvas(480, 700, '') if mobile else Canvas(1000, 430, '')
     steps = [('GitHub API', 'Contributions, languages', 'every 6 hours'), ('Python', 'Standard library only', 'profile_art.py'), ('SVG', 'Type drawn as outlines', 'CSS motion'), ('README', 'Dark, light and phone', 'no scripts')]
-    maths = [('Diffusion', 'my name, weekly'), ('Neural network', 'chapter 1'), ('Optimal transport', 'the six shapes')]
-    v.title = 'How this page is made. ' + ' Then '.join(f'{a}: {b.lower()}, {d}.' for a, b, d in steps) + ' Worked out ahead with numpy and scipy: ' + ', '.join(f'{a} for {b}' for a, b in maths) + '.'
+    maths = [('Diffusion', 'my name, weekly'), ('Neural network', 'under Who I am'), ('Attention', 'the moving letters')]
+    v.title = 'How this page is made. ' + ' Then '.join(f'{a}: {b.lower()}, {d}.' for a, b, d in steps) + ' The maths behind it: ' + ', '.join(f'{a} for {b}' for a, b in maths) + '.'
     v.panel(c)
     W_, H_, blue = v.width, v.height, c['blue']
     v.add(f'<path d="{"".join(f"M{x} 2V{H_ - 2}" for x in range(20, W_, 20))}{"".join(f"M2 {y}H{W_ - 2}" for y in range(20, H_, 20))}" stroke="{blue}" stroke-width=".7" opacity=".13"/>')
@@ -250,7 +193,7 @@ def blueprint(c, mobile=False):
         v.text(x + 18, y + (54 if mobile else 66), a, 15, c['soft'])
         v.text(*((x + w - 18, y + 30) if mobile else (x + 18, y + 94)), b, 13, blue, 'mono', 'end' if mobile else 'start')
     y = 516 if mobile else 302
-    v.text(m, y, 'Worked out ahead of time, with numpy and scipy', 15.5, c['warm'])
+    v.text(m, y, 'The maths behind it', 15.5, c['warm'])
     for i, (a, b) in enumerate(maths):
         x, yy, w = (28, y + 18 + i * 50, 424) if mobile else (46 + i * 308, y + 20, 292)
         box(x, yy, w, 38 if mobile else 64, c['warm'])
@@ -535,7 +478,7 @@ def year_ring(days, mobile=False, theme='dark'):
     v.add(f'<path class="b" style="animation-delay:.8s" d="{hot}" stroke="{c["warm"]}" stroke-width="{width + .6}" stroke-linecap="round"/>')
     last = None
     for i, (day, _) in enumerate(days):
-        if day.month != last and day.day == 1:
+        if day.month != last and day.day == 1 and (days[-1][0] - day).days < 365:  # a month that opens and closes the year is named once
             a = angle(i)
             x, y = cx + (inner + reach + (17 if not mobile else 14)) * math.cos(a), cy + (inner + reach + (17 if not mobile else 14)) * math.sin(a)
             v.text(x, y + 5, f'{day:%b}', 13.5 if not mobile else 12.5, c['soft'], 'mono', 'middle')
@@ -586,10 +529,10 @@ def link(c, slug):
     label = label.replace('é', 'e')  # accents are drawn by hand below
     v = Canvas(160, 48, LINKS[slug][0])
     ink = c['bg'] if first else c['ink']
-    v.add(f'<rect x="1" y="1" width="158" height="46" rx="11" fill="{c["blue"] if first else c["bg"]}" stroke="{c["blue"] if first else c["line"]}" stroke-width="1.6"/>')
+    v.add(f'<rect x="1" y="1" width="158" height="46" rx="23" fill="{c["blue"] if first else c["bg"]}" stroke="{c["blue"] if first else c["line"]}" stroke-width="1.6"/>')
     w = v.measure(label, 17, 'bold')
     x = 80 - (w + 28) / 2
-    v.add(f'<g transform="translate({x + 9:.1f} 24)" fill="none" stroke="{ink if first else c["blue"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{icon}"/></g>')
+    v.add(f'<g transform="translate({x + 9:.1f} 24)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{icon}" stroke="{ink}" stroke-width="1.6"/><path d="{icon}" pathLength="100" stroke="{ink if first else c["blue"]}" stroke-width="3.2" stroke-dasharray="20 80" stroke-dashoffset="-6"/></g>')
     v.text(x + 28, 30, label, 17, ink, 'bold')
     if slug == 'resume':
         for n in (1, 5):
@@ -793,6 +736,75 @@ DIFFUSE = ('.st{stroke-dasharray:6 194;stroke-dashoffset:6;animation:st 3.9s cub
            '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
 
 
+# ───────────────────────────── icons ─────────────────────────────
+
+# One family on a 24 unit grid: a thin line, and one stretch of it set bold. Each entry is the outline, the fine detail,
+# and where along the outline the bold stretch rests, in percent.
+ICONS = {
+    'see': ('M2 12C5 6.6 8.4 4 12 4s7 2.6 10 8c-3 5.4-6.4 8-10 8S5 17.4 2 12z', 'M15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0z', 8),
+    'read': ('M5.5 2.5H14L18.5 7v14.5h-13z', 'M14 2.5V7h4.5M8.5 11.5h7M8.5 14.8h7M8.5 18h4', 42),
+    'plan': ('M7 19h7.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H17', 'M7 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM21 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0z', 36),
+    'build': ('M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z', 'M3.5 7.3L12 12l8.5-4.7M12 12v9.5', 1),
+    'check': ('M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18z', 'M8 12.3l2.8 2.8 5.2-5.9', 12),
+    'defend': ('M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z', 'M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM12 12v3.6', 14),
+    'person': ('M12 12.2a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4z', 'M4 20.8c.9-4 3.9-5.9 8-5.9s7.1 1.9 8 5.9', 10),
+    'steps': ('M3 20h4.5v-5H12v-5h4.5V5H21', 'M3 23h18', 62),
+    'layers': ('M12 3l9 4.8-9 4.8-9-4.8z', 'M3 12.2l9 4.8 9-4.8M3 16.6l9 4.8 9-4.8', 2),
+    'window': ('M3 4.5h18v15H3z', 'M3 9h18M6 6.8h.01M8.5 6.8h.01', 30),
+    'gate': ('M4 21V6.5C4 4.5 5.5 3 7.5 3h9C18.5 3 20 4.5 20 6.5V21', 'M1.5 12h5M9.5 12H15m-2.6-2.8L15.2 12l-2.8 2.8M18 12h4.5', 40),
+    'keys': ('M2.5 6h19v12.5h-19z', 'M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14.6h8', 26),
+    'bars': ('M4 20v-6M9.3 20V9M14.7 20v-8M20 20V4', 'M2 23h20', 58),
+    'medal': ('M12 2.5a6.3 6.3 0 1 1 0 12.6 6.3 6.3 0 1 1 0-12.6z', 'M8 14l-1.6 7.8L12 19l5.6 2.8L16 14', 12),
+    'grid': ('M3 3h7.5v7.5H3zM13.5 3H21v7.5h-7.5zM13.5 13.5H21V21h-7.5zM3 13.5h7.5V21H3z', '', 27),
+    'page': ('M8 6.5L2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5', 'M13.6 4.5l-3.2 15', 62),
+    'case': ('M2.5 7.5h19v12.5h-19z', 'M8.5 7.5V4h7v3.5M2.5 12.8h19', 30),
+}
+
+
+def sign(v, name, x, y, size, c, moving=None, ink=None, hot=None):
+    """Draw an icon with its top left corner at x, y. With `moving`, the bold stretch travels round the outline."""
+    outline, detail, rest = ICONS[name]
+    k = size / 24
+    thin, bold = (1.9 if size < 40 else 2.2) / k, (3.6 if size < 40 else 6) / k
+    motion = f' class="ic" style="animation-delay:{moving:.1f}s"' if moving is not None else ''
+    v.add(f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.3f})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{outline}{detail}" stroke="{ink or c["ink"]}" stroke-width="{thin:.2f}"/>'
+          f'<path{motion} d="{outline}" pathLength="100" stroke="{hot or c["blue"]}" stroke-width="{bold:.2f}" stroke-dasharray="20 80" stroke-dashoffset="{-rest}"/></g>')
+    if moving is not None and '.ic{' not in v.css:
+        v.css += '.ic{animation:ic 7s cubic-bezier(.6,0,.3,1) infinite}@keyframes ic{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}'
+
+
+VERBS = [
+    ('see', 'See', 'LeafCure spots disease from a photo of a leaf.'),
+    ('read', 'Read', 'Claim_Ai reads insurance papers and flags problems.'),
+    ('plan', 'Plan', 'Route Resilience finds roads that survive a flood.'),
+    ('build', 'Build', 'ERP and web products, made with Vovalyx.'),
+    ('check', 'Check', 'Two scans stand between a change and its release.'),
+    ('defend', 'Defend', 'Logs watched, and weak points tested first.'),
+]
+
+
+def verbs(c, mobile=False):
+    """What the software does, in six verbs."""
+    title = 'What I make software do. ' + ' '.join(f'{a}: {b}' for _, a, b in VERBS)
+    v = Canvas(480, 660, title) if mobile else Canvas(1000, 520, title)
+    for i, (icon, head, line) in enumerate(VERBS):
+        if mobile:
+            y = 6 + i * 110
+            sign(v, icon, 4, y + 14, 62, c, -i * .9)
+            v.text(98, y + 38, head, 29, c['ink'], 'bold')
+            v.wrap(98, y + 64, line, 17, c['soft'], 370, 23)
+            if i:
+                v.add(f'<path d="M0 {y - 8}H480" stroke="{c["line"]}" stroke-width="1.5"/>')
+        else:
+            x, y = (i % 3) * 346, (i // 3) * 268
+            sign(v, icon, x + 2, y + 22, 92, c, -i * .9)
+            v.text(x, y + 170, head, 38, c['ink'], 'bold')
+            v.wrap(x, y + 202, line, 19, c['soft'], 290, 26)
+    if not mobile:
+        v.add(f'<path d="M0 258H1000" stroke="{c["line"]}" stroke-width="1.5"/>')
+    return v.render()
+
+
 # ───────────────────────────── weight is attention ─────────────────────────────
 
 LETTERS = json.loads(Path(__file__).with_name('letters.json').read_text())
@@ -925,7 +937,7 @@ def button(v, c, x, y, label, size=15, solid=False, end=False):
     x -= w if end else 0
     ink = c['bg'] if solid else c['blue']
     a = x + w - size * 1.55
-    v.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h * .28:.1f}" fill="{c["blue"] if solid else c["panel"]}" stroke="{c["blue"]}" stroke-width="1.5"/><path d="M{a:.1f} {y + h / 2 + size * .3:.1f}l{size * .6:.1f}-{size * .6:.1f}m-{size * .52:.1f} 0h{size * .52:.1f}v{size * .52:.1f}" fill="none" stroke="{ink}" stroke-width="{size * .13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
+    v.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="18" fill="{c["blue"] if solid else c["panel"]}" stroke="{c["blue"]}" stroke-width="1.5"/><path d="M{a:.1f} {y + h / 2 + size * .3:.1f}l{size * .6:.1f}-{size * .6:.1f}m-{size * .52:.1f} 0h{size * .52:.1f}v{size * .52:.1f}" fill="none" stroke="{ink}" stroke-width="{size * .13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
     v.text(x + size * .95, y + h / 2 + size * .35, label, size, ink, 'bold')
 
 
@@ -941,21 +953,24 @@ def subhead(c, heading, line, mobile=False):
 EXTRAS = [('All projects', 9), ('This page', 10)]
 
 
+SIGNS = ['person', 'steps', 'layers', 'window', 'gate', 'keys', 'bars', 'medal', 'grid', 'page']
+
+
 def jump(c, number, heading):
-    """One tile of the contents."""
-    v = Canvas(200, 76, f'Go to {heading}')
-    v.add(f'<rect x="1" y="1" width="198" height="74" rx="13" fill="{c["bg"]}" stroke="{c["line"]}" stroke-width="1.6"/>')
-    v.text(17, 30, f'{number:02d}', 17, c['blue'], 'bold')
-    v.text(17, 56, heading, 18.5, c['ink'], 'bold')
-    v.add(f'<path d="M176 18v14m-6-6l6 6 6-6" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    """One entry of the contents."""
+    v = Canvas(200, 104, f'Go to {heading}')
+    v.add(f'<path d="M1 1.5H190" stroke="{c["line"]}" stroke-width="2"/><path d="M1 1.5H30" stroke="{c["blue"]}" stroke-width="3" stroke-linecap="round"/>')
+    sign(v, SIGNS[number - 1], 1, 22, 30, c)
+    v.add(f'<path d="M178 29v14m-6-6l6 6 6-6" fill="none" stroke="{c["dim"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    v.text(0, 84, heading, 20, c['ink'], 'bold')
     return v.render()
 
 
 def chapter(c, number, heading, line, mobile=False):
     """A chapter title. Attention moves through it the way it does through the name in the header."""
-    v = Canvas(480, 124, f'Chapter {number}. {heading}. {line}') if mobile else Canvas(1000, 150, f'Chapter {number}. {heading}. {line}')
-    size, base = (40, 72) if mobile else (62, 88)
-    v.text(0, 22 if mobile else 24, f'{number:02d}', 17 if mobile else 19, c['blue'], 'bold')
+    v = Canvas(480, 138, f'Chapter {number}. {heading}. {line}') if mobile else Canvas(1000, 172, f'Chapter {number}. {heading}. {line}')
+    size, base = (40, 84) if mobile else (62, 106)
+    sign(v, SIGNS[number - 1], 1, 2, 30 if mobile else 36, c)
     attend(v, heading, -1.5 if mobile else -3, base, size, c['ink'], 8, 16, width=1.7, begin=-number)
     v.text(0, base + (28 if mobile else 32), line, 16.5 if mobile else 20, c['soft'])
     v.add(f'<path d="M0 {v.height - 1}H{v.width}" stroke="{c["line"]}" stroke-width="1.5"/>')
@@ -1726,7 +1741,7 @@ def closing(c, mobile=False):
     swell(v, focus, timing, 156 if mobile else 300, 24 if mobile else 54, 24 if mobile else 50, c['blue'], c['line'], c['warm'])
     v.text(0, 210 if mobile else 370, 'something that has to work.', 27 if mobile else 38, c['ink'], 'bold')
     x, y, w = (0, 244, 190) if mobile else (784, 332, 216)
-    v.add(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="12" fill="{c["blue"]}"/>')
+    v.add(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="29" fill="{c["blue"]}"/>')
     v.text(x + w / 2, y + 37, 'Write to me', 22, c['bg'], 'bold', 'middle')
     return v.render()
 
@@ -1749,7 +1764,7 @@ def live(numbers, languages, weeks, days):
 def main():
     files = {}
     for theme, c in THEMES.items():
-        for name, draw in (('hero', hero), ('denoise', denoise), ('reel', reel), ('brief', brief), ('blueprint', blueprint), ('start', start), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
+        for name, draw in (('hero', hero), ('denoise', denoise), ('verbs', verbs), ('brief', brief), ('blueprint', blueprint), ('start', start), ('whoami', whoami), ('journey', journey), ('studio', studio), ('pipeline', pipeline), ('stack', stack), ('map', connections), ('recognition', recognition), ('closing', closing)):
             files[f'{name}.{theme}.svg'], files[f'{name}-mobile.{theme}.svg'] = draw(c), draw(c, True)
         for n, (heading, line) in enumerate(CHAPTERS, 1):
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
