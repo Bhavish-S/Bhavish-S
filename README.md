@@ -5,7 +5,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/hero-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/hero-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/hero.dark.svg" />
-  <img src="./assets/profile/hero.light.svg" width="100%" alt="Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build. Beside it, a kolam: one unbroken line that spells my name in binary." />
+  <img src="./assets/profile/hero.light.svg" width="100%" alt="Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build." />
 </picture></a>
 </p>
 
@@ -19,10 +19,10 @@
 
 <p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/reel-mobile.dark.svg" />
-  <source media="(max-width: 600px)" srcset="./assets/profile/reel-mobile.light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/reel.dark.svg" />
-  <img src="./assets/profile/reel.light.svg" width="100%" alt="What I do, in six shapes: I train models that find a way out of a flood, that spot disease in a leaf, and that read the paperwork. I turn ideas into products, and I secure what I ship." />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/verbs-mobile.dark.svg" />
+  <source media="(max-width: 600px)" srcset="./assets/profile/verbs-mobile.light.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/verbs.dark.svg" />
+  <img src="./assets/profile/verbs.light.svg" width="100%" alt="What I make software do: see disease in a leaf, read insurance papers, plan a way out of a flood, build products, check every release, and defend what is running" />
 </picture>
 </p>
 
@@ -31,7 +31,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/visitors-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/visitors-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/visitors.dark.svg" />
-  <img src="./assets/profile/visitors.light.svg" width="100%" alt="Who’s reading? Pick a door. The page opens the part made for you." />
+  <img src="./assets/profile/visitors.light.svg" width="100%" alt="Who’s reading? Pick what fits you, and the page opens the part made for it." />
 </picture>
 </p>
 
@@ -75,7 +75,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/profile/blueprint-mobile.dark.svg" />
   <source media="(max-width: 600px)" srcset="./assets/profile/blueprint-mobile.light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="./assets/profile/blueprint.dark.svg" />
-  <img src="./assets/profile/blueprint.light.svg" width="100%" alt="Blueprint of this page: GitHub API, then Python, then SVG, then README, with diffusion, a neural network and optimal transport worked out ahead of time" />
+  <img src="./assets/profile/blueprint.light.svg" width="100%" alt="Blueprint of this page: GitHub API, then Python, then SVG, then README, with diffusion, a neural network and attention as the maths behind it" />
 </picture>
 </p>
 
@@ -90,10 +90,9 @@
 
 | Start reading here | What is interesting about it |
 | :-- | :-- |
-| **[kolam.py](./tools/kolam.py)** | Writes a name into a single closed line, then decodes the drawing to prove it. |
-| **[shape_reel.py](./tools/shape_reel.py)** | Matches 760 points between six shapes with an exact optimal transport solver. |
+| **[profile_art.py](./tools/profile_art.py)** | Draws this whole page with the standard library, moving letters included. |
 | **[diffuse_name.py](./tools/diffuse_name.py)** | Samples a diffusion process with an exact denoiser, so no model is needed. |
-| **[train_network.py](./tools/train_network.py)** | Trains the small network drawn in chapter 1, using only numpy. |
+| **[train_network.py](./tools/train_network.py)** | Trains the small network drawn under “Who I am”, using only numpy. |
 | **[Route_Resilience](https://github.com/Bhavish-S/Route_Resilience)** | Treats roads as a graph and looks for routes that survive a flood. |
 | **[LeafCure](https://github.com/Bhavish-S/LeafCure)** | Goes from a photo of a leaf to a diagnosis and a treatment. |
 | **[Claim_Ai](https://github.com/Bhavish-S/Claim_Ai)** | Reads insurance documents and flags what breaks policy. |
@@ -454,9 +453,9 @@ I'm an AI and software engineer with a security background, studying Computer Sc
 
 Everything here is drawn by [Python](./tools/profile_art.py). No scripts run in your browser.
 
-- **The header is my name as a [kolam](./tools/kolam.py).** A kolam is the line pattern drawn at South Indian doorways to welcome people. In binary my name takes 35 bits, and a 9 by 9 grid with four-way symmetry has 36 places to put them. A 0 lets the line cross and a 1 makes it turn. The script searches for turns that leave one unbroken line, then reads the name back from the drawing to check it. Each chapter border is its own single line.
-- **The closing is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form the words. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition.
-- **One swarm draws six shapes.** The same 760 points form every picture. [Optimal transport](./tools/shape_reel.py) picks where each one goes next, so the swarm travels the least total squared distance.
+- **Bold means attention.** AI models read by sharing out attention between words. In the header, the chapter titles and the closing, a focus moves along the letters, a [softmax](./tools/profile_art.py) shares the attention out, and each letter's weight is the share it gets. The [outlines](./tools/weigh_letters.py) come from a variable font, so every weight in between is real.
+- **The name under “I write code” is a real diffusion process.** 1,500 random points are [denoised step by step](./tools/diffuse_name.py) until they form my name. Each curve is the path one point took. The denoiser is the exact mathematical one, so nothing had to be trained. Every Monday new noise is drawn, so each week is a new edition.
+- **The icons follow the same rule.** They are one [hand-drawn family](./tools/profile_art.py): a thin line with a single bold stretch, which travels round the larger ones.
 - **The network is real too.** It has 1,961 [trained](./tools/train_network.py) parameters, and the glow of each neuron is its actual activation.
 - **The numbers stay current.** GitHub Actions redraws the activity chart, the year ring, the 3D contribution history and the snake every six hours.
 - **The keyboard plays my projects.** Each one presses the tools it uses, taken from the same list as the project cards.
