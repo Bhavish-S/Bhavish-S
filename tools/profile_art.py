@@ -17,7 +17,6 @@ import re
 from html import escape
 from pathlib import Path
 
-import kolam
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'profile'
@@ -29,7 +28,7 @@ NAME = json.loads(Path(__file__).with_name('diffusion.json').read_text(encoding=
 THEMES = {
     'dark': dict(bg='#0B1018', panel='#111824', line='#243044', ink='#EEF3FB', soft='#9AA8BD', dim='#7F8DA5', blue='#6EA0FF', deep='#23427F', warm='#FFB454',
                  shades=['#6EA0FF', '#4672C9', '#33538F', '#2A3F67', '#223049']),
-    'light': dict(bg='#FAFBFE', panel='#FFFFFF', line='#D5DDEA', ink='#121A28', soft='#516078', dim='#64728A', blue='#1F56E0', deep='#BFD0F7', warm='#B4560A',
+    'light': dict(bg='#FAFBFE', panel='#FFFFFF', line='#D5DDEA', ink='#121A28', soft='#516078', dim='#64728A', blue='#1F56E0', deep='#BFD0F7', warm='#CF3F08',
                   shades=['#1F56E0', '#5D86EA', '#93AEF1', '#BFD0F7', '#DCE5FB']),
 }
 CSS = (
@@ -160,49 +159,27 @@ def reel(c, mobile=False):
     return v.render()
 
 
-# ───────────────────────────── three doors ─────────────────────────────
+# ───────────────────────────── three ways in ─────────────────────────────
 
 DOORS = {
-    'hiring': ('I’m hiring', 'The 30-second brief, then my CV', 'M-17-9H17V15H-17zM-7-9V-15H7V-9M-17 1H17'),
-    'code': ('I write code', 'How the projects and this page work', 'M-8-12L-20 1L-8 14M8-12L20 1L8 14'),
-    'build': ('I need something built', 'What I can make, and how to start', 'M0-17L16-8V10L0 19L-16 10V-8zM-16-8L0 1L16-8M0 1V19'),
+    'hiring': ('I’m hiring', 'The 30-second brief, then my CV'),
+    'code': ('I write code', 'How the projects and this page work'),
+    'build': ('I need something built', 'What I can make, and how to start'),
 }
 
 
 def door(c, slug, mobile=False):
-    """A door left ajar. The light falls across the text, and a click opens what is behind it."""
-    head, line, icon = DOORS[slug]
-    dark = c is THEMES['dark']
-    v = Canvas(480, 156, '') if mobile else Canvas(1000, 196, '')
-    v.title = f'{head}. {line}. Click to open.'
+    """One row that opens when clicked. A light runs along its rule towards the arrow."""
+    head, line = DOORS[slug]
+    v = Canvas(480, 104, f'{head}. {line}. Click to open.') if mobile else Canvas(1000, 124, f'{head}. {line}. Click to open.')
     W_, H_ = v.width, v.height
-    v.panel(c)
-    k, ox = (.8, 16) if mobile else (1, 48)
-    tone = c['warm']
-    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><linearGradient id="be"><stop stop-color="{tone}" stop-opacity="{.5 if dark else .38}"/><stop offset=".45" stop-color="{tone}" stop-opacity=".1"/><stop offset="1" stop-color="{tone}" stop-opacity="0"/></linearGradient>'
-          f'<linearGradient id="in" x2="0" y2="1"><stop stop-color="{"#FFE2B0" if dark else "#FFD9A0"}"/><stop offset="1" stop-color="{tone}"/></linearGradient><g clip-path="url(#k)">')
-    floor = 172 * k
-    v.add(f'<path d="M0 {floor:.0f}H{W_}" stroke="{c["line"]}" stroke-width="1.5"/><g transform="translate({ox} 0) scale({k})">'
-          f'<path class="be" d="M112 22L{560 if mobile else 900} -40V260L112 172z" fill="url(#be)"/><path class="be" d="M40 172H112L300 206H60z" fill="{tone}" opacity=".3"/>'
-          f'<path d="M34 16H118V172H34z" fill="{c["line"]}"/><path d="M40 22H112V172H40z" fill="url(#in)"/><path transform="translate(76 104) scale(1.15)" d="{icon}" fill="none" stroke="{"#5A3206" if dark else "#6B2F00"}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
-          f'<g class="lf"><path d="M40 22L-10 6V190L40 172z" fill="{c["panel"]}" stroke="{c["blue"]}" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 35L0 26V88L31 90zM31 104L0 104V168L31 160z" fill="{c["blue"]}" opacity=".18" stroke="{c["blue"]}" stroke-width="1.2"/><circle cx="-3" cy="97" r="3.4" fill="{tone}"/></g>')
-    r = random.Random(len(slug))
-    for i in range(16):
-        v.add(f'<circle class="du" style="animation-delay:{-r.random() * 7:.1f}s" cx="{r.uniform(118, 168):.0f}" cy="{r.uniform(40, 160):.0f}" r="{r.uniform(1, 2.2):.1f}" fill="{tone}"/>')
-    v.add('</g></g>')
-    v.css = ('.lf{transform-origin:40px 97px;animation:lf 5s ease-in-out infinite alternate}@keyframes lf{from{transform:scaleX(1)}to{transform:scaleX(.62)}}'
-             '.be{animation:be 5s ease-in-out infinite alternate}@keyframes be{from{opacity:.55}to{opacity:1}}'
-             '.du{animation:du 7s linear infinite}@keyframes du{0%{transform:translate(-4px,10px);opacity:0}40%{opacity:.8}100%{transform:translate(16px,-26px);opacity:0}}')
-    if mobile:
-        v.wrap(134, 62 if v.measure(head, 25, 'bold') > 290 else 74, head, 25, c['ink'], 290, 29, 'bold')
-        y = 116 if v.measure(head, 25, 'bold') > 290 else 104
-        v.text(134, y, line, 15.5, c['ink'])
-        v.add(f'<path d="M446 24l7 7 7-7" fill="none" stroke="{c["blue"]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')
-    else:
-        v.text(236, 96, head, 36, c['ink'], 'bold')
-        v.text(237, 128, line, 19, c['ink'])
-        v.add(f'<rect x="828" y="76" width="126" height="44" rx="12" fill="{c["blue"]}"/><path d="M922 95l6 6 6-6" fill="none" stroke="{c["bg"]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
-        v.text(850, 104.5, 'Open it', 18, c['bg'], 'bold')
+    v.text(0, 46 if mobile else 56, head, 28 if mobile else 40, c['ink'], 'bold')
+    v.text(0, 75 if mobile else 91, line, 17.5 if mobile else 20, c['soft'])
+    r = 20 if mobile else 26
+    x, y = W_ - r - 2, H_ / 2 - 2
+    v.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["blue"]}"/><path class="nu" d="M{x} {y - r * .36:.1f}v{r * .7:.1f}m{-r * .32:.1f} {-r * .32:.1f}l{r * .32:.1f} {r * .32:.1f} {r * .32:.1f} {-r * .32:.1f}" fill="none" stroke="{c["bg"]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+          f'<path d="M0 {H_ - 1.5}H{W_}" stroke="{c["line"]}" stroke-width="2"/><path class="ru" style="animation-delay:{list(DOORS).index(slug) * .5}s" d="M0 {H_ - 1.5}H{W_}" pathLength="100" stroke="{c["blue"]}" stroke-width="2.5" stroke-linecap="round"/>')
+    v.css = '.ru{stroke-dasharray:16 200;stroke-dashoffset:17;animation:ru 6s ease-in-out infinite backwards}@keyframes ru{0%{stroke-dashoffset:17}55%,100%{stroke-dashoffset:-101}}.nu{animation:nu 6s ease-in-out infinite}@keyframes nu{0%,50%,74%,100%{transform:none}62%{transform:translateY(5px)}}'
     return v.render()
 
 
@@ -252,7 +229,7 @@ def blueprint(c, mobile=False):
     """Behind the second door: how the page is made."""
     v = Canvas(480, 700, '') if mobile else Canvas(1000, 430, '')
     steps = [('GitHub API', 'Contributions, languages', 'every 6 hours'), ('Python', 'Standard library only', 'profile_art.py'), ('SVG', 'Type drawn as outlines', 'CSS motion'), ('README', 'Dark, light and phone', 'no scripts')]
-    maths = [('Diffusion', 'the closing'), ('Neural network', 'chapter 1'), ('Optimal transport', 'the six shapes')]
+    maths = [('Diffusion', 'my name, weekly'), ('Neural network', 'chapter 1'), ('Optimal transport', 'the six shapes')]
     v.title = 'How this page is made. ' + ' Then '.join(f'{a}: {b.lower()}, {d}.' for a, b, d in steps) + ' Worked out ahead with numpy and scipy: ' + ', '.join(f'{a} for {b}' for a, b in maths) + '.'
     v.panel(c)
     W_, H_, blue = v.width, v.height, c['blue']
@@ -816,89 +793,94 @@ DIFFUSE = ('.st{stroke-dasharray:6 194;stroke-dashoffset:6;animation:st 3.9s cub
            '.nm{animation:nm 13s infinite backwards}@keyframes nm{0%,28%{opacity:.07}38%,89%{opacity:1}94%,100%{opacity:.07}}')
 
 
-# ───────────────────────────── the kolam ─────────────────────────────
+# ───────────────────────────── weight is attention ─────────────────────────────
 
-KOLAM = json.loads(Path(__file__).with_name('kolam.json').read_text())
-# The red-oxide floor of a South Indian doorway, rice flour and marigold. Only the header and the closing wear it.
-FLOOR = {
-    'dark': dict(bg='#6E1F16', panel='#7D271C', line='#A4493B', ink='#FFF7EA', soft='#F6D9C6', dim='#E3B49E', blue='#FFF0DA', deep='#8E3326', warm='#FFBE3D', glow='#9A3425', shades=THEMES['dark']['shades']),
-    'light': dict(bg='#98301F', panel='#A63A28', line='#C4604C', ink='#FFF9F0', soft='#FFE6D6', dim='#FFD3BD', blue='#FFF3E0', deep='#B24A37', warm='#FFC94D', glow='#BE4A33', shades=THEMES['light']['shades']),
-}
-CLAY = {'dark': '#E8785F', 'light': '#A63A28'}
+LETTERS = json.loads(Path(__file__).with_name('letters.json').read_text())
 
 
-def strand(path, step, x0, y0, give=.17):
-    """A traced line as round curves. Turns lean away from the link, so neighbouring loops never touch."""
-    points = []
-    for x, y, dx, dy, axis in path:
-        if axis == 'x':
-            points.append((x - dx * give * 2, y, 0, dy))
-        elif axis == 'y':
-            points.append((x, y - dy * give * 2, dx, 0))
-        else:
-            points.append((x, y, dx * .7071, dy * .7071))
-    points = [(x0 + x * step / 2, y0 + y * step / 2, a, b) for x, y, a, b in points]
-    d = f'M{points[0][0]:.1f} {points[0][1]:.1f}'
-    for (x, y, a, b), (u, w, p, q) in zip(points, points[1:] + points[:1]):
-        k = .4 * math.hypot(u - x, w - y)
-        d += f'C{x + a * k:.1f} {y + b * k:.1f} {u - p * k:.1f} {w - q * k:.1f} {u:.1f} {w:.1f}'
-    return d + 'z'
+def glyph_at(letter, weight):
+    """Outline points and advance of a letter at any weight, between the font's masters at 100, 400 and 900."""
+    g = LETTERS[letter]
+    k, t = (0, (weight - 100) / 300) if weight < 400 else (1, (weight - 400) / 500)
+    mix = lambda a, b: a + (b - a) * t
+    return [mix(a, b) for a, b in zip(g['at'][k], g['at'][k + 1])], mix(g['advance'][k], g['advance'][k + 1])
+
+
+def place(letter, points, x, y, k):
+    out, n = [], 0
+    for op in LETTERS[letter]['shape']:
+        take = {'M': 1, 'L': 1, 'Q': 2, 'C': 3, 'Z': 0}[op]
+        out.append(op + ' '.join(f'{x + points[n + 2 * q] * k:.1f} {y - points[n + 2 * q + 1] * k:.1f}' for q in range(take)))
+        n += 2 * take
+    return ''.join(out)
+
+
+def fit(text, width, rest=620):
+    """The size and start that set a line from edge to edge, letting the blank sides of the outer letters hang out."""
+    ends = [glyph_at(ch, 900) for ch in (text[0], text[-1])]
+    before, after = min(ends[0][0][::2]), ends[1][1] - max(ends[1][0][::2])
+    size = 1000 * width / (sum(glyph_at(ch, rest)[1] for ch in text) - before - after)
+    return size, -before * size / 1000
+
+
+def attend(v, text, x, y, size, ink, seconds, frames, width=1.4, low=230, rest=620, begin=0):
+    """Set a line of type whose letters grow bolder as attention moves across them and back.
+
+    Attention is a softmax over the distance from each letter to the focus, the way a model shares it out between
+    tokens, and a letter's weight is the attention it gets. Returns the focus position for every frame.
+    """
+    k, n = size / 1000, len(text)
+    still = [glyph_at(ch, rest) for ch in text]
+    span = sum(a for _, a in still) * k
+    def lay(weights):
+        cut = [glyph_at(ch, w) for ch, w in zip(text, weights)]
+        gap, pen, out = (span - sum(a for _, a in cut) * k) / max(1, n - 1), x, []  # the line keeps its length
+        for ch, (points, advance) in zip(text, cut):
+            out.append((place(ch, points, pen, y, k), pen + advance * k / 2))
+            pen += advance * k + gap
+        return out
+    shots, focus = [], []
+    for f in range(frames + 1):
+        at = (n - 1) / 2 * (1 - math.cos(2 * math.pi * f / frames))
+        score = [math.exp(-((i - at) / width) ** 2 / 2) for i in range(n)]
+        share = [a / sum(score) for a in score]
+        frame = lay([min(900, low + (900 - low) * a * width * 2.3) for a in share])
+        shots.append([d for d, _ in frame])
+        i = min(n - 2, int(at))
+        focus.append(frame[i][1] + (frame[i + 1][1] - frame[i][1]) * (at - i))
+    timing = f'dur="{seconds}s" begin="{begin}s" repeatCount="indefinite"'
+    v.add(f'<g class="go" fill="{ink}">', *(f'<path d="{shots[0][i]}"><animate attributeName="d" {timing} values="{";".join(shot[i] for shot in shots)}"/></path>' for i, ch in enumerate(text) if ch != ' '), '</g>',
+          f'<g class="no" fill="{ink}">', *(f'<path d="{d}"/>' for d, _ in lay([rest] * n) if d), '</g>')
+    v.css += '.no{display:none}@media(prefers-reduced-motion:reduce){.go{display:none}.no{display:inline}}'
+    return focus, timing
+
+
+def swell(v, focus, timing, y, tall, reach, colour, line, dot):
+    """The attention itself: a flat line that rises under the focus and travels with it."""
+    W_ = v.width
+    hill = [(q, -tall * math.exp(-(q / reach) ** 2 / 2)) for q in [i * reach / 5 for i in range(-18, 19)]]
+    d = f'M{-W_} 0H{hill[0][0]:.1f}' + ''.join(f'L{a:.1f} {b:.1f}' for a, b in hill) + f'H{W_}'
+    move = f'<animateTransform attributeName="transform" type="translate" {timing} values="{";".join(f"{f:.1f} {y}" for f in focus)}"/>'
+    v.add(f'<linearGradient id="sw" gradientUnits="userSpaceOnUse" x1="{-reach * 3.4:.0f}" x2="{reach * 3.4:.0f}"><stop stop-color="{line}"/><stop offset=".5" stop-color="{colour}"/><stop offset="1" stop-color="{line}"/></linearGradient>'
+          f'<g class="go"><g transform="translate({focus[0]:.1f} {y})">{move}<path d="{d}" fill="none" stroke="url(#sw)" stroke-width="2.5" stroke-linejoin="round"/><circle cy="{-tall}" r="6" fill="{dot}"/></g></g><path class="no" d="M0 {y}H{W_}" stroke="{line}" stroke-width="2"/>')
 
 
 def hero(c, mobile=False):
-    """My name as a kolam, the line drawn at a doorway to welcome people. tools/kolam.py finds and checks it."""
-    c = FLOOR['dark' if c is THEMES['dark'] else 'light']
-    name, n = KOLAM['name'], KOLAM['size']
-    title = 'Bhavish S, AI and software engineer. I build intelligent software, and I secure what I build. Beside it, a kolam: one unbroken line that spells my name in binary.'
-    v = Canvas(480, 958, title) if mobile else Canvas(1000, 600, title)
-    W_, H_ = v.width, v.height
-    step = 46 if mobile else 54
-    x0, y0 = ((W_ - n * step) / 2, 262) if mobile else (W_ - 46 - n * step, (H_ - n * step) / 2)
-    mx, my, half = x0 + n * step / 2, y0 + n * step / 2, n * step / 2
-    v.add(f'<radialGradient id="fl" gradientUnits="userSpaceOnUse" cx="{mx:.0f}" cy="{my:.0f}" r="{half * 1.9:.0f}"><stop stop-color="{c["glow"]}"/><stop offset="1" stop-color="{c["bg"]}"/></radialGradient>'
-          f'<rect width="{W_}" height="{H_}" rx="18" fill="url(#fl)"/>')
-    line = strand(KOLAM['path'], step, x0, y0)
-    wide = 4.6 if mobile else 5.4
-    # Each letter in turn lights the twenty links that hold its five bits.
-    groups, beat = kolam.orbits(n), 2.6
-    for k in range(len(name)):
-        marks = ''.join(f'M{x0 + x * step / 2:.1f} {y0 + y * step / 2:.1f}h0' for g in groups[k * 5:k * 5 + 5] for x, y in g)
-        v.add(f'<path class="lt" style="animation-delay:{(k - len(name)) * beat:.1f}s" d="{marks}" stroke="{c["warm"]}" stroke-width="{step * .42:.1f}" stroke-linecap="round" opacity="0"/>')
-    v.add(f'<path d="{"".join(f"M{x0 + (i + .5) * step:.1f} {y0 + (j + .5) * step:.1f}h0" for i in range(n) for j in range(n))}" stroke="{c["warm"]}" stroke-width="{wide * 1.5:.1f}" stroke-linecap="round"/>'
-          f'<path d="{line}" fill="none" stroke="{c["ink"]}" stroke-width="{wide}" opacity=".26"/>'
-          f'<path class="ln" d="{line}" pathLength="1000" fill="none" stroke="{c["ink"]}" stroke-width="{wide}" stroke-linecap="round" stroke-linejoin="round"/>'
-          f'<path class="tip" d="{line}" pathLength="1000" fill="none" stroke="{c["warm"]}" stroke-width="{wide * 2.4:.1f}" stroke-linecap="round"/>')
+    """My name, set straight on the page. The bolder the letter, the more attention it is getting."""
+    title = 'Bhavish S. AI and software engineer. I build intelligent software, and I secure what I build.'
+    v = Canvas(480, 300, title) if mobile else Canvas(1000, 430, title)
+    size, start = fit('Bhavish S', v.width)
+    focus, timing = attend(v, 'Bhavish S', start, 92 if mobile else 176, size, c['ink'], 9, 28)
+    swell(v, focus, timing, 146 if mobile else 290, 24 if mobile else 54, 24 if mobile else 50, c['blue'], c['line'], c['warm'])
     if mobile:
-        v.text(26, 92, 'Bhavish S', 74, c['ink'], 'bold')
-        v.text(29, 138, 'AI and software engineer', 27, c['warm'], 'bold')
-        v.wrap(29, 172, 'I build intelligent software, and I secure what I build.', 18, c['soft'], 400, 26)
-        kx, ky, pitch, note = 32, 796, 60, 29
+        v.text(0, 196, 'AI and software engineer', 28, c['ink'], 'bold')
+        v.wrap(0, 230, 'I build intelligent software, and I secure what I build.', 19, c['soft'], 460, 27)
+        v.text(0, 290, 'Bolder letters are getting more attention.', 15.5, c['dim'])
     else:
-        v.text(44, 168, 'Bhavish S', 83, c['ink'], 'bold')
-        v.text(47, 216, 'AI and software engineer', 31, c['warm'], 'bold')
-        v.wrap(47, 258, 'I build intelligent software, and I secure what I build.', 21, c['soft'], 380, 30)
-        kx, ky, pitch, note = 50, 424, 55, 47
-    v.text(note, ky - 62, 'This kolam spells my name in one line', 19, c['ink'], 'bold')
-    v.text(note, ky - 36, 'It is drawn at the door to welcome you.', 16.5, c['soft'])
-    # The key: a letter above its five bits, drawn the way the line draws them.
-    for k, letter in enumerate(name):
-        x = kx + k * pitch
-        for lit in (False, True):
-            v.add(f'<g class="ky" style="animation-delay:{(k - len(name)) * beat:.1f}s" opacity="0">' if lit else '<g>')
-            tone = c['warm'] if lit else c['soft']
-            v.text(x, ky + 8, letter, 25, c['warm'] if lit else c['ink'], 'bold', 'start')
-            d = ''
-            for i, b in enumerate(kolam.bits(letter)):
-                y = ky + 28 + i * 15
-                d += f'M{x + 2} {y - 5}q5 5 0 10M{x + 14} {y - 5}q-5 5 0 10' if b else f'M{x + 2} {y - 5}l12 10M{x + 14} {y - 5}l-12 10'
-            v.add(f'<path d="{d}" fill="none" stroke="{tone}" stroke-width="2.2" stroke-linecap="round"/></g>')
-    v.text(note, ky + 126, 'In binary, a 0 crosses and a 1 turns.', 16, c['soft'])
-    total = beat * len(name)
-    share = 100 / len(name)
-    v.css = ('.ln{stroke-dasharray:1000 1000;animation:ln 32s linear -3s infinite}@keyframes ln{0%{stroke-dashoffset:1000;opacity:1}62%,94%{stroke-dashoffset:0;opacity:1}99%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1000;opacity:0}}'
-             '.tip{stroke-dasharray:.01 1999;animation:tip 32s linear -3s infinite}@keyframes tip{0%{stroke-dashoffset:0;opacity:1}62%{stroke-dashoffset:-1000;opacity:1}64%,100%{stroke-dashoffset:-1000;opacity:0}}'
-             f'.lt,.ky{{animation:lt {total:.1f}s linear infinite}}.ky{{animation-name:ky}}@keyframes lt{{0%{{opacity:0}}3%,{share - 3:.1f}%{{opacity:.8}}{share:.1f}%,100%{{opacity:0}}}}@keyframes ky{{0%{{opacity:0}}3%,{share - 3:.1f}%{{opacity:1}}{share:.1f}%,100%{{opacity:0}}}}'
-             '@media(prefers-reduced-motion:reduce){.tip{display:none}}')
+        v.text(0, 352, 'AI and software engineer', 38, c['ink'], 'bold')
+        v.text(0, 396, 'I build intelligent software, and I secure what I build.', 22, c['soft'])
+        v.text(1000, 350, 'Bolder letters are', 17, c['dim'], 'sans', 'end')
+        v.text(1000, 374, 'getting more attention.', 17, c['dim'], 'sans', 'end')
     return v.render()
 
 
@@ -951,9 +933,8 @@ def subhead(c, heading, line, mobile=False):
     """A smaller divider inside a chapter."""
     W_ = 480 if mobile else 1000
     v = Canvas(W_, 76, f'{heading}. {line}')
-    v.add(f'<path d="M3 14V58" stroke="{c["warm"]}" stroke-width="5" stroke-linecap="round"/>')
-    v.text(22, 34, heading, 25 if mobile else 28, c['ink'], 'bold')
-    v.text(23, 59, line, 15.5 if mobile else 17, c['soft'])
+    v.text(0, 34, heading, 25 if mobile else 30, c['ink'], 'bold')
+    v.text(0, 60, line, 15.5 if mobile else 17, c['soft'])
     return v.render()
 
 
@@ -971,25 +952,16 @@ def jump(c, number, heading):
 
 
 def chapter(c, number, heading, line, mobile=False):
-    """A numbered divider with a kolam border. Every chapter has its own, and each is a single closed line."""
-    W_, H_ = (480, 104) if mobile else (1000, 128)
-    v = Canvas(W_, H_, f'Chapter {number}. {heading}. {line}')
-    clay = CLAY['dark' if c is THEMES['dark'] else 'light']
-    dots, step, top = (7, 20, 8) if mobile else (15, 30, 12)
-    left = W_ - dots * step - 4
-    d = strand(KOLAM['borders'][number - 1]['phone' if mobile else 'wide'], step, left, top)
-    v.add(f'<path d="{"".join(f"M{left + (i + .5) * step} {top + (j + .5) * step}h0" for i in range(dots) for j in range(2))}" stroke="{c["warm"]}" stroke-width="{3.4 if mobile else 4.4}" stroke-linecap="round"/>'
-          f'<path d="{d}" fill="none" stroke="{clay}" stroke-width="{1.7 if mobile else 2.3}" opacity=".6"/><path class="s" style="animation-delay:{-number * 1.3:.1f}s" d="{d}" pathLength="100" fill="none" stroke="{c["ink"]}" stroke-width="{1.9 if mobile else 2.6}" stroke-linecap="round"/>')
-    v.css = '.s{stroke-dasharray:7 93;stroke-dashoffset:0;animation:s 14s linear infinite}@keyframes s{to{stroke-dashoffset:-100}}'
-    size = 58 if mobile else 78
-    v.text(2, H_ - (30 if mobile else 32), f'0{number}', size, clay, 'bold')
-    x = 88 if mobile else 122
-    v.text(x, H_ - (54 if mobile else 64), heading, 25 if mobile else 35, c['ink'], 'bold')
-    v.text(x + 1, H_ - (30 if mobile else 34), line, 14.5 if mobile else 18, c['soft'])
-    v.add(f'<path d="M0 {H_ - 1}H{W_}" stroke="{c["line"]}" stroke-width="1.5"/>')
-    ux, uy = (462, 80) if mobile else (984, 108)  # the banner links back to the contents
+    """A chapter title. Attention moves through it the way it does through the name in the header."""
+    v = Canvas(480, 124, f'Chapter {number}. {heading}. {line}') if mobile else Canvas(1000, 150, f'Chapter {number}. {heading}. {line}')
+    size, base = (40, 72) if mobile else (62, 88)
+    v.text(0, 22 if mobile else 24, f'{number:02d}', 17 if mobile else 19, c['blue'], 'bold')
+    attend(v, heading, -1.5 if mobile else -3, base, size, c['ink'], 8, 16, width=1.7, begin=-number)
+    v.text(0, base + (28 if mobile else 32), line, 16.5 if mobile else 20, c['soft'])
+    v.add(f'<path d="M0 {v.height - 1}H{v.width}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    ux, uy = v.width - 8, 17  # the title links back to the contents
     v.add(f'<path d="M{ux} {uy + 6}v-13m-6 6l6-6 6 6" fill="none" stroke="{c["blue"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
-    v.text(ux - 14, uy + 5, 'Contents', 14.5, c['blue'], 'bold', 'end')
+    v.text(ux - 14, uy + 5, 'Contents', 16, c['blue'], 'bold', 'end')
     return v.render()
 
 
@@ -1747,25 +1719,15 @@ def gather(v, c, spec, faint):
 
 
 def closing(c, mobile=False):
-    """The header's bookend: a second diffusion run, this time towards an invitation."""
-    c = FLOOR['dark' if c is THEMES['dark'] else 'light']
-    spec = NAME['end-phone' if mobile else 'end-wide']
-    v = Canvas(480, 430, 'Let’s build something that has to work. Write to me.') if mobile else Canvas(1000, 460, 'Let’s build something that has to work. Write to me.')
-    v.panel(c)
-    W_, H_ = v.width, v.height
-    v.add(f'<clipPath id="k"><rect x="2" y="2" width="{W_ - 4}" height="{H_ - 4}" rx="15"/></clipPath><radialGradient id="gl"><stop stop-color="{c["blue"]}" stop-opacity=".2"/><stop offset="1" stop-color="{c["blue"]}" stop-opacity="0"/></radialGradient>'
-          f'<linearGradient id="fd" x2="0" y2="1"><stop stop-color="{c["bg"]}" stop-opacity="0"/><stop offset=".5" stop-color="{c["bg"]}" stop-opacity=".9"/><stop offset="1" stop-color="{c["bg"]}"/></linearGradient>'
-          f'<g clip-path="url(#k)"><ellipse cx="{W_ / 2}" cy="{spec["y"] - 40}" rx="{W_ / 2}" ry="{H_ * .42:.0f}" fill="url(#gl)"/>')
-    groups = gather(v, c, spec, .2 if c['bg'] < '#8' else .26)
-    fade = 268 if not mobile else 246
-    v.add(f'<rect y="{fade}" width="{W_}" height="{H_ - fade}" fill="url(#fd)"/><g class="nm">')
-    v.text(spec['x'], spec['y'], 'Let’s build', spec['size'], c['ink'], 'bold')
-    v.add('</g><g fill="none" stroke-linecap="round">', *(f'<g class="dt" style="animation-delay:{i * .09:.2f}s" stroke="{c["warm"] if i == 3 else c["blue"]}" stroke-width="{3 if mobile else 4}">{g}</g>' for i, g in enumerate(groups)), '</g></g>')
-    v.css = DIFFUSE
-    v.text(W_ / 2, 300 if not mobile else 278, 'something that has to work.', 32 if not mobile else 25, c['blue'], 'bold', 'middle')
-    y = 346 if not mobile else 322
-    v.add(f'<rect x="{W_ / 2 - 96}" y="{y}" width="192" height="54" rx="12" fill="{c["blue"]}"/>')
-    v.text(W_ / 2, y + 35, 'Write to me', 21, c['bg'], 'bold', 'middle')
+    """The header's bookend: the same moving attention, ending on an invitation."""
+    v = Canvas(480, 330, 'Let’s build something that has to work. Write to me.') if mobile else Canvas(1000, 420, 'Let’s build something that has to work. Write to me.')
+    size, start = fit('Let’s build', v.width)
+    focus, timing = attend(v, 'Let’s build', start, 92 if mobile else 176, size, c['ink'], 9, 28)
+    swell(v, focus, timing, 156 if mobile else 300, 24 if mobile else 54, 24 if mobile else 50, c['blue'], c['line'], c['warm'])
+    v.text(0, 210 if mobile else 370, 'something that has to work.', 27 if mobile else 38, c['ink'], 'bold')
+    x, y, w = (0, 244, 190) if mobile else (784, 332, 216)
+    v.add(f'<rect x="{x}" y="{y}" width="{w}" height="58" rx="12" fill="{c["blue"]}"/>')
+    v.text(x + w / 2, y + 37, 'Write to me', 22, c['bg'], 'bold', 'middle')
     return v.render()
 
 
@@ -1795,7 +1757,7 @@ def main():
         for heading, n in EXTRAS:
             files[f'jump-{n}.{theme}.svg'] = jump(c, n, heading)
         for m in ('', '-mobile'):
-            files[f'visitors{m}.{theme}.svg'] = subhead(c, 'Who’s reading?', 'Pick a door. The page opens the part made for you.', bool(m))
+            files[f'visitors{m}.{theme}.svg'] = subhead(c, 'Who’s reading?', 'Pick what fits you, and the page opens the part made for it.', bool(m))
             files.update({f'door-{slug}{m}.{theme}.svg': door(c, slug, bool(m)) for slug in DOORS})
             files[f'workshop{m}.{theme}.svg'] = subhead(c, 'More from the workshop', 'Side projects, tools and private work', bool(m))
         for slug in SYSTEMS:
